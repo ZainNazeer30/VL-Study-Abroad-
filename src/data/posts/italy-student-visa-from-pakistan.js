@@ -1,5 +1,4 @@
 // Article body for /blog/italy-student-visa-from-pakistan
-// Loaded only when a reader opens this article, not on every page of the site.
 
 export default {
   body: [
@@ -11,7 +10,8 @@ export default {
       cta: {
         to: '/italy',
         text: 'Study in Italy from Pakistan',
-        after: 'covers the universities, the DSU scholarship and what the year costs. This page is the visa file on its own.',
+        after:
+          'covers the universities, the DSU scholarship and what the year costs. This page is the visa file on its own.',
       },
     },
 
@@ -65,7 +65,9 @@ export default {
     {
       p: 'The appointment is at the Italian Embassy in Islamabad for most applicants. Book as early as slots allow, because they compress badly in the run up to a September intake.',
     },
-    { p: 'The questions are predictable, and being unprepared for predictable questions is what damages an otherwise good application:' },
+    {
+      p: 'The questions are predictable, and being unprepared for predictable questions is what damages an otherwise good application:',
+    },
     {
       ul: [
         'Why this programme, and why not the same subject in Pakistan?',
@@ -106,11 +108,6 @@ export default {
       q: 'Can my father sponsor my Italian student visa?',
       a: 'Yes, a parent sponsor is normal and expected. You will need their bank statements, proof of their income, a sponsorship affidavit and documents proving the relationship, and the sponsor’s income should plausibly match the balance being shown.',
     },
-    // The five below were added to cover the questions students actually type once they are past
-    // the obvious ones. They are deliberately about process rather than amounts: a process answer
-    // stays true next year, and these are the searches nobody with a generic study-abroad page
-    // bothers to answer properly. They also feed the FAQ structured data, which is what makes the
-    // expandable questions eligible to appear under your result in Google.
     {
       q: 'What happens if my Italy student visa is refused?',
       a: 'You are given the reason in writing. In most Pakistani cases it comes down to the funds not being convincing or a document being missing or unrecognised, and both are fixable rather than final. You can prepare a stronger file and apply again, but the second application is read alongside the first, so it has to answer the reason given rather than repeat the same file with a new date.',

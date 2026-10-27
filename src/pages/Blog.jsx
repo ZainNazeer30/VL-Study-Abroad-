@@ -18,25 +18,22 @@ export default function Blog() {
     {
       path: '/blog',
       image: IMAGES.blogApply.src,
-      jsonLd: graph(
-        {
-          '@type': 'Blog',
-          name: 'VL Study Abroad guides',
-          description:
-            'Guides for Pakistani students applying to universities in Italy and France.',
-          url: absolute('/blog'),
-          inLanguage: 'en',
-          blogPost: POSTS.map((p) => ({
-            '@type': 'BlogPosting',
-            headline: p.title,
-            url: absolute(`/blog/${p.slug}`),
-            datePublished: p.date,
-            dateModified: p.updated || p.date,
-            author: { '@type': 'Organization', name: 'VL Study Abroad Consultants' },
-          })),
-        }
-      ),
-    }
+      jsonLd: graph({
+        '@type': 'Blog',
+        name: 'VL Study Abroad guides',
+        description: 'Guides for Pakistani students applying to universities in Italy and France.',
+        url: absolute('/blog'),
+        inLanguage: 'en',
+        blogPost: POSTS.map((p) => ({
+          '@type': 'BlogPosting',
+          headline: p.title,
+          url: absolute(`/blog/${p.slug}`),
+          datePublished: p.date,
+          dateModified: p.updated || p.date,
+          author: { '@type': 'Organization', name: 'VL Study Abroad Consultants' },
+        })),
+      }),
+    },
   )
 
   return (
@@ -44,15 +41,18 @@ export default function Blog() {
       <section className="page-hero">
         <Container className="page-hero-inner lg:max-w-6xl">
           <div className="page-hero-copy">
-            <div className="eyebrow">Guides for Pakistani students</div>
-            <h1 className="page-hero-title">Straight answers before you spend money or submit an application</h1>
-          <p className="page-hero-text">
-            Everything here is written for a student applying from Pakistan, so it names IBCC, HEC, MOFA, Campus France
-            and the embassies in Islamabad rather than talking in general international terms. These are the questions
-            students actually ask us on the first call.
-          </p>
+            <h1 className="page-hero-title">
+              Straight answers before you spend money or submit an application
+            </h1>
+            <p className="page-hero-text">
+              Everything here is written for a student applying from Pakistan, so it names IBCC, HEC, MOFA,
+              Campus France and the embassies in Islamabad rather than talking in general international terms.
+              These are the questions students actually ask us on the first call.
+            </p>
           </div>
-          <div className="page-hero-media"><Img image={IMAGES.blogHero} loading="eager" fetchPriority="high" className="w-full h-full" /></div>
+          <div className="page-hero-media">
+            <Img image={IMAGES.blogHero} loading="eager" fetchPriority="high" className="w-full h-full" />
+          </div>
         </Container>
       </section>
 
@@ -65,9 +65,10 @@ export default function Blog() {
                 <button
                   key={c}
                   type="button"
+                  aria-pressed={active}
                   onClick={() => setCat(c)}
-                  className={`shrink-0 px-3.5 py-2.5 rounded-full border text-[13px] font-medium cursor-pointer whitespace-nowrap ${
-                    active ? 'border-royal bg-royal text-white' : 'border-[#E4E9F1] bg-white text-ink'
+                  className={`shrink-0 cursor-pointer whitespace-nowrap rounded-md border px-3.5 py-2 text-sm font-semibold text-navy ${
+                    active ? 'border-gold bg-gold-soft' : 'border-line bg-white'
                   }`}
                 >
                   {c}
@@ -89,7 +90,7 @@ export default function Blog() {
           </div>
 
           {shown.length === 0 && (
-            <div className="text-[13px] text-slate text-center py-10 border border-dashed border-[#D6DEEC] rounded-2xl">
+            <div className="text-sm text-slate text-center py-10 border border-dashed border-line rounded-lg">
               Nothing in that category yet.
             </div>
           )}
@@ -98,23 +99,23 @@ export default function Blog() {
 
       <section className="px-5 sm:px-8 lg:px-12 mt-6 mb-10 lg:mb-16">
         <Container className="lg:max-w-3xl">
-          <div className="rounded-[20px] bg-gradient-to-br from-navy to-navy-soft p-[28px_22px] lg:p-10 text-center">
-            <h2 className="font-display font-semibold text-[21px] lg:text-[26px] text-white m-0 mb-2 leading-tight">
+          <div className="rounded-lg bg-navy p-[28px_22px] lg:p-10 text-center">
+            <h2 className="font-display font-semibold text-xl lg:text-3xl text-white m-0 mb-2 leading-tight">
               Still not sure where you stand?
             </h2>
-            <p className="text-[13.5px] lg:text-[15px] leading-relaxed text-[#AAB8D4] m-0 mb-5 max-w-md mx-auto">
-              Send us your marks and your budget and we will tell you honestly which intake is realistic and what a
-              fully funded route would look like for you.
+            <p className="text-sm lg:text-base leading-relaxed text-on-navy m-0 mb-5 max-w-md mx-auto">
+              Send us your marks and your budget and we will tell you honestly which intake is realistic and
+              what a fully funded route would look like for you.
             </p>
             <div className="flex flex-col sm:flex-row gap-2.5 sm:justify-center sm:max-w-md mx-auto">
-              <Link to="/contact" className="bg-white text-navy font-display font-semibold text-[15px] py-3.5 px-6 rounded-xl sm:flex-1">
-                Contact the team
+              <Link to="/contact" className="btn-primary sm:flex-1">
+                Book a free consultation
               </Link>
               <a
                 href={CONTACT.whatsapp}
                 target="_blank"
                 rel="noreferrer"
-                className="bg-white/10 border border-white/25 text-white font-display font-semibold text-[15px] py-3 px-6 rounded-xl sm:flex-1"
+                className="bg-white/10 border border-white/25 text-white font-semibold text-base py-3 px-6 rounded-md sm:flex-1"
               >
                 Ask on WhatsApp
               </a>
@@ -130,22 +131,20 @@ function LeadCard({ post }) {
   return (
     <Link
       to={`/blog/${post.slug}`}
-      className="block rounded-[18px] overflow-hidden border border-line shadow-[0_10px_24px_rgba(10,30,60,0.07)] bg-white lg:flex"
+      className="block rounded-lg overflow-hidden border border-line bg-white lg:flex"
     >
       <div className="h-[180px] sm:h-[230px] lg:h-auto lg:w-[46%] shrink-0">
         <Img image={IMAGES[post.image]} loading="eager" className="w-full h-full min-h-[180px]" />
       </div>
       <div className="p-5 lg:p-8 flex flex-col justify-center">
-        <div className="flex items-center gap-2 mb-2">
-          <span className="text-[11px] font-semibold tracking-[0.08em] uppercase text-royal">{post.category}</span>
-          <span className="w-1 h-1 rounded-full bg-[#D6DEEC]" />
-          <span className="text-[11.5px] text-mist">{post.read} min read</span>
-        </div>
-        <h2 className="font-display font-semibold text-[19px] sm:text-[23px] lg:text-[26px] text-navy m-0 mb-2 leading-snug">
+        <p className="m-0 mb-2 text-sm font-semibold text-gold-ink">
+          {post.category}, {post.read} min read
+        </p>
+        <h2 className="font-display font-semibold text-xl sm:text-2xl lg:text-3xl text-navy m-0 mb-2 leading-snug">
           {post.title}
         </h2>
-        <p className="text-[14px] leading-relaxed text-slate m-0 mb-3">{post.excerpt}</p>
-        <span className="font-semibold text-[13.5px] text-royal">Read the guide</span>
+        <p className="text-sm leading-relaxed text-slate m-0 mb-3">{post.excerpt}</p>
+        <span className="font-semibold text-sm text-gold-ink">Read the guide</span>
       </div>
     </Link>
   )
@@ -155,20 +154,20 @@ function PostCard({ post }) {
   return (
     <Link
       to={`/blog/${post.slug}`}
-      className="flex flex-col rounded-[16px] overflow-hidden border border-line bg-white shadow-[0_6px_16px_rgba(10,30,60,0.05)]"
+      className="flex flex-col rounded-lg overflow-hidden border border-line bg-white"
     >
       <div className="h-[140px]">
         <Img image={IMAGES[post.image]} className="w-full h-full" />
       </div>
       <div className="p-4 flex flex-col flex-1">
-        <div className="flex items-center gap-2 mb-1.5">
-          <span className="text-[10.5px] font-semibold tracking-[0.08em] uppercase text-royal">{post.category}</span>
-          <span className="w-1 h-1 rounded-full bg-[#D6DEEC]" />
-          <span className="text-[11px] text-mist">{post.read} min</span>
-        </div>
-        <h3 className="font-display font-semibold text-[15.5px] text-navy m-0 mb-1.5 leading-snug">{post.title}</h3>
-        <p className="text-[13px] leading-normal text-slate m-0 mb-3 flex-1">{post.excerpt}</p>
-        <time dateTime={post.updated || post.date} className="text-[11.5px] text-mist">
+        <p className="m-0 mb-1.5 text-sm font-semibold text-gold-ink">
+          {post.category}, {post.read} min read
+        </p>
+        <h3 className="font-display font-semibold text-base text-navy m-0 mb-1.5 leading-snug">
+          {post.title}
+        </h3>
+        <p className="text-sm leading-normal text-slate m-0 mb-3 flex-1">{post.excerpt}</p>
+        <time dateTime={post.updated || post.date} className="text-xs text-mist">
           {formatPostDate(post.updated || post.date)}
         </time>
       </div>

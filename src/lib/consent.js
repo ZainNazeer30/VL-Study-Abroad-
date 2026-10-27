@@ -1,11 +1,3 @@
-// Where the visitor's analytics choice is read, written and applied.
-//
-// Kept out of the component file so both the banner and the privacy page can use it, and so
-// each file exports only one kind of thing.
-//
-// The choice lives in localStorage rather than in a cookie, so declining does not itself store
-// anything a privacy checker would count against you.
-
 const KEY = 'vl-cookie-choice' // 'accepted' | 'declined' | null (not asked yet)
 
 // localStorage throws in some private browsing modes and where third-party storage is blocked.

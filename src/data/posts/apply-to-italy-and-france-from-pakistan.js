@@ -1,5 +1,4 @@
 // Article body for /blog/apply-to-italy-and-france-from-pakistan
-// Loaded only when a reader opens this article, not on every page of the site.
 
 export default {
   body: [
@@ -120,10 +119,22 @@ export default {
       table: {
         head: ['When', 'What you should be doing'],
         rows: [
-          ['12 to 15 months before', 'Decide the country and level. Start IBCC or HEC attestation. Book IELTS if you need it.'],
-          ['10 to 12 months before', 'Shortlist programmes. Get the Medium of Instruction letter. Finish attestation and MOFA.'],
-          ['8 to 10 months before', 'Write motivation letters. Submit university applications and open the Campus France file.'],
-          ['6 to 8 months before', 'Universitaly pre enrolment for Italy. Campus France interview for France. Submit scholarship applications.'],
+          [
+            '12 to 15 months before',
+            'Decide the country and level. Start IBCC or HEC attestation. Book IELTS if you need it.',
+          ],
+          [
+            '10 to 12 months before',
+            'Shortlist programmes. Get the Medium of Instruction letter. Finish attestation and MOFA.',
+          ],
+          [
+            '8 to 10 months before',
+            'Write motivation letters. Submit university applications and open the Campus France file.',
+          ],
+          [
+            '6 to 8 months before',
+            'Universitaly pre enrolment for Italy. Campus France interview for France. Submit scholarship applications.',
+          ],
           ['4 to 6 months before', 'Offers arrive. Arrange accommodation, insurance and the funds evidence.'],
           ['3 to 4 months before', 'Book and attend the visa appointment in Islamabad.'],
           ['1 to 2 months before', 'Visa decision, flights, pre departure briefing.'],

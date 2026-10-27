@@ -1,19 +1,3 @@
-// One photo, one place.
-//
-// No photograph on this site is the picture for two different things. A photo can of course show
-// up more than once as you move around, because the small card that links to an article shows
-// that article's own cover, and that is the article's identity rather than a repeat. What must
-// never happen is the same picture being the hero of the home page and also the cover of a
-// guide, or the Study in Italy photo turning up again on Study in France.
-//
-// This checks that, by reading src/data/images.js rather than the finished pages, so it catches
-// a mistake the moment you make it:
-//
-//   node scripts/check-images.mjs
-//
-// It reports three kinds of problem: the same photograph behind two entries, an entry nothing
-// uses, and a page asking for an entry that does not exist.
-
 import { readFileSync } from 'node:fs'
 import { readdirSync, statSync } from 'node:fs'
 import { join, extname } from 'node:path'
@@ -45,20 +29,22 @@ const files = []
     else if (['.js', '.jsx'].includes(extname(p))) files.push(p)
   }
 })(join(root, 'src'))
-const source = files.filter((f) => !f.endsWith('images.js')).map((f) => readFileSync(f, 'utf8')).join('\n')
+const source = files
+  .filter((f) => !f.endsWith('images.js'))
+  .map((f) => readFileSync(f, 'utf8'))
+  .join('\n')
 
 const problems = []
 
-// Remote editorial photos used outside the central registry (for example individual university
-// detail pages) are included too. This keeps the one-photo-one-place rule global, not just for the
-// shared IMAGES registry.
 const remotePhotos = new Map()
 for (const f of files) {
   const text = readFileSync(f, 'utf8')
   for (const m of text.matchAll(/images\.unsplash\.com\/(photo-[0-9]+)/g)) {
     const id = m[1]
     if (remotePhotos.has(id) && remotePhotos.get(id) !== f) {
-      problems.push(`remote photo "${id}" is used in both ${remotePhotos.get(id).replace(root + '/', '')} and ${f.replace(root + '/', '')}`)
+      problems.push(
+        `remote photo "${id}" is used in both ${remotePhotos.get(id).replace(root + '/', '')} and ${f.replace(root + '/', '')}`,
+      )
     } else remotePhotos.set(id, f)
   }
 }
@@ -82,7 +68,8 @@ const used = new Set([
   ...[...quoted].filter((q) => known.has(q)),
 ])
 for (const key of known) if (!used.has(key)) problems.push(`"${key}" is defined but never used on any page`)
-for (const key of used) if (!known.has(key)) problems.push(`a page asks for "${key}", which is not in images.js`)
+for (const key of used)
+  if (!known.has(key)) problems.push(`a page asks for "${key}", which is not in images.js`)
 
 console.log(`${entries.length} image entries, ${seen.size} distinct photographs.`)
 if (problems.length) {

@@ -2,8 +2,6 @@ import { Link } from 'react-router-dom'
 import Img from '../components/Img'
 import { PersonAvatar } from '../components/artwork'
 import { Container } from '../components/ui'
-import { SERVICE_ICONS } from '../components/icons'
-import { TILE } from '../data/site'
 import { IMAGES } from '../data/images'
 import { useSeo, graph, absolute } from '../hooks/useSeo'
 import { Avatar } from '../components/ui'
@@ -18,15 +16,11 @@ export default function About() {
       image: IMAGES.aboutTeam.src,
       jsonLd: graph(
         { '@type': 'AboutPage', name: 'About VL Study Abroad Consultants', url: absolute('/about') },
-        // Naming the founders, with the profiles that back them up, is the clearest way to show
-        // a search engine that a real business with real expertise is behind the advice.
         ...FOUNDERS.map((f) => ({
           '@type': 'Person',
           name: f.name,
           jobTitle: f.role,
           description: f.quote,
-          // A named person with a face and a checkable profile is the strongest trust signal a
-          // small consultancy has, and it is exactly what Google's quality guidelines look for.
           image: f.image && IMAGES[f.image] ? absolute(IMAGES[f.image].src) : undefined,
           sameAs: [f.linkedin],
           worksFor: { '@id': absolute('/#organisation') },
@@ -34,74 +28,65 @@ export default function About() {
         {
           '@id': absolute('/#organisation'),
           founder: FOUNDERS.map((f) => ({ '@type': 'Person', name: f.name, sameAs: [f.linkedin] })),
-        }
+        },
       ),
-    }
+    },
   )
   return (
     <div className="site-page">
       <section className="page-hero">
         <Container className="page-hero-inner lg:max-w-6xl">
           <div className="page-hero-copy">
-            <div className="eyebrow">About VL Study</div>
             <h1 className="page-hero-title">A small consultancy built around personal guidance</h1>
-          <p className="page-hero-text">
-            We started VL to make studying in Italy and France a real option for students from every background and
-            budget. We chose to know two countries really well, rather than know twenty just a little, and we have
-            spent three years in the sector building that knowledge.
-          </p>
+            <p className="page-hero-text">
+              We started VL to make studying in Italy and France a real option for students from every
+              background and budget. We chose to know two countries really well, rather than know twenty just
+              a little, and we have spent three years in the sector building that knowledge.
+            </p>
           </div>
-          <div className="page-hero-media"><Img image={IMAGES.aboutTeam} loading="eager" fetchPriority="high" className="w-full h-full" /></div>
+          <div className="page-hero-media">
+            <Img image={IMAGES.aboutTeam} loading="eager" fetchPriority="high" className="w-full h-full" />
+          </div>
         </Container>
       </section>
 
-      <div className="px-5 sm:px-8 lg:px-12">
-        <Container className="grid grid-cols-3 gap-2 lg:gap-4 lg:max-w-3xl">
-          {ABOUT_STATS.map((k, i) => (
-            <div key={i} className="bg-navy rounded-[13px] px-2.5 py-3.5 lg:py-5 text-center">
-              <div className="font-display font-bold text-[18px] lg:text-[22px] text-gold">{k.v}</div>
-              <div className="text-[10.5px] leading-tight text-[#AAB8D4] mt-0.5">{k.l}</div>
-            </div>
-          ))}
+      <div className="px-5 pt-8 sm:px-8 lg:px-12">
+        <Container className="lg:max-w-3xl">
+          <dl className="m-0 grid grid-cols-3 gap-4 border-y border-line py-5">
+            {ABOUT_STATS.map((k) => (
+              <div key={k.l}>
+                <dt className="text-sm text-slate">{k.l}</dt>
+                <dd className="m-0 mt-1 font-serif text-2xl font-semibold text-navy">{k.v}</dd>
+              </div>
+            ))}
+          </dl>
         </Container>
       </div>
 
       <section className="px-5 sm:px-8 lg:px-12 pt-8 lg:pt-14 pb-1.5">
         <Container className="lg:max-w-3xl">
-          <h2 className="font-display font-semibold text-[21px] sm:text-[24px] text-navy m-0 mb-4">How we work</h2>
-          <div className="flex flex-col sm:grid sm:grid-cols-2 gap-2.5">
-            {ABOUT_VALUES.map((v, i) => {
-              const Icon = SERVICE_ICONS[v.icon]
-              return (
-                <div key={i} className="flex gap-3.5 bg-[#F9FBFE] border border-[#ECF0F7] rounded-[14px] p-4">
-                  <div className={`w-[34px] h-[34px] rounded-[10px] ${TILE.bg} ${TILE.fg} flex items-center justify-center shrink-0`}>
-                    {Icon ? <Icon className="w-[18px] h-[18px]" /> : null}
-                  </div>
-                  <div>
-                    <div className="font-display font-semibold text-[14.5px] text-navy">{v.t}</div>
-                    <div className="text-[13px] leading-relaxed mt-0.5">{v.d}</div>
-                  </div>
-                </div>
-              )
-            })}
-          </div>
+          <h2 className="font-display font-semibold text-xl sm:text-2xl text-navy m-0 mb-4">How we work</h2>
+          <dl className="m-0 grid gap-x-10 gap-y-6 sm:grid-cols-2">
+            {ABOUT_VALUES.map((v) => (
+              <div key={v.t}>
+                <dt className="font-serif text-lg font-semibold text-navy">{v.t}</dt>
+                <dd className="m-0 mt-1 leading-relaxed">{v.d}</dd>
+              </div>
+            ))}
+          </dl>
         </Container>
       </section>
 
-      {/* Who you actually get. A small consultancy's strongest asset is that the person on the
-          call is a named person you can look up, rather than an anonymous "team". */}
       <section className="px-5 sm:px-8 lg:px-12 pt-8 lg:pt-14 pb-1.5">
         <Container className="lg:max-w-5xl">
-          <h2 className="font-display font-semibold text-[21px] sm:text-[24px] text-navy m-0 mb-1.5">
+          <h2 className="font-display font-semibold text-xl sm:text-2xl text-navy m-0 mb-1.5">
             Who you will be working with
           </h2>
-          <p className="text-[14px] leading-relaxed m-0 mb-4 lg:max-w-3xl">
-            VL is deliberately small. There is no call centre and no handing your file between departments: you deal
-            with one of us from the first conversation to the day you land. We work entirely online, on calls, video
-            and WhatsApp, so it makes no difference where in Pakistan you are.
+          <p className="text-sm leading-relaxed m-0 mb-4 lg:max-w-3xl">
+            VL is deliberately small. There is no call centre and no handing your file between departments:
+            you deal with one of us from the first conversation to the day you land. We work entirely online,
+            on calls, video and WhatsApp, so it makes no difference where in Pakistan you are.
           </p>
-          {/* Two across on wider screens, as in the reference layout. The container is widened
-              for this section only so each card has room for a bio without going narrow. */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 lg:gap-5 items-stretch">
             {FOUNDERS.map((f) => (
               <FounderCard key={f.name} founder={f} />
@@ -112,21 +97,26 @@ export default function About() {
 
       <section className="px-5 sm:px-8 lg:px-12 pt-8 lg:pt-14 pb-1.5">
         <Container>
-          <h2 className="font-display font-semibold text-[21px] sm:text-[24px] text-navy m-0 mb-1.5">Success stories</h2>
-          <p className="text-[13.5px] leading-relaxed m-0 mb-4">Real students and real admissions. Here is how it went for a few of them.</p>
+          <h2 className="font-display font-semibold text-xl sm:text-2xl text-navy m-0 mb-1.5">
+            Success stories
+          </h2>
+          <p className="text-sm leading-relaxed m-0 mb-4">
+            Real students and real admissions. Here is how it went for a few of them.
+          </p>
           <div className="flex flex-col md:grid md:grid-cols-3 gap-3 md:gap-4">
             {ABOUT_STORIES.map((st, i) => (
-              <div key={i} className="border border-line rounded-2xl p-[18px] shadow-[0_6px_16px_rgba(10,30,60,0.05)]">
+              <div key={i} className="border border-line rounded-lg p-[18px]">
                 <div className="flex gap-3 items-center mb-3">
-                  <PersonAvatar person={st.personKey} className="w-[46px] h-[46px] rounded-full overflow-hidden shrink-0" />
+                  <PersonAvatar
+                    person={st.personKey}
+                    className="w-[46px] h-[46px] rounded-full overflow-hidden shrink-0"
+                  />
                   <div>
-                    <div className="font-display font-semibold text-[14.5px] text-navy">{st.name}</div>
-                    <div className="text-[12px] text-mist">
-                      {st.flag} {st.tag}
-                    </div>
+                    <div className="font-semibold text-base text-navy">{st.name}</div>
+                    <div className="text-xs text-mist">{st.tag}</div>
                   </div>
                 </div>
-                <p className="text-[13.5px] leading-relaxed m-0">“{st.quote}”</p>
+                <p className="text-sm leading-relaxed m-0">“{st.quote}”</p>
               </div>
             ))}
           </div>
@@ -135,13 +125,15 @@ export default function About() {
 
       <section className="px-5 sm:px-8 lg:px-12 mt-8 mb-9 lg:mt-14 lg:mb-16" id="cta">
         <Container className="lg:max-w-3xl">
-          <div className="rounded-[20px] bg-gradient-to-br from-navy to-navy-soft p-[28px_22px] lg:p-12 text-center">
-            <h2 className="font-display font-semibold text-[20px] lg:text-[26px] text-white m-0 mb-2">Your story could be next</h2>
-            <p className="text-[13.5px] lg:text-[15px] leading-relaxed text-[#AAB8D4] m-0 mb-4.5 max-w-md mx-auto">
+          <div className="rounded-lg bg-navy p-[28px_22px] lg:p-12 text-center">
+            <h2 className="font-display font-semibold text-xl lg:text-3xl text-white m-0 mb-2">
+              Your story could be next
+            </h2>
+            <p className="text-sm lg:text-base leading-relaxed text-on-navy m-0 mb-4.5 max-w-md mx-auto">
               Start by telling us about your plans and we will explain the relevant next steps.
             </p>
-            <Link to="/contact" className="inline-block bg-white text-navy font-display font-semibold text-[15px] py-3.5 px-8 rounded-xl">
-              Contact the team
+            <Link to="/contact" className="btn-primary">
+              Book a free consultation
             </Link>
           </div>
         </Container>
@@ -150,48 +142,34 @@ export default function About() {
   )
 }
 
-// One founder, laid out the way the lead card on the Guides page is: photograph on the left,
-// words on the right once there is room for both side by side. On a phone the photo sits on top
-// at a fixed height and the text runs underneath, because two narrow columns would leave the
-// bio about four words wide.
-//
-// The photo is a real photograph now, so it is given the same treatment as every other photo on
-// the site: three widths in webp and jpg, and the browser takes the smallest file that still
-// looks sharp. If an entry in src/data/about.js has no `image` key, the initials show instead
-// and the layout is unchanged.
 function FounderCard({ founder: f }) {
   const photo = f.image ? IMAGES[f.image] : null
   return (
-    <article className="border border-line rounded-[18px] bg-white shadow-[0_6px_16px_rgba(10,30,60,0.05)] p-5 sm:p-6 lg:p-7 h-full">
+    <article className="border border-line rounded-lg bg-white p-5 sm:p-6 lg:p-7 h-full">
       <div className="flex flex-col sm:flex-row gap-4 sm:gap-5">
-        {/* Photograph as a rounded square rather than a full height panel. It sits beside the
-            name instead of competing with it, which is what lets the name carry the card. */}
         <div className="shrink-0">
           {photo ? (
             <Img
               image={photo}
-              className="w-[104px] h-[104px] lg:w-[124px] lg:h-[124px] rounded-[16px] overflow-hidden"
+              className="w-[104px] h-[104px] lg:w-[124px] lg:h-[124px] rounded-lg overflow-hidden"
             />
           ) : (
             <Avatar
               initials={f.initials}
               tone={f.tone}
-              className="w-[104px] h-[104px] lg:w-[124px] lg:h-[124px] text-[30px]"
+              className="w-[104px] h-[104px] lg:w-[124px] lg:h-[124px] text-3xl"
             />
           )}
         </div>
 
         <div className="min-w-0">
-          <h3 className="font-display font-semibold text-[21px] lg:text-[24px] text-navy leading-tight m-0">
+          <h3 className="font-display font-semibold text-xl lg:text-2xl text-navy leading-tight m-0">
             {f.name}
           </h3>
 
-          {/* Role and the LinkedIn address on one accent coloured line. A named person with a
-              profile a student can open is the strongest trust signal a small consultancy has,
-              so it belongs directly under the name rather than buried at the foot of the card. */}
-          <div className="text-[13px] lg:text-[13.5px] font-semibold text-royal mt-1.5 mb-3">
+          <div className="text-sm lg:text-sm font-semibold text-gold-ink mt-1.5 mb-3">
             {f.role}
-            <span className="text-mist font-normal"> · </span>
+            <span className="text-mist font-normal">, </span>
             <a
               href={f.linkedin}
               target="_blank"
@@ -203,12 +181,12 @@ function FounderCard({ founder: f }) {
           </div>
 
           {f.bio.map((para, i) => (
-            <p key={i} className="text-[14px] lg:text-[14.5px] leading-[1.7] text-ink m-0 mb-2.5">
+            <p key={i} className="text-sm lg:text-base leading-relaxed text-ink m-0 mb-2.5">
               {para}
             </p>
           ))}
 
-          <p className="text-[13.5px] leading-relaxed text-navy italic m-0 mt-3">“{f.quote}”</p>
+          <p className="text-sm leading-relaxed text-navy italic m-0 mt-3">“{f.quote}”</p>
         </div>
       </div>
     </article>

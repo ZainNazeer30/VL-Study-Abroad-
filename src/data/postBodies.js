@@ -1,9 +1,3 @@
-// Article bodies, imported statically here and ONLY here.
-//
-// Nothing but src/pages/BlogPost.jsx imports this file, so the bundler puts all of the article
-// text into the chunk that loads when a reader opens an article. The home page and the guides
-// index import src/data/blog.js instead, which now holds only titles, excerpts and dates.
-
 import p_apply_to_italy_and_france_from_pakistan from './posts/apply-to-italy-and-france-from-pakistan'
 import p_choosing_a_university_in_italy_or_france from './posts/choosing-a-university-in-italy-or-france'
 import p_cost_of_studying_in_italy_and_france from './posts/cost-of-studying-in-italy-and-france'

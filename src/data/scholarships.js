@@ -1,23 +1,3 @@
-// ---------------------------------------------------------------------------------------------
-// SCHOLARSHIPS
-//
-// This is the page most students land on, because "fully funded scholarship" is what they search
-// before they search anything else. So it carries more detail than any other page on the site.
-//
-// THE ONE RULE FOR THIS FILE: `fullyFunded` is true only when the scheme realistically covers
-// tuition AND enough to live on. A fee waiver is not fully funded, however generous, and marking
-// one as fully funded to make the list look better would be the fastest way to lose a student's
-// trust, because they find out at the point they are booking a flight.
-//
-// AMOUNTS AND DEADLINES MOVE. Every figure here is what the scheme was paying at the review date
-// below, and every one is written as an approximation on purpose. Each entry names the body that
-// actually runs the scheme and where its official page lives, so a student can confirm the
-// current number themselves. Keep that discipline when you edit: a precise figure you cannot
-// stand behind is worse than an honest range.
-//
-// LAST REVIEWED: 22 August 2026. Re-check before each intake and update the date below.
-// ---------------------------------------------------------------------------------------------
-
 export const SCHOLARSHIPS_REVIEWED = '22 August 2026'
 
 export const SCHOLARSHIPS = [
@@ -139,7 +119,8 @@ export const SCHOLARSHIPS = [
     fullyFunded: false,
     benefit:
       'Merit based awards combining a tuition waiver with a cash contribution, commonly quoted in the range of €5,000 to €10,000 across a two year Master.',
-    eligibility: 'Considered automatically for international applicants to eligible Master programmes, on academic record.',
+    eligibility:
+      'Considered automatically for international applicants to eligible Master programmes, on academic record.',
     covers: ['Tuition waiver', 'Cash contribution'],
     runBy: 'Politecnico di Milano',
     official: 'polimi.it',
@@ -155,7 +136,8 @@ export const SCHOLARSHIPS = [
     fullyFunded: false,
     benefit:
       'Not a scholarship at all, but often worth more than one. Italian public universities set tuition on assessed family income, so a student from a low income household can pay near the bottom of the range, sometimes a few hundred euros, before any award is considered.',
-    eligibility: 'Open to everyone who files the ISEE documentation on time. Skip it and you are charged the top band by default.',
+    eligibility:
+      'Open to everyone who files the ISEE documentation on time. Skip it and you are charged the top band by default.',
     covers: ['Reduced tuition'],
     runBy: 'Each Italian public university',
     official: 'Your university’s student fees office',
@@ -190,7 +172,8 @@ export const SCHOLARSHIPS = [
     fullyFunded: false,
     benefit:
       'A tuition scholarship for non-EU students admitted to Sciences Po, awarded on a mix of academic strength and financial need, on top of fees that are already scaled to family income.',
-    eligibility: 'Considered automatically when you apply to Sciences Po from outside the EU or EEA. There is no separate application.',
+    eligibility:
+      'Considered automatically when you apply to Sciences Po from outside the EU or EEA. There is no separate application.',
     covers: ['Tuition scholarship'],
     runBy: 'Sciences Po',
     official: 'sciencespo.fr',
@@ -247,12 +230,6 @@ export const SCHOLARSHIPS = [
   },
 ]
 
-// ---------------------------------------------------------------------------------------------
-// What a scholarship does and does not cover, as a table on the page. Students consistently
-// assume "scholarship" means "everything is paid for", and the gap between the two is where
-// families get into trouble in the first term.
-// ---------------------------------------------------------------------------------------------
-
 export const COVERAGE_ROWS = [
   ['Tuition', 'Yes, in full', 'Usually yes'],
   ['Rent', 'Usually, through a grant or student housing', 'No'],
@@ -263,24 +240,20 @@ export const COVERAGE_ROWS = [
   ['The deposit on your first room', 'No', 'No'],
 ]
 
-// ---------------------------------------------------------------------------------------------
-// The scholarship year. Deadlines move, so this is the shape rather than a list of dates.
-// ---------------------------------------------------------------------------------------------
-
 export const SCHOLARSHIP_CALENDAR = [
-  ['Aug to Oct', 'Start attestation and gather family income and property documents. Erasmus Mundus calls open.'],
-  ['Oct to Dec', 'Erasmus Mundus deadlines. Open the Campus France file. Ask French universities about Eiffel nomination.'],
+  [
+    'Aug to Oct',
+    'Start attestation and gather family income and property documents. Erasmus Mundus calls open.',
+  ],
+  [
+    'Oct to Dec',
+    'Erasmus Mundus deadlines. Open the Campus France file. Ask French universities about Eiffel nomination.',
+  ],
   ['Jan to Feb', 'Eiffel national deadline. Invest Your Talent in Italy call. Many university deadlines.'],
   ['Mar to Apr', 'University study grant deadlines, including Bologna. MAECI call typically opens.'],
   ['May to Jul', 'Offers arrive. Accept, then apply for CROUS housing the same week.'],
   ['Aug to Sep', 'DSU regional applications. ISEE documentation filed. Results and enrolment.'],
 ]
-
-// ---------------------------------------------------------------------------------------------
-// The questions students ask before they book a call. These are on the page for readers and are
-// also handed to Google as FAQ structured data, which is what can turn a plain search result
-// into an expandable one. Every question here must stay answered on the page itself.
-// ---------------------------------------------------------------------------------------------
 
 export const SCHOLARSHIP_FAQS = [
   {

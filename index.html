@@ -3,17 +3,10 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-
-    <!-- Tab icon. logo.png is the same mark at 200 pixels, which is what Google reads for the
-         logo beside your name in search results, through the structured data at the bottom. -->
     <link rel="icon" href="/logo.ico" />
     <link rel="apple-touch-icon" href="/logo.png" />
-    <meta name="theme-color" content="#0A1E3C" />
-
-    <!-- These are the defaults for anything that reads the raw HTML without running JavaScript.
-         Every page then sets its own title, description, canonical address and preview image
-         through src/hooks/useSeo.js as soon as React loads. -->
-    <title>Study Abroad Consultants in Pakistan | Italy &amp; France | VL Study Abroad</title>
+    <meta name="theme-color" content="#14213d" />
+    <title>Study in Italy &amp; France from Pakistan | VL Study Abroad</title>
     <meta
       name="description"
       content="VL Study Abroad Consultants helps Pakistani students get into universities in Italy and France. Fully funded scholarships, HEC and IBCC attestation guidance, and full student visa support. Free online consultation, from anywhere in Pakistan."
@@ -34,7 +27,7 @@
     <meta property="og:image" content="https://www.vlstudy.online/img/graduate-campus-path-1600.jpg" />
     <meta property="og:image:width" content="1600" />
     <meta property="og:image:height" content="914" />
-    <meta property="og:image:alt" content="Three graduates taking a selfie together on campus" />
+    <meta property="og:image:alt" content="A graduate in cap and gown on a university campus path" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Study Abroad Consultants in Pakistan | Italy &amp; France" />
     <meta
@@ -42,14 +35,7 @@
       content="Fully funded scholarships, admissions advice and student visa support for Pakistani students applying to Italy and France."
     />
     <meta name="twitter:image" content="https://www.vlstudy.online/img/graduate-campus-path-1600.jpg" />
-
-    <!-- Speed. The browser is told about the font and image servers before it needs them, and the
-         home page photo is fetched at the same time as the stylesheet rather than after it. That
-         photo is the largest thing on the first screen, so how quickly it appears is literally one
-         of the three scores Google measures a page on. -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="preconnect" href="https://images.unsplash.com" crossorigin />
+    <link rel="preconnect" href="https://images.unsplash.com" />
     <link
       rel="preload"
       as="image"
@@ -59,15 +45,6 @@
       imagesizes="(min-width: 1024px) 50vw, 100vw"
       fetchpriority="high"
     />
-    <!-- Who this business is, in the form search engines read. This is what makes the site
-         eligible to show your logo and your details beside the result rather than a bare link.
-         The blog articles and the home page FAQ add their own blocks on top of this at runtime.
-
-         "sameAs" at the bottom is an empty list waiting for your Facebook, Instagram, LinkedIn,
-         TikTok and YouTube addresses. It is how Google ties this site to those profiles and
-         treats them as one business rather than five unrelated pages. One line each, and it is
-         the cheapest entity signal available to you. Note that this block is JSON, so it takes
-         no comments of its own: anything you add has to be a real field. -->
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
@@ -194,41 +171,8 @@
         ]
       }
     </script>
-    <!-- Google Analytics, with consent switched OFF until the visitor agrees.
-         =========================================================================================
-         This block MUST come before the gtag.js script below it. It sets Google Consent Mode v2
-         to "denied" by default, which means the tag loads but stores no cookies and sends no
-         identifiable data until src/components/CookieNotice.jsx calls gtag('consent','update')
-         after someone presses Accept.
-
-         Why it matters: without this, the site sets analytics cookies on every visitor the
-         instant the page opens, with no notice and no way to say no. That is the thing Google
-         flags, and it also made two lines of the privacy policy untrue.
-
-         wait_for_update gives the banner half a second to read the saved choice before the tag
-         decides, so a returning visitor who already accepted is not counted twice.
-    -->
-    <script>
-      window.dataLayer = window.dataLayer || [];
-      function gtag(){dataLayer.push(arguments);}
-      gtag('consent', 'default', {
-        ad_storage: 'denied',
-        ad_user_data: 'denied',
-        ad_personalization: 'denied',
-        analytics_storage: 'denied',
-        functionality_storage: 'granted',
-        security_storage: 'granted',
-        wait_for_update: 500
-      });
-    </script>
+    <script src="/js/analytics.js"></script>
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-T871688R35"></script>
-    <script>
-      gtag('js', new Date());
-      gtag('config', 'G-T871688R35', {
-        send_page_view: false,
-        anonymize_ip: true
-      });
-    </script>
   </head>
   <body>
     <div id="root"></div>

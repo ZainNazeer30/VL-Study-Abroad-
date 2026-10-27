@@ -5,32 +5,28 @@ import { WhatsAppIcon } from './icons'
 export default function BottomBar() {
   return (
     <>
-      {/* WhatsApp button. Stays visible on every screen size, mobile and desktop alike, just
-          moving up a little on mobile to sit above the sticky action bar below. */}
       <a
         href={CONTACT.whatsapp}
         target="_blank"
-        rel="noreferrer"
-        aria-label="Chat on WhatsApp"
-        className="fixed bottom-[86px] md:bottom-6 right-4 sm:right-6 z-[60] w-[54px] h-[54px] rounded-full bg-[#25D366] flex items-center justify-center text-white shadow-[0_8px_22px_rgba(37,211,102,0.4)] hover:scale-105 transition-transform"
+        rel="noopener noreferrer"
+        aria-label="Message us on WhatsApp"
+        className="fixed bottom-6 right-6 z-[60] hidden h-14 w-14 items-center justify-center rounded-full bg-whatsapp text-white shadow-md md:flex"
       >
-        <WhatsAppIcon className="w-7 h-7" />
+        <WhatsAppIcon className="h-7 w-7" />
       </a>
 
-      {/* Sticky action bar. Mobile only, since the desktop nav already has an Contact the team button
-          and the footer carries the rest of the contact options. */}
-      <div className="md:hidden fixed bottom-0 left-0 right-0 z-[61] bg-white/95 backdrop-blur border-t border-[#EEF1F6] px-4 pt-3 pb-[calc(12px_+_env(safe-area-inset-bottom))] flex gap-2.5">
-        <Link
-          to="/contact"
-          className="flex-1 text-center border-[1.5px] border-navy text-navy font-display font-semibold text-[14px] px-2 py-3 rounded-xl hover:bg-navy hover:text-white transition-colors"
+      <div className="fixed inset-x-0 bottom-0 z-[61] flex gap-2.5 border-t border-line bg-white px-4 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-3 md:hidden">
+        <a
+          href={CONTACT.whatsapp}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="btn-secondary flex-1 gap-2"
         >
-          Contact the team
-        </Link>
-        <Link
-          to="/apply"
-          className="flex-1 text-center bg-royal text-white font-display font-semibold text-[14px] px-2 py-3 rounded-xl shadow-[0_6px_16px_rgba(43,92,230,0.3)] hover:bg-navy transition-colors"
-        >
-          Contact the team
+          <WhatsAppIcon className="h-5 w-5 text-whatsapp" />
+          WhatsApp
+        </a>
+        <Link to="/contact" className="btn-primary flex-1">
+          Free consultation
         </Link>
       </div>
     </>

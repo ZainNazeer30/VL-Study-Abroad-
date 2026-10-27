@@ -1,50 +1,8 @@
-// ---------------------------------------------------------------------------------------------
-// THE BLOG
-//
-// Why a study abroad site needs one. Your eight main pages can each rank for one or two phrases,
-// roughly "study in italy from pakistan" and "study abroad consultants pakistan". But a student
-// deciding whether to go does not search that first. They search "does hec attestation take how
-// long", "how much bank statement for italy student visa", "can i study in france without ielts".
-// Those are the questions with real intent behind them, there are hundreds of them, and each
-// needs its own page to rank. That is what these articles are.
-//
-// Every article here is written for a student in Pakistan, names the Pakistani institutions by
-// name (IBCC, HEC, MOFA, the embassies in Islamabad), and answers the question early rather than
-// making the reader scroll. Google measures whether people come back to the search results after
-// clicking you; answering fast is not just good manners, it is the ranking signal.
-//
-// ---------------------------------------------------------------------------------------------
-// HOW TO ADD A NEW ARTICLE
-//
-//   1. Copy any block below and change the fields.
-//   2. `slug` becomes the web address: 'my-article' turns into /blog/my-article. Use words a
-//      person would search, separated by hyphens, and never change it once it is published,
-//      because any links pointing at the old address will break.
-//   3. Add the address to public/sitemap.xml so Google finds it quickly.
-//   4. `image` must be a key that exists in src/data/images.js.
-//   5. `author` must be a key that exists in AUTHOR_BY_KEY in src/data/about.js, currently
-//      'kashan' or 'umer'. Name the person who actually wrote or checked the article. Google's
-//      guidance on who is behind a page is explicit that this has to be true, and a student who
-//      reads a visa guide signed by a named consultant with a LinkedIn profile trusts it more
-//      than one signed by "the team". Leave it out and the company byline is used instead.
-//
-// One article a month, answering one real question a student asked you that week, is worth more
-// than ten thin pages written in an afternoon.
-//
-// The `body` is a list of blocks. The kinds available are:
-//   { h2: 'A heading' }              a section heading
-//   { h3: 'A smaller heading' }
-//   { p: 'A paragraph.' }
-//   { ul: ['point', 'point'] }       a bulleted list
-//   { ol: ['first', 'second'] }      a numbered list
-//   { note: 'Something to flag.' }   a highlighted box
-//   { table: { head: [...], rows: [[...], [...]] } }
-// ---------------------------------------------------------------------------------------------
-
+// Guide metadata. Each body lives in src/data/posts/<slug>.js and is registered in postBodies.js.
+// The build reads `slug` and `updated` from here for the sitemap and the prerendered pages.
 export const BLOG_CATEGORIES = ['All', 'Applying', 'Visas', 'Scholarships', 'Money', 'Life abroad']
 
 export const POSTS = [
-  // -------------------------------------------------------------------------------------------
   {
     slug: 'apply-to-italy-and-france-from-pakistan',
     author: 'kashan',
@@ -66,7 +24,7 @@ export const POSTS = [
       'universitaly',
       'campus france pakistan',
     ],
-faqs: [
+    faqs: [
       {
         q: 'Can I apply to Italy or France from Pakistan without an agent?',
         a: 'Yes. Nothing in either process legally requires a consultant, and plenty of students do it alone. What a consultant buys you is the sequence: knowing that attestation starts before applications, that Universitaly and Campus France are visa steps and not admission steps, and what a bank statement has to look like before a consulate accepts it. Those three mistakes are what cost students a whole intake.',
@@ -80,10 +38,13 @@ faqs: [
         a: 'Not always. Many English taught programmes accept a Medium of Instruction letter from your previous institution instead. A 6.0 or higher in IELTS still helps, because some scholarships weigh it and it strengthens the visa file.',
       },
     ],
-    related: ['hec-ibcc-mofa-attestation-order', 'fully-funded-scholarships-for-pakistani-students', 'intake-deadlines-italy-france'],
+    related: [
+      'hec-ibcc-mofa-attestation-order',
+      'fully-funded-scholarships-for-pakistani-students',
+      'intake-deadlines-italy-france',
+    ],
   },
 
-  // -------------------------------------------------------------------------------------------
   {
     slug: 'hec-ibcc-mofa-attestation-order',
     author: 'kashan',
@@ -104,7 +65,7 @@ faqs: [
       'mofa attestation pakistan',
       'document attestation for italy student visa',
     ],
-faqs: [
+    faqs: [
       {
         q: 'Does IBCC or HEC come first?',
         a: 'Neither comes before the other, because they handle different documents. Matric and Intermediate go to IBCC, degrees go to HEC, and both queues can be run at the same time. What is fixed is that MOFA comes after IBCC or HEC, and the embassy comes after MOFA.',
@@ -122,10 +83,13 @@ faqs: [
         a: 'After. The translator needs to translate the attestation stamps as well as the document, so a translation done first has to be repeated.',
       },
     ],
-    related: ['apply-to-italy-and-france-from-pakistan', 'italy-student-visa-from-pakistan', 'france-student-visa-from-pakistan'],
+    related: [
+      'apply-to-italy-and-france-from-pakistan',
+      'italy-student-visa-from-pakistan',
+      'france-student-visa-from-pakistan',
+    ],
   },
 
-  // -------------------------------------------------------------------------------------------
   {
     slug: 'fully-funded-scholarships-for-pakistani-students',
     author: 'kashan',
@@ -147,7 +111,7 @@ faqs: [
       'scholarships in italy for pakistani students',
       'scholarships in france for pakistani students',
     ],
-faqs: [
+    faqs: [
       {
         q: 'Which scholarships in Italy are fully funded for Pakistani students?',
         a: 'The regional DSU right to study scholarships are the main one, combining a maintenance grant with a tuition exemption and subsidised housing and meals. Invest Your Talent in Italy also combines a monthly allowance with tuition support for Master students in selected fields.',
@@ -165,19 +129,17 @@ faqs: [
         a: 'They vary by scheme and by region and they move year to year, but as a rule the scholarship deadline sits alongside or before the admission deadline, not after it. Never wait for an offer before applying for funding.',
       },
     ],
-    related: ['cost-of-studying-in-italy-and-france', 'apply-to-italy-and-france-from-pakistan', 'intake-deadlines-italy-france'],
+    related: [
+      'cost-of-studying-in-italy-and-france',
+      'apply-to-italy-and-france-from-pakistan',
+      'intake-deadlines-italy-france',
+    ],
   },
 
-  // -------------------------------------------------------------------------------------------
   {
     slug: 'italy-student-visa-from-pakistan',
     author: 'kashan',
     title: 'The Italy student visa from Pakistan, step by step',
-    // "Requirements" is in here on purpose. Search Console shows this page sitting at about
-    // position 8 for "italy student visa requirements pakistan", its single best query, and the
-    // title did not contain the word the student actually typed. With the site name appended
-    // this comes to roughly 63 characters, which Google may trim at the end, but the words that
-    // matter are at the front where they are read first.
     seoTitle: 'Italy Student Visa Requirements from Pakistan',
     description:
       'What the Italian Embassy in Islamabad asks for, how much money to show, what a good bank statement looks like, and how long the student visa takes.',
@@ -195,7 +157,7 @@ faqs: [
       'declaration of value italy',
       'italy student visa bank statement',
     ],
-faqs: [
+    faqs: [
       {
         q: 'How much bank statement is required for an Italy student visa from Pakistan?',
         a: 'The reference figure for academic years 2026/2027 and 2027/2028 is €10,179.85, set by the MUR and MAECI circular. It replaced €6,947.33, so guidance written before 2026 understates it by about a third. What matters as much as the amount is that the funds have a visible history and a traceable source rather than appearing shortly before the appointment.',
@@ -213,10 +175,13 @@ faqs: [
         a: 'Yes, a parent sponsor is normal and expected. You will need their bank statements, proof of their income, a sponsorship affidavit and documents proving the relationship, and the sponsor’s income should plausibly match the balance being shown.',
       },
     ],
-    related: ['hec-ibcc-mofa-attestation-order', 'france-student-visa-from-pakistan', 'cost-of-studying-in-italy-and-france'],
+    related: [
+      'hec-ibcc-mofa-attestation-order',
+      'france-student-visa-from-pakistan',
+      'cost-of-studying-in-italy-and-france',
+    ],
   },
 
-  // -------------------------------------------------------------------------------------------
   {
     slug: 'france-student-visa-from-pakistan',
     author: 'kashan',
@@ -238,7 +203,7 @@ faqs: [
       'france study visa requirements',
       'france student visa interview',
     ],
-faqs: [
+    faqs: [
       {
         q: 'Is Campus France compulsory for Pakistani students?',
         a: 'For the great majority of applicants going to a French institution for a full degree, yes. The Études en France file is how your application reaches the universities and it is also part of the visa process, so skipping it usually means starting the application again.',
@@ -256,10 +221,13 @@ faqs: [
         a: 'Yes. A student residence permit allows part time work up to a legal limit, usually described as about 20 hours a week. It helps with living costs but it is not a substitute for having funding in place before you go.',
       },
     ],
-    related: ['italy-student-visa-from-pakistan', 'fully-funded-scholarships-for-pakistani-students', 'study-without-ielts'],
+    related: [
+      'italy-student-visa-from-pakistan',
+      'fully-funded-scholarships-for-pakistani-students',
+      'study-without-ielts',
+    ],
   },
 
-  // -------------------------------------------------------------------------------------------
   {
     slug: 'cost-of-studying-in-italy-and-france',
     author: 'umer',
@@ -281,7 +249,7 @@ faqs: [
       'france tuition fees',
       'study abroad budget pakistan',
     ],
-faqs: [
+    faqs: [
       {
         q: 'How much does it cost to study in Italy from Pakistan?',
         a: 'Public university tuition is often in the range of €1,000 to €4,000 a year and is frequently calculated on assessed family income, so a low income student can pay near the bottom. Living costs outside Milan usually run about €500 to €850 a month, less with DSU student housing.',
@@ -295,10 +263,13 @@ faqs: [
         a: 'Part time work at the usual limit of about 20 hours a week can cover food, transport and some of your rent depending on the city. It should be treated as a buffer on top of proper funding, not as the funding itself.',
       },
     ],
-    related: ['fully-funded-scholarships-for-pakistani-students', 'italy-student-visa-from-pakistan', 'choosing-a-university-in-italy-or-france'],
+    related: [
+      'fully-funded-scholarships-for-pakistani-students',
+      'italy-student-visa-from-pakistan',
+      'choosing-a-university-in-italy-or-france',
+    ],
   },
 
-  // -------------------------------------------------------------------------------------------
   {
     slug: 'study-without-ielts',
     author: 'umer',
@@ -319,7 +290,7 @@ faqs: [
       'medium of instruction letter',
       'study abroad without ielts from pakistan',
     ],
-faqs: [
+    faqs: [
       {
         q: 'Can I study in Italy without IELTS?',
         a: 'Frequently yes. Many English taught Italian programmes accept a Medium of Instruction letter from your previous institution instead of a test score. Competitive programmes and several scholarships still ask for a score.',
@@ -333,10 +304,13 @@ faqs: [
         a: 'A letter from your previous university, on letterhead and signed by the registrar, confirming that your degree was taught and examined in English. It is used in place of an IELTS or TOEFL score where a programme allows it.',
       },
     ],
-    related: ['apply-to-italy-and-france-from-pakistan', 'france-student-visa-from-pakistan', 'choosing-a-university-in-italy-or-france'],
+    related: [
+      'apply-to-italy-and-france-from-pakistan',
+      'france-student-visa-from-pakistan',
+      'choosing-a-university-in-italy-or-france',
+    ],
   },
 
-  // -------------------------------------------------------------------------------------------
   {
     slug: 'choosing-a-university-in-italy-or-france',
     author: 'umer',
@@ -357,7 +331,7 @@ faqs: [
       'how to choose a university abroad',
       'english taught programmes italy',
     ],
-faqs: [
+    faqs: [
       {
         q: 'Which universities in Italy are best for Pakistani students?',
         a: 'It depends far more on your subject, budget and city than on any ranking. Large public universities such as Bologna, Sapienza and Padua offer wide English taught choice and low income linked fees, while Politecnico di Milano is strong for engineering and design at a higher cost of living. The right answer is the one where you can afford to live and are likely to be admitted.',
@@ -371,10 +345,13 @@ faqs: [
         a: 'Around six to eight, split into two ambitious, four realistic and two you are confident of. Applying to eight ambitious choices is the most common way students lose a year.',
       },
     ],
-    related: ['cost-of-studying-in-italy-and-france', 'apply-to-italy-and-france-from-pakistan', 'study-without-ielts'],
+    related: [
+      'cost-of-studying-in-italy-and-france',
+      'apply-to-italy-and-france-from-pakistan',
+      'study-without-ielts',
+    ],
   },
 
-  // -------------------------------------------------------------------------------------------
   {
     slug: 'intake-deadlines-italy-france',
     author: 'umer',
@@ -396,7 +373,7 @@ faqs: [
       'campus france deadline pakistan',
       'study abroad intake 2027',
     ],
-faqs: [
+    faqs: [
       {
         q: 'When do applications for Italian universities open?',
         a: 'Many open from around November for a September start, with deadlines spread from December through to April depending on the university and programme. The separate Universitaly pre enrolment window usually falls in the spring.',
@@ -410,98 +387,218 @@ faqs: [
         a: 'It is a reasonable second option when September is not achievable, but the choice of programmes is narrower and most scholarship funding is attached to the September intake. If September is achievable, take it.',
       },
     ],
-    related: ['apply-to-italy-and-france-from-pakistan', 'fully-funded-scholarships-for-pakistani-students', 'hec-ibcc-mofa-attestation-order'],
+    related: [
+      'apply-to-italy-and-france-from-pakistan',
+      'fully-funded-scholarships-for-pakistani-students',
+      'hec-ibcc-mofa-attestation-order',
+    ],
   },
 
-  // -------------------------------------------------------------------------------------------
   {
     slug: 'study-in-italy-from-pakistan',
     author: 'kashan',
     title: 'Study in Italy from Pakistan: the complete guide for 2027 intake',
     seoTitle: 'Study in Italy from Pakistan: 2027 Guide',
-    description: 'How Pakistani students can study in Italy: universities, English-taught programmes, scholarships, documents, costs and the student visa route.',
-    excerpt: 'A practical starting point for Pakistani students who want to study in Italy, from choosing a programme to pre-enrolment and the visa file.',
-    category: 'Applying', image: 'italyGuide', date: '2026-10-01', updated: '2026-10-01', read: 10,
-    keywords: ['study in italy from pakistan', 'italy study visa pakistan', 'italy universities for pakistani students', 'study in italy scholarship', 'italy student visa requirements pakistan'],
-    faqs: [
-      { q: 'Can Pakistani students study in Italy in English?', a: 'Yes. Italian universities offer English-taught programmes, particularly at Master level, although the number of English-taught Bachelor programmes is smaller. Always check the language shown on the official programme page.' },
-      { q: 'Do I need IELTS for Italy?', a: 'Not for every programme. Universities decide which English proof they accept, so check the programme requirements. Some accept other evidence of English proficiency.' },
-      { q: 'What is Universitaly?', a: 'Universitaly is the Italian Ministry-linked portal used for international student pre-enrolment and related procedures. University admission and visa decisions remain separate processes.' },
+    description:
+      'How Pakistani students can study in Italy: universities, English-taught programmes, scholarships, documents, costs and the student visa route.',
+    excerpt:
+      'A practical starting point for Pakistani students who want to study in Italy, from choosing a programme to pre-enrolment and the visa file.',
+    category: 'Applying',
+    image: 'italyGuide',
+    date: '2026-10-01',
+    updated: '2026-10-01',
+    read: 10,
+    keywords: [
+      'study in italy from pakistan',
+      'italy study visa pakistan',
+      'italy universities for pakistani students',
+      'study in italy scholarship',
+      'italy student visa requirements pakistan',
     ],
-    related: ['apply-to-italy-and-france-from-pakistan', 'fully-funded-scholarships-for-pakistani-students', 'italy-student-visa-from-pakistan'],
+    faqs: [
+      {
+        q: 'Can Pakistani students study in Italy in English?',
+        a: 'Yes. Italian universities offer English-taught programmes, particularly at Master level, although the number of English-taught Bachelor programmes is smaller. Always check the language shown on the official programme page.',
+      },
+      {
+        q: 'Do I need IELTS for Italy?',
+        a: 'Not for every programme. Universities decide which English proof they accept, so check the programme requirements. Some accept other evidence of English proficiency.',
+      },
+      {
+        q: 'What is Universitaly?',
+        a: 'Universitaly is the Italian Ministry-linked portal used for international student pre-enrolment and related procedures. University admission and visa decisions remain separate processes.',
+      },
+    ],
+    related: [
+      'apply-to-italy-and-france-from-pakistan',
+      'fully-funded-scholarships-for-pakistani-students',
+      'italy-student-visa-from-pakistan',
+    ],
   },
   {
     slug: 'study-in-france-from-pakistan',
     author: 'umer',
     title: 'Study in France from Pakistan: applications, scholarships and visa',
     seoTitle: 'Study in France from Pakistan: 2027 Guide',
-    description: 'A Pakistan-specific guide to studying in France: public universities, Etudes en France, scholarships, documents, costs and the long-stay student visa.',
-    excerpt: 'Understand the French application route before you start: programme choice, Etudes en France, academic review, visa and the documents Pakistan students need.',
-    category: 'Applying', image: 'franceGuide', date: '2026-10-01', updated: '2026-10-01', read: 10,
-    keywords: ['study in france from pakistan', 'france universities for pakistani students', 'campus france pakistan', 'france student visa pakistan', 'study in france scholarship'],
-    faqs: [
-      { q: 'Is Etudes en France required for Pakistani students?', a: 'For most Pakistani residents applying for a French higher-education programme longer than three months, Campus France Pakistan says the Etudes en France process is required, subject to its stated exceptions.' },
-      { q: 'Can I study in France in English?', a: 'Yes. There are English-taught programmes, especially at Master level. The programme language should be confirmed with the institution before applying.' },
-      { q: 'When should Pakistani students start a France application?', a: 'Start well before the intended intake. For the 2027-2028 candidature campaign, Campus France Pakistan lists an application period beginning 1 October 2026 and ending 18 November 2026 for the catalogue route.' },
+    description:
+      'A Pakistan-specific guide to studying in France: public universities, Etudes en France, scholarships, documents, costs and the long-stay student visa.',
+    excerpt:
+      'Understand the French application route before you start: programme choice, Etudes en France, academic review, visa and the documents Pakistan students need.',
+    category: 'Applying',
+    image: 'franceGuide',
+    date: '2026-10-01',
+    updated: '2026-10-01',
+    read: 10,
+    keywords: [
+      'study in france from pakistan',
+      'france universities for pakistani students',
+      'campus france pakistan',
+      'france student visa pakistan',
+      'study in france scholarship',
     ],
-    related: ['france-student-visa-from-pakistan', 'fully-funded-scholarships-for-pakistani-students', 'intake-deadlines-italy-france'],
+    faqs: [
+      {
+        q: 'Is Etudes en France required for Pakistani students?',
+        a: 'For most Pakistani residents applying for a French higher-education programme longer than three months, Campus France Pakistan says the Etudes en France process is required, subject to its stated exceptions.',
+      },
+      {
+        q: 'Can I study in France in English?',
+        a: 'Yes. There are English-taught programmes, especially at Master level. The programme language should be confirmed with the institution before applying.',
+      },
+      {
+        q: 'When should Pakistani students start a France application?',
+        a: 'Start well before the intended intake. For the 2027-2028 candidature campaign, Campus France Pakistan lists an application period beginning 1 October 2026 and ending 18 November 2026 for the catalogue route.',
+      },
+    ],
+    related: [
+      'france-student-visa-from-pakistan',
+      'fully-funded-scholarships-for-pakistani-students',
+      'intake-deadlines-italy-france',
+    ],
   },
   {
     slug: 'dsu-scholarship-italy-for-pakistani-students',
     author: 'kashan',
     title: 'DSU scholarship in Italy for Pakistani students: what it really covers',
     seoTitle: 'DSU Scholarship Italy for Pakistani Students',
-    description: 'Understand Italy regional DSU scholarships, income documents, tuition relief, housing, meals, deadlines and the difference between regions.',
-    excerpt: 'DSU is not one national scholarship with one fixed amount. Each region publishes its own call. Here is how Pakistani students should approach it.',
-    category: 'Scholarships', image: 'scholarshipGuide', date: '2026-10-01', updated: '2026-10-01', read: 9,
-    keywords: ['dsu scholarship italy for pakistani students', 'dsu scholarship requirements pakistan', 'italy regional scholarship', 'italy scholarship for pakistani students'],
-    faqs: [
-      { q: 'Is DSU a national scholarship?', a: 'No. DSU is commonly used for regional right-to-study scholarship schemes. The rules, documents, benefits and deadlines depend on the region and its annual call.' },
-      { q: 'Is DSU based on family income?', a: 'Regional right-to-study awards commonly assess economic circumstances, but the exact documentation and calculation differ by region. Pakistani applicants should prepare the required family-income and asset documents early.' },
-      { q: 'Can Bachelor students apply for DSU?', a: 'Many regional schemes cover Bachelor and Master students, but eligibility is set by the regional call and the university programme.' },
+    description:
+      'Understand Italy regional DSU scholarships, income documents, tuition relief, housing, meals, deadlines and the difference between regions.',
+    excerpt:
+      'DSU is not one national scholarship with one fixed amount. Each region publishes its own call. Here is how Pakistani students should approach it.',
+    category: 'Scholarships',
+    image: 'scholarshipGuide',
+    date: '2026-10-01',
+    updated: '2026-10-01',
+    read: 9,
+    keywords: [
+      'dsu scholarship italy for pakistani students',
+      'dsu scholarship requirements pakistan',
+      'italy regional scholarship',
+      'italy scholarship for pakistani students',
     ],
-    related: ['fully-funded-scholarships-for-pakistani-students', 'cost-of-studying-in-italy-and-france', 'study-in-italy-from-pakistan'],
+    faqs: [
+      {
+        q: 'Is DSU a national scholarship?',
+        a: 'No. DSU is commonly used for regional right-to-study scholarship schemes. The rules, documents, benefits and deadlines depend on the region and its annual call.',
+      },
+      {
+        q: 'Is DSU based on family income?',
+        a: 'Regional right-to-study awards commonly assess economic circumstances, but the exact documentation and calculation differ by region. Pakistani applicants should prepare the required family-income and asset documents early.',
+      },
+      {
+        q: 'Can Bachelor students apply for DSU?',
+        a: 'Many regional schemes cover Bachelor and Master students, but eligibility is set by the regional call and the university programme.',
+      },
+    ],
+    related: [
+      'fully-funded-scholarships-for-pakistani-students',
+      'cost-of-studying-in-italy-and-france',
+      'study-in-italy-from-pakistan',
+    ],
   },
   {
     slug: 'eiffel-scholarship-france-for-pakistani-students',
     author: 'umer',
     title: 'Eiffel Excellence Scholarship for Pakistani students: how the application works',
     seoTitle: 'Eiffel Scholarship France for Pakistani Students',
-    description: 'How the France Excellence Eiffel scholarship works, who can apply, what it pays and why Pakistani students must be nominated by a French institution.',
-    excerpt: 'The Eiffel scholarship is not a direct student application. A French university or institution must submit the candidate, so the university conversation comes first.',
-    category: 'Scholarships', image: 'scholarshipGuide', date: '2026-10-01', updated: '2026-10-01', read: 8,
-    keywords: ['eiffel scholarship france for pakistani students', 'france excellence eiffel scholarship', 'eiffel scholarship requirements', 'fully funded scholarship france'],
-    faqs: [
-      { q: 'Can I apply directly to Eiffel as a student?', a: 'No. Campus France states that applications are submitted exclusively by French higher-education institutions. A student should first identify suitable programmes and discuss nomination with the institution.' },
-      { q: 'How much is the Eiffel Master allowance?', a: 'Campus France states that the Master allowance is €1,200 per month from January 2026, plus several services such as transportation and insurance. The programme itself does not simply mean that every tuition fee is covered by Eiffel, so the institution and programme rules must be checked.' },
-      { q: 'Which fields are covered?', a: 'The programme covers specified science and technology and humanities/social-science fields. Check the current Campus France call for the precise list.' },
+    description:
+      'How the France Excellence Eiffel scholarship works, who can apply, what it pays and why Pakistani students must be nominated by a French institution.',
+    excerpt:
+      'The Eiffel scholarship is not a direct student application. A French university or institution must submit the candidate, so the university conversation comes first.',
+    category: 'Scholarships',
+    image: 'scholarshipGuide',
+    date: '2026-10-01',
+    updated: '2026-10-01',
+    read: 8,
+    keywords: [
+      'eiffel scholarship france for pakistani students',
+      'france excellence eiffel scholarship',
+      'eiffel scholarship requirements',
+      'fully funded scholarship france',
     ],
-    related: ['fully-funded-scholarships-for-pakistani-students', 'study-in-france-from-pakistan', 'france-student-visa-from-pakistan'],
+    faqs: [
+      {
+        q: 'Can I apply directly to Eiffel as a student?',
+        a: 'No. Campus France states that applications are submitted exclusively by French higher-education institutions. A student should first identify suitable programmes and discuss nomination with the institution.',
+      },
+      {
+        q: 'How much is the Eiffel Master allowance?',
+        a: 'Campus France states that the Master allowance is €1,200 per month from January 2026, plus several services such as transportation and insurance. The programme itself does not simply mean that every tuition fee is covered by Eiffel, so the institution and programme rules must be checked.',
+      },
+      {
+        q: 'Which fields are covered?',
+        a: 'The programme covers specified science and technology and humanities/social-science fields. Check the current Campus France call for the precise list.',
+      },
+    ],
+    related: [
+      'fully-funded-scholarships-for-pakistani-students',
+      'study-in-france-from-pakistan',
+      'france-student-visa-from-pakistan',
+    ],
   },
   {
     slug: 'italy-vs-france-for-pakistani-students',
     author: 'kashan',
     title: 'Italy vs France for Pakistani students: compare the route before you apply',
     seoTitle: 'Italy vs France for Pakistani Students',
-    description: 'Compare Italy and France for Pakistani students across tuition, scholarships, applications, documents, language and student visa steps.',
-    excerpt: 'There is no universal answer. The right country depends on your qualification, subject, budget and how much paperwork you can manage before the intake.',
-    category: 'Life abroad', image: 'blogCost', date: '2026-10-01', updated: '2026-10-01', read: 8,
-    keywords: ['italy vs france for pakistani students', 'italy or france for masters', 'study in italy or france', 'europe study abroad pakistan'],
-    faqs: [
-      { q: 'Which is cheaper, Italy or France?', a: 'It depends on the university, city, tuition treatment and scholarship. Compare the full first-year budget rather than tuition alone, especially housing.' },
-      { q: 'Which country has more English-taught programmes?', a: 'Both have English-taught programmes, with particularly broad choice at Master level. The answer depends heavily on your subject and degree level.' },
-      { q: 'Which country should I choose?', a: 'Start with your profile: qualification, subject, budget, preferred city, language and scholarship options. Then compare actual programmes rather than choosing a country in the abstract.' },
+    description:
+      'Compare Italy and France for Pakistani students across tuition, scholarships, applications, documents, language and student visa steps.',
+    excerpt:
+      'There is no universal answer. The right country depends on your qualification, subject, budget and how much paperwork you can manage before the intake.',
+    category: 'Life abroad',
+    image: 'blogCost',
+    date: '2026-10-01',
+    updated: '2026-10-01',
+    read: 8,
+    keywords: [
+      'italy vs france for pakistani students',
+      'italy or france for masters',
+      'study in italy or france',
+      'europe study abroad pakistan',
     ],
-    related: ['choosing-a-university-in-italy-or-france', 'cost-of-studying-in-italy-and-france', 'apply-to-italy-and-france-from-pakistan'],
+    faqs: [
+      {
+        q: 'Which is cheaper, Italy or France?',
+        a: 'It depends on the university, city, tuition treatment and scholarship. Compare the full first-year budget rather than tuition alone, especially housing.',
+      },
+      {
+        q: 'Which country has more English-taught programmes?',
+        a: 'Both have English-taught programmes, with particularly broad choice at Master level. The answer depends heavily on your subject and degree level.',
+      },
+      {
+        q: 'Which country should I choose?',
+        a: 'Start with your profile: qualification, subject, budget, preferred city, language and scholarship options. Then compare actual programmes rather than choosing a country in the abstract.',
+      },
+    ],
+    related: [
+      'choosing-a-university-in-italy-or-france',
+      'cost-of-studying-in-italy-and-france',
+      'apply-to-italy-and-france-from-pakistan',
+    ],
   },
-
 ]
 
 export const POST_BY_SLUG = Object.fromEntries(POSTS.map((p) => [p.slug, p]))
-
-// The article text itself lives in src/data/posts/<slug>.js, one file per article, and is only
-// downloaded when a reader actually opens that article. The home page and the guides index show
-// only the title, category and excerpt above, so they no longer pay for text nobody is reading.
 
 export function formatPostDate(iso) {
   return new Date(`${iso}T00:00:00Z`).toLocaleDateString('en-GB', {

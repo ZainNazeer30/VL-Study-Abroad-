@@ -1,11 +1,12 @@
-// Netlify Function: emails every form submission to your own Gmail using Nodemailer.
-// Needs GMAIL_USER and GMAIL_APP_PASSWORD in Site settings -> Environment variables.
+// Netlify function: emails each form submission to the team's Gmail. Same rules as api/submit.js.
+// Needs GMAIL_USER and GMAIL_APP_PASSWORD (and optionally TO_EMAIL) in the site's environment variables.
 import nodemailer from 'nodemailer'
 import {
   validateSubmission,
   buildEmailText,
   rateLimited,
   ALLOWED_ORIGINS,
+  MAX_BODY_BYTES,
 } from '../../lib/validateSubmission.js'
 
 export const config = { path: '/api/submit' }
@@ -21,7 +22,7 @@ function getTransporter(user, pass) {
 const json = (body, status = 200) =>
   new Response(JSON.stringify(body), {
     status,
-    headers: { 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' },
   })
 
 export default async (req) => {
@@ -34,15 +35,16 @@ export default async (req) => {
     return json({ ok: false, error: 'Forbidden' }, 403)
   }
 
+  if (!(req.headers.get('content-type') || '').startsWith('application/json')) {
+    return json({ ok: false, error: 'Unsupported content type' }, 415)
+  }
+
   const ip = (req.headers.get('x-nf-client-connection-ip') || '').trim()
   if (rateLimited(ip)) {
     return json({ ok: false, error: 'Too many submissions. Please try again in a minute.' }, 429)
   }
 
-  // Reject oversized bodies before parsing them. Without this a single request can push
-  // megabytes of text through your Gmail account.
-  const length = Number(req.headers.get('content-length') || 0)
-  if (length > 16_000) {
+  if (Number(req.headers.get('content-length') || 0) > MAX_BODY_BYTES) {
     return json({ ok: false, error: 'That message is too long.' }, 413)
   }
 
@@ -76,7 +78,7 @@ export default async (req) => {
     })
     return json({ ok: true })
   } catch (err) {
-    console.error('[submit] send failed:', err)
+    console.error('[submit] send failed:', err?.message)
     return json({ ok: false, error: 'Could not send right now. Please WhatsApp us instead.' }, 502)
   }
 }

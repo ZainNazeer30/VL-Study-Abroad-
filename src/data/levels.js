@@ -1,29 +1,3 @@
-// Content for the two level pages, /universities/bachelors and /universities/masters.
-//
-// WHY TWO PAGES RATHER THAN ONE FILTER
-//
-// The obvious thing would be a level filter on the universities table, and that filter still
-// exists. These are separate pages because applying to a Bachelor and applying to a Master from
-// Pakistan are genuinely different processes, not the same process at two levels:
-//
-//   Bachelor   twelve years of schooling, IBCC attestation for Matric and FSc, an entrance test
-//              (TOLC) at many Italian universities, and far fewer English-taught courses.
-//   Master     a Bachelor degree, HEC attestation, no TOLC, and most English-taught programmes
-//              in Italy sit at this level.
-//
-// A student on the wrong one of those two tracks wastes months. Two pages that each answer one
-// track properly are more useful than one page that hedges, and in search they match two
-// different queries: "bachelor in italy for pakistani students" and "masters in italy in
-// english". If these ever collapse into near-identical text, merge them back into one page:
-// two thin pages rank worse than one good one.
-//
-// NOTE ON COURSE LISTS
-// There is deliberately no list of individual degree programmes here. A course list for sixty
-// universities is hundreds of rows that go stale every cycle, and a wrong course name sends a
-// student to a page that does not exist. The honest version is to point at each university's own
-// English course catalogue, which is what the table on /universities already does through the
-// `official` link, and at Universitaly, which is the government's own searchable list.
-
 export const LEVELS = {
   bachelor: {
     key: 'bachelor',
@@ -31,8 +5,6 @@ export const LEVELS = {
     lvl: 'Bachelor',
     slug: 'bachelors',
     label: 'Bachelor',
-    // Each level page gets its own photograph so the two do not read as the same page twice.
-    // Students arriving on a campus, for the level most people reach straight from college.
     heroImage: 'blogApply',
     h1: 'Bachelor degrees in Italy and France for Pakistani students',
     seoTitle: 'Bachelor Degrees in Italy and France',
@@ -65,7 +37,6 @@ export const LEVELS = {
       },
     ],
 
-    // Honest cautions. These are the things students get wrong on this track specifically.
     notes: [
       'Most Bachelor courses in Italy are taught in Italian. The English-taught ones are a minority, concentrated in engineering, economics, design and a few science subjects.',
       'France runs a separate procedure for first-year Bachelor entry, and the Campus France route for it differs from the Master route. Start with Campus France Pakistan rather than the university.',
@@ -101,8 +72,6 @@ export const LEVELS = {
     lvl: 'Master',
     slug: 'masters',
     label: 'Master',
-    // Older stone and a clock tower: the register of a postgraduate institution rather than a
-    // first term.
     heroImage: 'blogChoosing',
     h1: 'Master degrees in Italy and France for Pakistani students',
     seoTitle: 'Masters in Italy and France in English',
@@ -164,5 +133,3 @@ export const LEVELS = {
     ],
   },
 }
-
-export const LEVEL_LIST = [LEVELS.bachelor, LEVELS.master]

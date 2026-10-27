@@ -1,5 +1,4 @@
 // Article body for /blog/intake-deadlines-italy-france
-// Loaded only when a reader opens this article, not on every page of the site.
 
 export default {
   body: [
@@ -23,14 +22,46 @@ export default {
       table: {
         head: ['Month', 'Italy', 'France'],
         rows: [
-          ['Aug to Sep, a year ahead', 'Start IBCC and HEC attestation. Book IELTS if needed.', 'Same. Begin looking at programmes.'],
-          ['Oct to Nov', 'Early university rounds start opening. Shortlist programmes.', 'Études en France file opens for the next year. Prepare documents.'],
-          ['Dec to Jan', 'Many university deadlines fall here. Motivation letters written.', 'Campus France submissions and interviews. Eiffel nominations happen around now inside universities.'],
-          ['Feb to Mar', 'Further university deadlines. Regional DSU information published.', 'Institution decisions begin. Later programme deadlines close.'],
-          ['Mar to May', 'Universitaly pre enrolment window. DSU applications.', 'Offers arrive. Accept and begin CROUS housing applications.'],
-          ['May to Jul', 'Offers, accommodation, insurance, funds evidence.', 'Visa appointment booking and the file.'],
-          ['Jun to Aug', 'Visa appointment in Islamabad and the decision.', 'Visa appointment and decision. Flights after approval.'],
-          ['Sep', 'Arrive. Permesso di soggiorno within eight working days.', 'Arrive. Validate the visa online.'],
+          [
+            'Aug to Sep, a year ahead',
+            'Start IBCC and HEC attestation. Book IELTS if needed.',
+            'Same. Begin looking at programmes.',
+          ],
+          [
+            'Oct to Nov',
+            'Early university rounds start opening. Shortlist programmes.',
+            'Études en France file opens for the next year. Prepare documents.',
+          ],
+          [
+            'Dec to Jan',
+            'Many university deadlines fall here. Motivation letters written.',
+            'Campus France submissions and interviews. Eiffel nominations happen around now inside universities.',
+          ],
+          [
+            'Feb to Mar',
+            'Further university deadlines. Regional DSU information published.',
+            'Institution decisions begin. Later programme deadlines close.',
+          ],
+          [
+            'Mar to May',
+            'Universitaly pre enrolment window. DSU applications.',
+            'Offers arrive. Accept and begin CROUS housing applications.',
+          ],
+          [
+            'May to Jul',
+            'Offers, accommodation, insurance, funds evidence.',
+            'Visa appointment booking and the file.',
+          ],
+          [
+            'Jun to Aug',
+            'Visa appointment in Islamabad and the decision.',
+            'Visa appointment and decision. Flights after approval.',
+          ],
+          [
+            'Sep',
+            'Arrive. Permesso di soggiorno within eight working days.',
+            'Arrive. Validate the visa online.',
+          ],
         ],
       },
     },

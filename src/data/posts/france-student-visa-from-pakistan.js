@@ -1,5 +1,4 @@
 // Article body for /blog/france-student-visa-from-pakistan
-// Loaded only when a reader opens this article, not on every page of the site.
 
 export default {
   body: [

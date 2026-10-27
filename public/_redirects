@@ -1,1 +1,14 @@
-/*    /index.html   200
+# Netlify only; Vercel reads vercel.json. No SPA catch-all: unknown paths get 404.html.
+
+# University addresses before accents were folded into plain letters.
+/universities/universit-c-te-dazur      /universities/universite-cote-d-azur      301
+/universities/universit-c-te-d-azur     /universities/universite-cote-d-azur      301
+/universities/universit-de-lyon         /universities/universite-de-lyon          301
+/universities/universit-grenoble-alpes  /universities/universite-grenoble-alpes   301
+/universities/universit-paris-saclay    /universities/universite-paris-saclay     301
+
+# Pages from the first, pre-React version of the site.
+/about.html          /about          301
+/contact.html        /contact        301
+/services.html       /               301
+/destinations.html   /universities   301

@@ -1,44 +1,9 @@
 import { useEffect } from 'react'
 
 const SITE_NAME = 'VL Study Abroad Consultants'
-// What gets appended to each page title. Deliberately the short brand rather than the full
-// legal name: Google shows about 60 characters, and every one spent on your own name is one not
-// spent on the words the student actually searched for.
 const TITLE_SUFFIX = 'VL Study Abroad'
 const ORIGIN = 'https://www.vlstudy.online'
 const DEFAULT_IMAGE = `${ORIGIN}/img/graduate-campus-path-1600.jpg`
-
-// ---------------------------------------------------------------------------------------------
-// Everything a search engine reads about a single page, set in one call.
-//
-// This is a single page app: there is one index.html and React swaps the content as you move
-// around, so there is no separate HTML file per page to put tags in. Google runs the page's
-// JavaScript before indexing it, so what this hook writes into the document head is exactly what
-// gets indexed. Call it once near the top of each page component.
-//
-//   useSeo('Page title', 'The sentence that appears under the link in search results', {
-//     path: '/blog',                 // used for the canonical address and og:url
-//     image: '/img/something.jpg',   // the preview picture when the link is shared
-//     type: 'article',               // 'website' for normal pages, 'article' for blog posts
-//     jsonLd: graph(...),            // structured data, see below
-//   })
-//
-// WHAT EACH PIECE DOES
-//
-//   title          The blue link in Google and the browser tab. Keep it under about 60
-//                  characters and put the words people actually search for near the front.
-//   description    The grey text under the link. Google often rewrites it, but a good one still
-//                  raises how many people click. Aim for 150 to 160 characters.
-//   canonical      Tells Google "this is the real address of this page". It stops the same page
-//                  at /blog and at /blog?utm_source=facebook being treated as two pages
-//                  competing with each other.
-//   og: and        What Facebook, WhatsApp and LinkedIn show when someone shares the link. Since
-//   twitter:       most Pakistani students share pages on WhatsApp, this is worth getting right.
-//   jsonLd         Structured data. It does not change your ranking directly, but it is how you
-//                  become eligible for the extra bits in a search result: the FAQ dropdowns, the
-//                  breadcrumb trail, the article date. Those take up more room and get clicked
-//                  more often than a plain blue link.
-// ---------------------------------------------------------------------------------------------
 
 function meta(attr, key, content) {
   if (!content) return
@@ -78,32 +43,41 @@ export function absolute(url) {
   return url.startsWith('http') ? url : `${ORIGIN}${url.startsWith('/') ? '' : '/'}${url}`
 }
 
-// Where the prerender step picks up what each page wants in its head.
-//
-// The effect below writes the tags straight into the document, which is exactly right in a
-// browser and useless at build time, because effects do not run during a server render. So when
-// there is no document — that is, when scripts/prerender.mjs is rendering the page in Node — the
-// same values are recorded here instead, and the prerender step writes them into the HTML file.
-//
-// One render, one page, so a single slot is enough. The browser never touches this.
 export const ssrHead = { current: null }
 
 export function useSeo(title, description, options = {}) {
   const {
-    path, image, type = 'website', jsonLd, noindex = false, bare = false,
+    path,
+    image,
+    type = 'website',
+    jsonLd,
+    noindex = false,
+    bare = false,
     // Article only. Passed by src/pages/BlogPost.jsx and ignored everywhere else.
-    published, modified, author, section, imageAlt,
+    published,
+    modified,
+    author,
+    section,
+    imageAlt,
   } = options
-  const jsonLdKey = jsonLd ? JSON.stringify(jsonLd) : ''
+  const jsonLdKey = jsonLd ? toJsonLd(jsonLd) : ''
 
+  // Effects do not run on the server, so the prerender reads the head from here instead.
   if (typeof document === 'undefined') {
+    // eslint-disable-next-line react/immutability
     ssrHead.current = {
       title: title ? (bare ? title : `${title} | ${TITLE_SUFFIX}`) : SITE_NAME,
       description,
       url: absolute(path || '/'),
       image: absolute(image) || DEFAULT_IMAGE,
-      type, noindex, jsonLd: jsonLdKey,
-      published, modified, author, section, imageAlt,
+      type,
+      noindex,
+      jsonLd: jsonLdKey,
+      published,
+      modified,
+      author,
+      section,
+      imageAlt,
     }
   }
 
@@ -114,11 +88,9 @@ export function useSeo(title, description, options = {}) {
 
     document.title = fullTitle
     meta('name', 'description', description)
-    link('canonical', url)
+    if (noindex) document.head.querySelector('link[rel="canonical"]')?.remove()
+    else link('canonical', url)
 
-    // Set on every page, not only on the ones we want hidden. A single page app never reloads,
-    // so if the "not found" page switched this on and nothing switched it back, every page the
-    // visitor opened afterwards would quietly tell Google not to index it.
     meta('name', 'robots', noindex ? 'noindex, follow' : 'index, follow, max-image-preview:large')
 
     meta('property', 'og:title', fullTitle)
@@ -126,10 +98,6 @@ export function useSeo(title, description, options = {}) {
     meta('property', 'og:url', url)
     meta('property', 'og:type', type)
     meta('property', 'og:image', preview)
-    // Article specific tags. Facebook and LinkedIn read these to show a date and a byline on a
-    // shared link, and they are one more consistent statement of who wrote the page and when,
-    // which is the same thing the structured data says. Removed on a normal page, or an old
-    // article date would stay attached to whatever the visitor opened next.
     metaOrRemove('property', 'article:published_time', type === 'article' ? published : null)
     metaOrRemove('property', 'article:modified_time', type === 'article' ? modified : null)
     metaOrRemove('property', 'article:author', type === 'article' ? author : null)
@@ -155,23 +123,23 @@ export function useSeo(title, description, options = {}) {
     return () => {
       document.querySelectorAll('script[data-seo="page"]').forEach((n) => n.remove())
     }
-  }, [title, description, path, image, type, jsonLdKey, noindex, bare,
-      published, modified, author, section, imageAlt])
+  }, [
+    title,
+    description,
+    path,
+    image,
+    type,
+    jsonLdKey,
+    noindex,
+    bare,
+    published,
+    modified,
+    author,
+    section,
+    imageAlt,
+  ])
 }
 
-// ---------------------------------------------------------------------------------------------
-// Helpers for the structured data blocks, so pages do not have to remember the exact shape.
-// ---------------------------------------------------------------------------------------------
-
-// NOTE: breadcrumbs do not live here. They were removed from this file once, then rebuilt in
-// src/components/Breadcrumbs.jsx, which renders the visible trail and writes its own
-// BreadcrumbList block. Putting both in one component means adding a page never means
-// remembering to add a breadcrumb block to it, and it keeps the two halves impossible to
-// separate, which matters because Google only shows the trail in a search result when the
-// markup describes something the visitor can actually see.
-
-// Makes a page eligible for the expandable question and answer boxes in Google. Only use it for
-// questions that are genuinely on the page, which is both Google's rule and the honest thing.
 export function faqSchema(items) {
   return {
     '@type': 'FAQPage',
@@ -186,6 +154,11 @@ export function faqSchema(items) {
 // Wraps one or more blocks into a single script, which is what Google prefers to read.
 export function graph(...blocks) {
   return { '@context': 'https://schema.org', '@graph': blocks.filter(Boolean) }
+}
+
+// JSON for a <script> tag: escaping "<" means no string in the data can close the tag early.
+export function toJsonLd(data) {
+  return JSON.stringify(data).replace(/</g, '\\u003c')
 }
 
 export { ORIGIN, SITE_NAME }

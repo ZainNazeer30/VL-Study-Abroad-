@@ -1,35 +1,15 @@
-// The build-time render. Only scripts/prerender.mjs imports this; the browser never loads it.
-//
-// It turns one address into finished HTML, so every page ships with its real content and its own
-// title, description and preview picture already in the file. Crawlers that do not run
-// JavaScript — WhatsApp, Facebook and LinkedIn among them — read that directly.
-//
-// renderToPipeableStream rather than renderToString, because the route table loads most pages
-// with React.lazy. renderToString would stop at the Suspense boundary and write out the empty
-// placeholder; the streaming renderer waits for the real page to arrive first.
-//
-// THE WARM-UP RENDER, AND WHY IT IS NOT WASTE
-//
-// Every page except the home page is loaded through React.lazy. The first time one is rendered,
-// its import has not resolved yet, so Suspense suspends. React still finishes the page, but it
-// writes it out in its streaming shape: an empty placeholder inside <main>, the real content in
-// a <div hidden> further down, and a script that moves one into the other once JavaScript runs.
-//
-// For a browser that is fine and invisible. For a crawler it is not what we want at all — the
-// whole point of prerendering is that <main> contains the page. WhatsApp and Facebook read the
-// raw HTML and stop, and content parked in a hidden div is a far weaker signal to a search engine
-// than content in its proper place.
-//
-// So each page is rendered twice. The first render is thrown away, and exists only to make the
-// lazy import resolve. By the second render the component is already in hand, nothing suspends,
-// and React writes the page inline where it belongs. It costs a few milliseconds per page at
-// build time and it is the difference between a real HTML page and a shell.
 import { StrictMode } from 'react'
 import { renderToPipeableStream } from 'react-dom/server'
 import { StaticRouter } from 'react-router-dom'
 import { PassThrough } from 'node:stream'
-import { AppRoutes, renderSuspenseInlineForSSR } from './App.jsx'
+import { AppRoutes } from './App.jsx'
 import { ssrHead } from './hooks/useSeo.js'
+
+// Build-time render used by scripts/prerender.mjs to write one HTML file per route.
+//
+// Each route is rendered twice. The first pass only resolves the page's lazy import; the second
+// renders with the component in hand, so React writes it inline with its Suspense markers, which
+// is the shape src/main.jsx can hydrate in place.
 
 function renderOnce(url) {
   return new Promise((resolve, reject) => {
@@ -46,6 +26,8 @@ function renderOnce(url) {
         </StaticRouter>
       </StrictMode>,
       {
+        // Keep finished boundaries inline rather than streamed into a hidden div.
+        progressiveChunkSize: Number.MAX_SAFE_INTEGER,
         // onAllReady, not onShellReady: we want the finished page, not the first paint.
         onAllReady() {
           pipe(sink)
@@ -65,20 +47,12 @@ function renderOnce(url) {
 }
 
 export async function render(url) {
-  // Warm-up pass: resolves this route's lazy import. Output discarded. Suspense is still in the
-  // tree here, which is what lets the import resolve rather than throw.
   await renderOnce(url)
-  // From here on the route table renders its pages without a Suspense boundary, so React writes
-  // them inline instead of in its streaming shape. See the note in src/App.jsx.
-  renderSuspenseInlineForSSR()
 
   ssrHead.current = null
   const html = await renderOnce(url)
 
-  // If the page still came back in the streaming shape it would ship as a shell, with a
-  // placeholder where the content should be. Fail rather than write it: a red build is cheap,
-  // a silently empty page is the exact thing this script exists to prevent.
-  if (html.includes('<div hidden')) {
+  if (html.includes('<div hidden') || html.includes('<!--$?-->') || html.includes('<!--$!-->')) {
     throw new Error(`${url} rendered as a Suspense shell, not inline HTML`)
   }
 

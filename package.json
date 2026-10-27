@@ -14,10 +14,12 @@
     "check-images": "node scripts/check-images.mjs",
     "build:fast": "node scripts/generate-sitemap.mjs && vite build",
     "prerender": "node scripts/prerender.mjs",
-    "build:ssr": "vite build --ssr src/entry-server.jsx --outDir dist-ssr"
+    "build:ssr": "vite build --ssr src/entry-server.jsx --outDir dist-ssr",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
   },
   "dependencies": {
-    "nodemailer": "^9.0.5",
+    "nodemailer": "10.2.1",
     "react": "^19.2.8",
     "react-dom": "^19.2.8",
     "react-router-dom": "^7.18.2"
@@ -29,7 +31,8 @@
     "@vitejs/plugin-react": "^6.0.4",
     "oxlint": "^1.75.0",
     "playwright": "^1.62.1",
+    "prettier": "3.9.10",
     "tailwindcss": "^4.3.3",
-    "vite": "^8.2.0"
+    "vite": "^8.3.5"
   }
 }

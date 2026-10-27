@@ -5,27 +5,6 @@ import { CONTACT, BRAND } from '../data/site'
 import { readChoice, saveChoice, clearChoice, applyConsent } from '../lib/consent'
 import { useSeo, graph } from '../hooks/useSeo'
 
-// ---------------------------------------------------------------------------------------------
-// The two pages every site that collects a phone number should have, and most Pakistani
-// consultancy sites do not.
-//
-// The privacy page exists because your forms ask for a name, an email, a phone number and
-// someone's academic history. That is personal data, and once a student in Europe or a browser
-// privacy check looks at your site, "what happens to my details" is a fair question with a real
-// answer. Saying it plainly costs nothing and it is one of the trust signals Google's own quality
-// guidelines describe.
-//
-// The terms page exists to say the thing that protects you: you give guidance, you do not decide
-// visas, and no consultant on earth can guarantee one. Anybody who does is either lying or about
-// to disappoint somebody. Writing it down is better for you than leaving it unsaid.
-//
-// EDIT THE TEXT BELOW to match how you actually work. It is written to be accurate for the site
-// as it stands, but it is not legal advice, and if you take on staff, start storing files or work
-// with partners abroad it is worth having a lawyer read it once.
-// ---------------------------------------------------------------------------------------------
-
-// Month and year only. A policy dated to the day looks like it was generated on the day, and
-// nothing in here changes often enough for a date that precise to mean anything.
 const LAST_UPDATED = 'April 2026'
 
 export default function Legal({ which }) {
@@ -33,17 +12,15 @@ export default function Legal({ which }) {
 
   useSeo(page.title, page.description, {
     path: page.path,
-    jsonLd: graph(
-      { '@type': 'WebPage', name: page.title, description: page.description }
-    ),
+    jsonLd: graph({ '@type': 'WebPage', name: page.title, description: page.description }),
   })
 
   return (
     <div>
-      <section className="px-5 sm:px-8 lg:px-12 pt-6 pb-5 lg:pt-12 bg-gradient-to-b from-[#F6F9FE] to-white">
+      <section className="px-5 sm:px-8 lg:px-12 pt-6 pb-5 lg:pt-12">
         <Container className="lg:max-w-3xl">
-          <h1 className="font-display font-bold text-[26px] sm:text-[32px] text-navy m-0 mb-2">{page.title}</h1>
-          <p className="text-[13px] text-mist m-0">Last updated {LAST_UPDATED}</p>
+          <h1 className="font-display font-bold text-3xl sm:text-4xl text-navy m-0 mb-2">{page.title}</h1>
+          <p className="text-sm text-mist m-0">Last updated {LAST_UPDATED}</p>
         </Container>
       </section>
 
@@ -51,17 +28,17 @@ export default function Legal({ which }) {
         <Container className="lg:max-w-3xl">
           {page.sections.map((s, i) => (
             <div key={i} className="mb-6">
-              <h2 className="font-display font-semibold text-[18px] sm:text-[20px] text-navy m-0 mb-2.5">{s.h}</h2>
+              <h2 className="font-display font-semibold text-lg sm:text-xl text-navy m-0 mb-2.5">{s.h}</h2>
               {s.p?.map((para, j) => (
-                <p key={j} className="text-[14.5px] leading-[1.75] text-ink m-0 mb-3">
+                <p key={j} className="text-base leading-relaxed text-ink m-0 mb-3">
                   {para}
                 </p>
               ))}
               {s.ul && (
                 <ul className="m-0 mb-3 pl-0 list-none flex flex-col gap-2">
                   {s.ul.map((li, j) => (
-                    <li key={j} className="flex gap-2.5 text-[14.5px] leading-[1.7] text-ink">
-                      <span className="mt-[9px] w-1.5 h-1.5 rounded-full bg-royal shrink-0" />
+                    <li key={j} className="flex gap-2.5 text-base leading-relaxed text-ink">
+                      <span className="mt-[9px] w-1.5 h-1.5 rounded-full bg-gold shrink-0" />
                       <span>{li}</span>
                     </li>
                   ))}
@@ -69,7 +46,7 @@ export default function Legal({ which }) {
               )}
               {/* Paragraphs that belong after the list rather than before it. */}
               {s.p2?.map((para, j) => (
-                <p key={j} className="text-[14.5px] leading-[1.75] text-ink m-0 mb-3">
+                <p key={j} className="text-base leading-relaxed text-ink m-0 mb-3">
                   {para}
                 </p>
               ))}
@@ -79,20 +56,27 @@ export default function Legal({ which }) {
           {/* A policy that says "you can change your mind" has to give you a way to do it. */}
           {which === 'privacy' && <ConsentControl />}
 
-          <div className="rounded-[16px] border border-[#E3EBF8] bg-[#F4F8FE] p-5">
-            <h2 className="font-display font-semibold text-[16px] text-navy m-0 mb-1.5">Questions about this page</h2>
-            <p className="text-[14px] leading-relaxed m-0 mb-2">
+          <div className="rounded-lg border border-line bg-surface p-5">
+            <h2 className="font-display font-semibold text-base text-navy m-0 mb-1.5">
+              Questions about this page
+            </h2>
+            <p className="text-sm leading-relaxed m-0 mb-2">
               Email{' '}
-              <a href={`mailto:${CONTACT.email}`} className="text-royal font-medium">
+              <a href={`mailto:${CONTACT.email}`} className="text-gold-ink font-medium">
                 {CONTACT.email}
               </a>{' '}
               or message us on{' '}
-              <a href={CONTACT.whatsapp} target="_blank" rel="noreferrer" className="text-royal font-medium">
+              <a
+                href={CONTACT.whatsapp}
+                target="_blank"
+                rel="noreferrer"
+                className="text-gold-ink font-medium"
+              >
                 WhatsApp
               </a>
               . We answer every message about data or fees personally.
             </p>
-            <Link to="/contact" className="text-[13.5px] font-semibold text-royal">
+            <Link to="/contact" className="text-sm font-semibold text-gold-ink">
               Contact us
             </Link>
           </div>
@@ -269,9 +253,6 @@ const TERMS = {
   ],
 }
 
-// Lets a visitor see and change the analytics choice they made in the banner. Required in
-// substance by the EU and UK rules, withdrawing consent has to be as easy as giving it, and
-// it is the part most sites skip.
 function ConsentControl() {
   const [choice, setChoice] = useState(() => readChoice())
 
@@ -293,18 +274,14 @@ function ConsentControl() {
         : 'You have not been asked yet, so nothing is being stored.'
 
   return (
-    <div className="rounded-[16px] border border-[#E3EBF8] bg-white p-5 mb-5">
-      <h2 className="font-display font-semibold text-[16px] text-navy m-0 mb-1.5">Your cookie choice</h2>
-      <p role="status" aria-live="polite" className="text-[14px] leading-relaxed text-ink m-0 mb-3">
+    <div className="rounded-lg border border-line bg-white p-5 mb-5">
+      <h2 className="font-display font-semibold text-base text-navy m-0 mb-1.5">Your cookie choice</h2>
+      <p role="status" aria-live="polite" className="text-sm leading-relaxed text-ink m-0 mb-3">
         {label}
       </p>
       <div className="flex flex-wrap gap-2.5">
         {choice !== 'accepted' && (
-          <button
-            type="button"
-            onClick={() => set('accepted')}
-            className="bg-royal text-white font-display font-semibold text-[13.5px] px-5 py-2.5 rounded-[11px] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-royal"
-          >
+          <button type="button" onClick={() => set('accepted')} className="btn-primary btn-sm">
             Allow measurement
           </button>
         )}
@@ -312,7 +289,7 @@ function ConsentControl() {
           <button
             type="button"
             onClick={() => set('declined')}
-            className="border-[1.5px] border-[#D6DEEC] bg-white text-navy font-display font-semibold text-[13.5px] px-5 py-2.5 rounded-[11px] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-royal"
+            className="border border-line bg-white text-navy font-semibold text-sm px-5 py-2.5 rounded-md cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy"
           >
             Turn measurement off
           </button>
@@ -321,7 +298,7 @@ function ConsentControl() {
           <button
             type="button"
             onClick={reset}
-            className="text-royal font-display font-semibold text-[13.5px] px-2 py-2.5 cursor-pointer underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-royal"
+            className="text-gold-ink font-semibold text-sm px-2 py-2.5 cursor-pointer underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy"
           >
             Ask me again
           </button>

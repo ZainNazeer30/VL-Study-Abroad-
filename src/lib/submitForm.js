@@ -1,15 +1,5 @@
 import { FORMS } from '../data/site'
 
-// Sends a form submission and TELLS YOU WHETHER IT ARRIVED.
-//
-// The previous version swallowed every error and returned nothing, so the page showed
-// "Application received" whether or not the submission reached your inbox. A student on a
-// dropped connection in Lahore would be told their application was received, close the tab,
-// and wait for a call that was never going to come. That is the single most expensive bug on
-// the site, because it is invisible from your end: you cannot follow up on an enquiry you
-// never got.
-//
-// Returns { ok: true } or { ok: false, error: 'a sentence you can show the visitor' }.
 export async function submitForm(formName, data) {
   const endpoint = FORMS.endpoint || '/api/submit'
 

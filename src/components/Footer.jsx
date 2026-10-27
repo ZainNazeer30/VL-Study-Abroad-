@@ -1,101 +1,95 @@
 import { Link } from 'react-router-dom'
 import logo from '../assets/logo.png'
-import { WhatsAppIcon, SOCIAL_ICONS } from './icons'
+import { SocialIcon } from './icons'
 import { BRAND, CONTACT, FOOTER_LINKS, SOCIAL } from '../data/site'
 
 function Column({ title, links }) {
   return (
     <div>
-      <div className="font-display font-semibold text-[12px] tracking-[0.1em] uppercase text-white mb-2.5">{title}</div>
-      <div className="flex flex-col gap-2 text-[13px]">
-        {links.map((l, i) => (
-          <Link key={i} to={l.to} className="text-[#93A3C2] hover:text-white">
-            {l.label}
-          </Link>
+      <h2 className="m-0 mb-3 text-base font-semibold text-white">{title}</h2>
+      <ul className="m-0 list-none space-y-2 p-0 text-[0.9375rem]">
+        {links.map((l) => (
+          <li key={l.label}>
+            <Link to={l.to} className="hover:text-white">
+              {l.label}
+            </Link>
+          </li>
         ))}
-      </div>
+      </ul>
     </div>
   )
 }
 
 export default function Footer() {
   return (
-    <footer className="bg-navy-deep px-5 sm:px-8 lg:px-12 pt-10 pb-[120px] md:pb-14 text-[#93A3C2]">
-      <div className="max-w-7xl mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-8">
+    <footer className="bg-navy-deep px-5 pb-32 pt-14 text-on-navy sm:px-8 md:pb-14 lg:px-12">
+      <div className="mx-auto grid max-w-6xl gap-10 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr_1.2fr]">
         <div className="sm:col-span-2 lg:col-span-1">
-          <div className="flex items-center gap-2.5 mb-3">
-            <img src={logo} alt="VL" className="w-11 h-11 object-contain rounded-full bg-white p-[3px] box-content" />
-            <div className="font-display font-semibold text-[15px] text-white">{BRAND.fullName}</div>
+          <div className="mb-4 flex items-center gap-3">
+            <img
+              src={logo}
+              alt=""
+              width="44"
+              height="44"
+              className="h-11 w-11 rounded-full bg-white object-contain p-1"
+            />
+            <span className="font-serif text-lg font-semibold text-white">{BRAND.fullName}</span>
           </div>
-          <p className="text-[13px] leading-relaxed max-w-sm">{BRAND.blurb}</p>
-
-          {/* Visible social links. These are the same three addresses listed in the sameAs block
-              in index.html, and that is deliberate: a link a person can click is worth more than
-              a line of structured data on its own, and Google treats the two together as a
-              stronger statement that these profiles belong to this business. */}
-          <div className="flex items-center gap-2.5 mt-4">
+          <p className="m-0 max-w-sm text-[0.9375rem] leading-relaxed">{BRAND.blurb}</p>
+          <ul className="m-0 mt-5 flex list-none gap-2 p-0">
             {SOCIAL.map((s) => {
-              const Icon = SOCIAL_ICONS[s.icon]
-              if (!Icon) return null
               return (
-                <a
-                  key={s.label}
-                  href={s.href}
-                  target="_blank"
-                  rel="noreferrer"
-                  aria-label={`${BRAND.fullName} on ${s.label}`}
-                  title={s.label}
-                  className="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 text-[#93A3C2] hover:text-white flex items-center justify-center transition-colors"
-                >
-                  <Icon className="w-[18px] h-[18px]" />
-                </a>
+                <li key={s.label}>
+                  <a
+                    href={s.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`${BRAND.name} on ${s.label}`}
+                    className="flex h-9 w-9 items-center justify-center rounded-full border border-white/15 hover:border-gold hover:text-white"
+                  >
+                    <SocialIcon name={s.icon} className="h-4 w-4" />
+                  </a>
+                </li>
               )
             })}
-          </div>
+          </ul>
         </div>
 
-        <Column title="Quick links" links={FOOTER_LINKS.quick} />
-        <Column title="Popular guides" links={FOOTER_LINKS.guides} />
+        <Column title="Study" links={FOOTER_LINKS.quick} />
+        <Column title="Guides" links={FOOTER_LINKS.guides} />
         <Column title="Company" links={FOOTER_LINKS.company} />
 
         <div>
-          <div className="font-display font-semibold text-[12px] tracking-[0.1em] uppercase text-white mb-2.5">Get in touch</div>
-          <div className="text-[13px] leading-loose">
-            <div>
-              ✉{' '}
-              <a href={`mailto:${CONTACT.email}`} className="text-[#93A3C2] hover:text-white">
-                {CONTACT.email}
-              </a>
-            </div>
-            <div>
-              🌐{' '}
-              <a href={CONTACT.websiteUrl} className="text-[#93A3C2] hover:text-white">
-                {CONTACT.website}
-              </a>
-            </div>
+          <h2 className="m-0 mb-3 text-base font-semibold text-white">Contact</h2>
+          <address className="space-y-2 text-[0.9375rem] not-italic">
             <a
               href={CONTACT.whatsapp}
               target="_blank"
-              rel="noreferrer"
-              className="flex items-center gap-1.5 text-[#93A3C2] hover:text-white mt-1"
+              rel="noopener noreferrer"
+              className="block hover:text-white"
             >
-              <WhatsAppIcon className="w-4 h-4 text-[#25D366]" /> {CONTACT.phone}
+              WhatsApp {CONTACT.phone}
             </a>
-            <div className="mt-1">{CONTACT.hoursText}</div>
-            <div className="mt-1">Online consultancy, serving students anywhere in Pakistan</div>
-          </div>
+            <a href={`mailto:${CONTACT.email}`} className="block break-all hover:text-white">
+              {CONTACT.email}
+            </a>
+            <p className="m-0">{CONTACT.hoursText}</p>
+            <p className="m-0">Consultations by call, video or WhatsApp, anywhere in Pakistan.</p>
+          </address>
         </div>
       </div>
 
-      <div className="max-w-7xl mx-auto border-t border-white/10 mt-8 pt-4 flex flex-col sm:flex-row gap-2 justify-between text-[11.5px]">
-        <span>© 2026 {BRAND.fullName}</span>
-        <span>
-          <Link to="/privacy" className="text-[#93A3C2] hover:text-white">
-            Privacy
-          </Link>{' '}
-          ·{' '}
-          <Link to="/terms" className="text-[#93A3C2] hover:text-white">
-            Terms
+      <div className="mx-auto mt-12 flex max-w-6xl flex-col justify-between gap-2 border-t border-white/10 pt-5 text-sm sm:flex-row">
+        {/* The year comes from the visitor's clock, so it may differ from the prerendered one. */}
+        <span suppressHydrationWarning>
+          © {new Date().getFullYear()} {BRAND.fullName}
+        </span>
+        <span className="flex gap-5">
+          <Link to="/privacy" className="hover:text-white">
+            Privacy policy
+          </Link>
+          <Link to="/terms" className="hover:text-white">
+            Terms of use
           </Link>
         </span>
       </div>

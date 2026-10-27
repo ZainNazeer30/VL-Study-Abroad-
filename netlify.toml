@@ -1,37 +1,13 @@
+# Netlify alternative to vercel.json. Headers are in public/_headers, other redirects in public/_redirects.
+
 [build]
-  # Plain `npm run build`. Prerendering no longer needs a browser installed on the host: it
-  # renders the React components in Node instead (see scripts/prerender.mjs), so there is nothing
-  # to download and nothing that can silently go missing.
-  # Check the deploy log for the line "prerendered 20 pages". If prerendering fails now, the
-  # build fails with it, on purpose.
   command = "npm run build"
   publish = "dist"
   functions = "netlify/functions"
 
-# The site answers on both vlstudy.online and www.vlstudy.online. Left alone, that is two
-# addresses serving identical pages, and every link anyone builds to the bare domain counts
-# towards a copy of the site rather than towards the real one. The canonical tag tells Google
-# which to prefer, but a 301 is the instruction rather than the hint, and it passes the value of
-# those links across. This has to come before the catch-all below or it never runs.
+# One canonical host: every page and the sitemap use www.
 [[redirects]]
   from = "https://vlstudy.online/*"
   to = "https://www.vlstudy.online/:splat"
   status = 301
   force = true
-
-[[redirects]]
-  from = "/*"
-  to = "/index.html"
-  status = 200
-
-# Baseline browser security headers. CSP is intentionally not included here because the site uses
-# third-party/inline assets that would need a full nonce/hash policy before enabling it safely.
-[[headers]]
-  for = "/*"
-  [headers.values]
-    X-Content-Type-Options = "nosniff"
-    Referrer-Policy = "strict-origin-when-cross-origin"
-    X-Frame-Options = "DENY"
-    Permissions-Policy = "camera=(), microphone=(), geolocation=()"
-    Strict-Transport-Security = "max-age=31536000; includeSubDomains"
-
