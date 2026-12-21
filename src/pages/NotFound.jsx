@@ -13,9 +13,8 @@ export default function NotFound() {
   )
 
   return (
-    <section className="px-5 py-16 sm:px-8 lg:px-12 lg:py-24">
+    <section className="px-5 py-16 lg:py-24">
       <Container className="max-w-2xl">
-        <p className="m-0 mb-2 font-serif text-xl text-gold-ink">404</p>
         <h1 className="m-0 mb-4 text-3xl sm:text-4xl">We could not find that page</h1>
         <p className="m-0 mb-8 text-lg leading-relaxed">
           The link may be out of date, or the address may have a typo in it. These are the main sections of

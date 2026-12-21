@@ -1,13 +1,12 @@
 import { useState, useSyncExternalStore } from 'react'
 import { CONTACT, TILE, SOCIAL, GUIDE_PDFS } from '../data/site'
 import { Container } from '../components/ui'
-import { Field, Honeypot } from '../components/Field'
+import { Field, SelectField, Honeypot } from '../components/Field'
 import { nextWorkingDays } from '../lib/nextWeekdays'
 import { useLeadForm, PHONE_HINT } from '../hooks/useLeadForm'
+import { whatsappLink } from '../lib/whatsapp'
 import { WhatsAppIcon, LinkedInIcon, MailIcon, ClockIcon } from '../components/icons'
 import { Link } from 'react-router-dom'
-import Img from '../components/Img'
-import { IMAGES } from '../data/images'
 import Faq from '../components/Faq'
 import { useSeo, faqSchema, graph, absolute } from '../hooks/useSeo'
 
@@ -21,11 +20,13 @@ const noSubscribe = () => () => {}
 let bookableDays
 const clientDays = () => (bookableDays ??= nextWorkingDays(6))
 
-const SLOTS = ['10:00', '11:30', '13:00', '15:00', '16:30', '18:00']
+// Pakistan time. Keep these inside CONTACT.hoursOpens and hoursCloses, allowing 30 minutes for the call.
+const SLOTS = ['10:00', '11:30', '13:00', '15:00']
+const SLOT_LABELS = ['10:00 am', '11:30 am', '1:00 pm', '3:00 pm']
 const CONTACT_FAQS = [
   {
-    q: 'Is the first consultation really free?',
-    a: 'Yes, and there is no obligation afterwards. It runs about 30 minutes, on WhatsApp or a call. We go through your marks, your budget and your intended intake, and tell you which universities in Italy and France are realistic and whether a fully funded scholarship route is open to you. If we think the timing does not work, we say so on that call rather than after you have paid anything.',
+    q: 'Is the first call free?',
+    a: 'Yes, and there is no obligation afterwards. It runs about 30 minutes, on WhatsApp or a call. We go through your marks, your budget and your intended intake, and tell you which universities in Italy and France are realistic and whether a fully funded scholarship route is open to you. If the timing does not work, we tell you on that call.',
   },
   {
     q: 'What should I have ready before the call?',
@@ -71,7 +72,7 @@ export default function Contact() {
     sending,
     error,
     done: booked,
-  } = useLeadForm('Consultation booking', { name: '', phone: '' })
+  } = useLeadForm('Consultation booking', { name: '', phone: '', level: '', country: '' })
 
   const book = async (e) => {
     e.preventDefault()
@@ -88,39 +89,29 @@ export default function Contact() {
   const [slotHint, setSlotHint] = useState('')
 
   const confirmLine =
-    day >= 0 && slot >= 0 ? `${DAYS[day].dow} ${DAYS[day].num} ${DAYS[day].month} at ${SLOTS[slot]}` : ''
+    day >= 0 && slot >= 0
+      ? `${DAYS[day].dow} ${DAYS[day].num} ${DAYS[day].month} at ${SLOT_LABELS[slot]}`
+      : ''
 
   return (
     <div className="site-page">
-      <section className="page-hero">
-        <Container className="page-hero-inner lg:max-w-6xl">
+      <section className="page-hero is-plain">
+        <Container className="page-hero-inner ">
           <div className="page-hero-copy">
-            <h1 className="page-hero-title">Talk to someone who will actually look at your profile</h1>
+            <h1 className="page-hero-title">Book a free call</h1>
             <p className="page-hero-text">
-              Pick a day and time, tell us your academic background, and we will use the call to discuss
-              realistic university, scholarship and visa routes.
+              Pick a day and time and leave your number. In 30 minutes we go through your marks, your budget
+              and which universities and scholarships are realistic. It is free, by call, video or WhatsApp.
             </p>
           </div>
-          <div className="page-hero-media">
-            <Img image={IMAGES.contactHero} loading="eager" fetchPriority="high" className="w-full h-full" />
-          </div>
-        </Container>
-      </section>
-
-      <section className="px-5 sm:px-8 lg:px-12 pt-8 pb-5 lg:pt-12 lg:pb-8">
-        <Container className="lg:max-w-3xl">
-          <p className="text-sm leading-relaxed m-0">
-            Thirty minutes with a counsellor, by call, video or WhatsApp. We work entirely online, so it does
-            not matter where in Pakistan you are. No cost and no obligation.
-          </p>
         </Container>
       </section>
 
       {/* Booking */}
-      <div className="px-5 sm:px-8 lg:px-12 mt-1.5">
-        <Container className="lg:max-w-2xl">
-          <div className="border border-line rounded-lg p-4.5 lg:p-7">
-            <div className="font-semibold text-base text-navy mb-3">1. Pick a day</div>
+      <div className="mt-8 px-5 lg:mt-14">
+        <Container className="grid grid-cols-1 gap-12 lg:grid-cols-[minmax(0,42rem)_minmax(0,1fr)] lg:gap-16">
+          <div className="form-panel">
+            <div className="mb-3 text-xl font-bold text-navy">Pick a day</div>
             <div className="flex gap-2 overflow-x-auto pb-1.5 no-scrollbar">
               {DAYS.map((d, i) => {
                 const active = day === i
@@ -135,8 +126,10 @@ export default function Contact() {
                       setDay(i)
                       setSlotHint('')
                     }}
-                    className={`shrink-0 w-[62px] px-1 py-2.5 rounded-md border text-center cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy ${
-                      active ? 'border-gold bg-gold text-navy' : 'border-line bg-white text-navy'
+                    className={`shrink-0 w-[68px] px-1 py-2.5 rounded-md border-2 text-center cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy ${
+                      active
+                        ? 'border-navy bg-navy text-white'
+                        : 'border-white bg-white text-navy hover:border-navy'
                     }`}
                   >
                     <span className="block text-xs font-semibold opacity-75">{d.dow}</span>
@@ -146,9 +139,11 @@ export default function Contact() {
               })}
             </div>
 
-            <div className="font-semibold text-base text-navy mt-4 mb-3">2. Pick a time</div>
-            <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
-              {SLOTS.map((t, i) => {
+            <div className="mt-7 mb-3 text-xl font-bold text-navy">
+              Pick a time <span className="text-sm font-normal text-mist">(Pakistan time)</span>
+            </div>
+            <div className="grid grid-cols-2 gap-2 min-[420px]:grid-cols-4">
+              {SLOT_LABELS.map((t, i) => {
                 const active = slot === i
                 return (
                   <button
@@ -159,8 +154,10 @@ export default function Contact() {
                       setSlot(i)
                       setSlotHint('')
                     }}
-                    className={`px-1 py-2.5 rounded-md border text-sm font-medium cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy ${
-                      active ? 'border-gold bg-gold text-navy' : 'border-line bg-white text-ink'
+                    className={`px-1 py-2.5 rounded-full border-2 text-base font-semibold cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy ${
+                      active
+                        ? 'border-navy bg-navy text-white'
+                        : 'border-white bg-white text-navy hover:border-navy'
                     }`}
                   >
                     {t}
@@ -169,10 +166,12 @@ export default function Contact() {
               })}
             </div>
 
-            <div className="font-semibold text-base text-navy mt-4 mb-3">3. Your details</div>
+            <div className="mt-7 mb-3 text-xl font-bold text-navy">Your details</div>
             {booked ? (
               <div className="bg-green-soft border border-green/20 rounded-md p-[18px] text-center">
-                <div className="font-semibold text-base text-green mb-1">Booked. {confirmLine}</div>
+                <div className="font-semibold text-base text-green mb-1">
+                  Booked. {confirmLine}, Pakistan time
+                </div>
                 <div className="text-sm">We will confirm on WhatsApp shortly.</div>
               </div>
             ) : (
@@ -197,21 +196,38 @@ export default function Contact() {
                     type="tel"
                     inputMode="numeric"
                     autoComplete="tel"
-                    maxLength={11}
                     required
                     className="sm:flex-1"
+                  />
+                </div>
+                <div className="mt-3 grid gap-2.5 sm:grid-cols-2">
+                  <SelectField
+                    id="booking-level"
+                    label="What do you want to study? (optional)"
+                    prompt="Choose one"
+                    value={values.level}
+                    onChange={setField('level')}
+                    options={['Bachelor', 'Master', 'PhD', 'Not sure yet']}
+                  />
+                  <SelectField
+                    id="booking-country"
+                    label="Where? (optional)"
+                    prompt="Choose one"
+                    value={values.country}
+                    onChange={setField('country')}
+                    options={['Italy', 'France', 'Either, advise me']}
                   />
                 </div>
                 <button
                   type="submit"
                   disabled={sending}
-                  className="btn-primary mt-2.5 w-full disabled:opacity-60 disabled:cursor-wait"
+                  className="btn-primary mt-3.5 w-full disabled:opacity-60 disabled:cursor-wait"
                 >
                   {sending ? 'Booking…' : 'Confirm booking'}
                 </button>
                 <p className="text-xs leading-relaxed text-slate m-0 mt-2.5">
-                  We use your name and number only to confirm this call. See our{' '}
-                  <Link to="/privacy" className="text-gold-ink font-medium underline">
+                  We use these details only for this call. See our{' '}
+                  <Link to="/privacy" className="link">
                     privacy policy
                   </Link>
                   .
@@ -226,149 +242,143 @@ export default function Contact() {
               {slotHint || error}
             </div>
           </div>
+          <div>
+            <h2 className="text-[2rem] leading-none sm:text-[2.5rem] text-navy m-0 mb-3.5">
+              Or reach us directly
+            </h2>
+            <div className="flex flex-col gap-2.5 sm:grid sm:grid-cols-2 lg:flex">
+              <a
+                href={whatsappLink('/contact')}
+                target="_blank"
+                rel="noreferrer"
+                className="flex gap-3.5 items-center rounded-lg bg-green-soft px-5 py-4"
+              >
+                <span className="w-[38px] h-[38px] rounded-md bg-whatsapp text-white flex items-center justify-center shrink-0">
+                  <WhatsAppIcon className="w-5 h-5" />
+                </span>
+                <span>
+                  <span className="block text-base font-bold text-navy">WhatsApp us</span>
+                  <span className="block text-sm text-ink">
+                    {CONTACT.phone}, usually a reply within the hour
+                  </span>
+                </span>
+              </a>
+              <a
+                href={`mailto:${CONTACT.email}`}
+                className="flex gap-3.5 items-center rounded-lg bg-surface px-5 py-4"
+              >
+                <span
+                  className={`w-[38px] h-[38px] rounded-md ${TILE.bg} ${TILE.fg} flex items-center justify-center shrink-0`}
+                >
+                  <MailIcon className="w-[19px] h-[19px]" />
+                </span>
+                <span>
+                  <span className="block text-base font-bold text-navy">{CONTACT.email}</span>
+                  <span className="block text-sm text-ink">We reply within 24 hours</span>
+                </span>
+              </a>
+              <div className="flex gap-3.5 items-center rounded-lg bg-surface px-5 py-4">
+                <span
+                  className={`w-[38px] h-[38px] rounded-md ${TILE.bg} ${TILE.fg} flex items-center justify-center shrink-0`}
+                >
+                  <ClockIcon className="w-[19px] h-[19px]" />
+                </span>
+                <span>
+                  <span className="block text-base font-bold text-navy">{CONTACT.hoursShort}</span>
+                  <span className="block text-sm text-ink">
+                    {CONTACT.hoursText.split(', ')[1]}. Message any time and we reply in working hours.
+                  </span>
+                </span>
+              </div>
+              <a
+                href={SOCIAL.find((x) => x.icon === 'linkedin').href}
+                target="_blank"
+                rel="noreferrer"
+                className="flex gap-3.5 items-center rounded-lg bg-surface px-5 py-4"
+              >
+                <span
+                  className={`w-[38px] h-[38px] rounded-md ${TILE.bg} ${TILE.fg} flex items-center justify-center shrink-0`}
+                >
+                  <LinkedInIcon className="w-[18px] h-[18px]" />
+                </span>
+                <span>
+                  <span className="block text-base font-bold text-navy">Follow us on LinkedIn</span>
+                  <span className="block text-sm text-ink">
+                    Where we post visa changes and deadlines first
+                  </span>
+                </span>
+              </a>
+            </div>
+          </div>
         </Container>
       </div>
 
-      {/* Direct contact */}
-      <section className="px-5 sm:px-8 lg:px-12 pt-8 lg:pt-14 pb-1.5">
-        <Container className="lg:max-w-2xl">
-          <h2 className="font-display font-semibold text-xl sm:text-2xl text-navy m-0 mb-3.5">
-            Or reach us directly
-          </h2>
-          <div className="flex flex-col sm:grid sm:grid-cols-2 gap-2.5">
-            <a
-              href={CONTACT.whatsapp}
-              target="_blank"
-              rel="noreferrer"
-              className="flex gap-3.5 items-center border border-green/20 bg-green-soft rounded-md px-4 py-3.5"
-            >
-              <span className="w-[38px] h-[38px] rounded-md bg-whatsapp text-white flex items-center justify-center shrink-0">
-                <WhatsAppIcon className="w-5 h-5" />
-              </span>
-              <span>
-                <span className="block font-semibold text-sm text-navy">WhatsApp us</span>
-                <span className="block text-sm text-ink">
-                  {CONTACT.phone}, usually a reply within the hour
-                </span>
-              </span>
-            </a>
-            <a
-              href={`mailto:${CONTACT.email}`}
-              className="flex gap-3.5 items-center border border-line rounded-md px-4 py-3.5"
-            >
-              <span
-                className={`w-[38px] h-[38px] rounded-md ${TILE.bg} ${TILE.fg} flex items-center justify-center shrink-0`}
-              >
-                <MailIcon className="w-[19px] h-[19px]" />
-              </span>
-              <span>
-                <span className="block font-semibold text-sm text-navy">{CONTACT.email}</span>
-                <span className="block text-sm text-ink">We reply within 24 hours</span>
-              </span>
-            </a>
-            <div className="flex gap-3.5 items-center border border-line rounded-md px-4 py-3.5">
-              <span
-                className={`w-[38px] h-[38px] rounded-md ${TILE.bg} ${TILE.fg} flex items-center justify-center shrink-0`}
-              >
-                <ClockIcon className="w-[19px] h-[19px]" />
-              </span>
-              <span>
-                <span className="block font-semibold text-sm text-navy">{CONTACT.hoursShort}</span>
-                <span className="block text-sm text-ink">
-                  {CONTACT.hoursText.split(', ')[1]}. Message any time and we reply in working hours.
-                </span>
-              </span>
-            </div>
-            <a
-              href={SOCIAL.find((x) => x.icon === 'linkedin').href}
-              target="_blank"
-              rel="noreferrer"
-              className="flex gap-3.5 items-center border border-line rounded-md px-4 py-3.5"
-            >
-              <span
-                className={`w-[38px] h-[38px] rounded-md ${TILE.bg} ${TILE.fg} flex items-center justify-center shrink-0`}
-              >
-                <LinkedInIcon className="w-[18px] h-[18px]" />
-              </span>
-              <span>
-                <span className="block font-semibold text-sm text-navy">Follow us on LinkedIn</span>
-                <span className="block text-sm text-ink">Where we post visa changes and deadlines first</span>
-              </span>
-            </a>
+      {/* Before you book */}
+      <section className="px-5 pt-14 lg:pt-24">
+        <Container className="grid grid-cols-1 gap-12 lg:grid-cols-2 lg:gap-20">
+          <div>
+            <h2 className="text-[2rem] leading-none sm:text-[2.5rem] text-navy m-0 mb-3">
+              What we talk about on the first call
+            </h2>
+            <p className="text-base leading-relaxed m-0 mb-3">
+              We look at your marks and tell you which courses in Italy and France you can apply for, what a
+              year would cost your family with rent included, and if a DSU or Eiffel scholarship is possible
+              for you.
+            </p>
+            <p className="text-base leading-relaxed m-0 mb-3">
+              We also check where your documents are. IBCC or HEC and then MOFA takes weeks, so most students
+              should start that part straight away.
+            </p>
+            <p className="text-base leading-relaxed m-0 mb-6">
+              If it is too late for the intake you want, we will tell you on that call and plan the next one
+              with you.
+            </p>
+          </div>
+          <div>
+            <h2 className="text-[2rem] leading-none sm:text-[2.5rem] text-navy m-0 mb-3.5">
+              Before you book
+            </h2>
+            <Faq items={CONTACT_FAQS} defaultOpen={0} />
+
+            <p className="text-base leading-relaxed mt-6 m-0">
+              You can also read first. Start with{' '}
+              <Link to="/blog/apply-to-italy-and-france-from-pakistan" className="link">
+                how to apply from Pakistan
+              </Link>
+              , or go straight to the{' '}
+              <Link to="/apply" className="link">
+                application form
+              </Link>{' '}
+              if you already know what you want.
+            </p>
           </div>
         </Container>
       </section>
 
-      {/* Before you book */}
-      <section className="px-5 sm:px-8 lg:px-12 pt-8 lg:pt-14">
-        <Container className="lg:max-w-2xl">
-          <h2 className="font-display font-semibold text-xl sm:text-2xl text-navy m-0 mb-3">
-            What the first conversation covers
-          </h2>
-          <p className="text-base leading-relaxed m-0 mb-3">
-            In about half an hour we go through where you actually stand: what your marks open in Italy and
-            France, what your family budget realistically covers once housing is counted, and whether a fully
-            funded route such as the regional DSU scholarships in Italy or the Eiffel Excellence scholarship
-            in France is a genuine possibility for your profile.
-          </p>
-          <p className="text-base leading-relaxed m-0 mb-3">
-            We will also tell you where your documents stand. For most Pakistani students the honest answer on
-            the first call is that attestation needs to start now, because IBCC or HEC and then MOFA takes
-            weeks, and it is the single most common reason a student misses an intake with an offer already in
-            hand.
-          </p>
-          <p className="text-base leading-relaxed m-0 mb-6">
-            If the intake you have in mind is not realistic, we say so on that call. Nobody is well served by
-            paying for a rushed application into a closing window, and we would rather have you back for the
-            next intake with a file that is ready.
-          </p>
-
-          <h2 className="font-display font-semibold text-xl sm:text-2xl text-navy m-0 mb-3.5">
-            Before you book
-          </h2>
-          <Faq items={CONTACT_FAQS} defaultOpen={0} />
-
-          <p className="text-base leading-relaxed mt-6 m-0">
-            You can also read first. Start with{' '}
-            <Link to="/blog/apply-to-italy-and-france-from-pakistan" className="text-gold-ink font-medium">
-              how to apply from Pakistan
-            </Link>
-            , or go straight to the{' '}
-            <Link to="/apply" className="text-gold-ink font-medium">
-              application form
-            </Link>{' '}
-            if you already know what you want.
-          </p>
-        </Container>
-      </section>
-
       {/* Guides */}
-      <section className="px-5 sm:px-8 lg:px-12 pt-8 lg:pt-14 pb-9 lg:pb-16">
-        <Container className="lg:max-w-2xl">
-          <h2 className="font-display font-semibold text-xl sm:text-2xl text-navy m-0 mb-1.5">
+      <section className="px-5 pt-14 pb-12 lg:pt-24 lg:pb-20">
+        <Container>
+          <h2 className="text-[2rem] leading-none sm:text-[2.5rem] text-navy m-0 mb-1.5">
             Free study guides
           </h2>
-          <p className="text-sm leading-relaxed m-0 mb-3.5">
-            Written by us, updated as the rules change. No email address needed, no form to fill in. Download
-            and read them whenever suits you.
+          <p className="text-base m-0 mb-5">
+            Two pages each. You can download them without giving your email.
           </p>
-          <div className="flex flex-col gap-2">
+          <div className="grid gap-3 lg:grid-cols-3">
             {GUIDES.map((g, i) => (
               <a
                 key={i}
                 href={g.file}
                 download
-                className="flex justify-between items-start gap-3 bg-surface border border-line rounded-md px-4 py-3.5 hover:border-navy transition-colors"
+                className="flex flex-col justify-between gap-6 rounded-lg bg-surface p-6 hover:bg-line-soft"
               >
                 <span className="min-w-0">
-                  <span className="block text-sm font-medium text-navy">{g.title}</span>
-                  <span className="block text-sm leading-snug text-mist mt-0.5">{g.blurb}</span>
+                  <span className="block text-xl font-bold leading-tight text-navy">{g.title}</span>
+                  <span className="mt-1.5 block text-base leading-snug text-ink">{g.blurb}</span>
                 </span>
-                <span className="text-right shrink-0">
-                  <span className="block text-gold-ink text-sm font-semibold whitespace-nowrap">
-                    Download PDF
-                  </span>
-                  <span className="block text-xs text-mist mt-0.5">{g.pages}</span>
+                <span className="flex items-baseline gap-3">
+                  <span className="font-bold text-blue underline underline-offset-4">Download PDF</span>
+                  <span className="text-sm text-slate">{g.pages}</span>
                 </span>
               </a>
             ))}

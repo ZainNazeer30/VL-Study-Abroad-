@@ -20,10 +20,19 @@ export default {
       },
     },
     {
-      p: 'After MOFA, the relevant embassy in Islamabad legalises the document. For Italy this is often described as legalisation at the Italian Embassy, and for a degree it may be accompanied by a Declaration of Value, which is the embassy confirming what your Pakistani qualification is equivalent to in the Italian system.',
+      p: 'For Italy, MOFA is now the last stamp. Pakistan has joined the Apostille Convention, and since 18 November 2024 the Italian Embassy in Islamabad accepts only documents that carry a MOFA apostille. It no longer legalises them itself. After the apostille, the documents are translated into Italian.',
     },
     {
-      note: 'MOFA will not attest anything IBCC or HEC has not already attested. An embassy will not legalise anything MOFA has not stamped. There is no way to jump the queue, so the only lever you have is starting early.',
+      source: {
+        label: 'Italian Embassy in Islamabad: apostille notice',
+        url: 'https://ambislamabad.esteri.it/en/?p=1802',
+      },
+    },
+    {
+      p: 'For France, follow the document list in your \u00c9tudes en France file, and ask the university whether it wants the apostille or the ordinary MOFA attestation.',
+    },
+    {
+      note: 'MOFA will not stamp anything IBCC or HEC has not already attested, so there is no way to jump the queue. When you apply to MOFA, ask for the apostille and not the ordinary attestation if the document is for Italy.',
     },
 
     { h2: 'IBCC, for school certificates' },
@@ -44,7 +53,10 @@ export default {
 
     { h2: 'MOFA, after both' },
     {
-      p: 'The Ministry of Foreign Affairs attests documents that already carry an IBCC or HEC stamp. It is the fastest of the three stages, often same day or next day at a camp office, but only if the previous stamp is there and correct.',
+      p: 'The Ministry of Foreign Affairs works on documents that already carry an IBCC or HEC stamp. It is usually the fastest of the three stages, as long as the previous stamp is there and correct. In October 2026 MOFA opened an online system for many attestation and apostille requests, so check its portal before you travel to an office.',
+    },
+    {
+      source: { label: 'MOFA apostille portal', url: 'https://apostille.mofa.gov.pk/' },
     },
 
     { h2: 'How long the whole chain takes' },
@@ -63,7 +75,7 @@ export default {
 
     { h2: 'Translations' },
     {
-      p: 'Italy generally wants documents translated into Italian by an approved translator, and France into French, though English is accepted for parts of some processes. Translation happens after attestation, not before, because the translator has to translate the stamps too. Ask before you pay: a translation done at the wrong stage has to be redone.',
+      p: 'Italy wants your academic documents translated into Italian for the visa, even when they are in English, with the translation notarised and apostilled too. France usually wants French, though English is accepted for parts of some processes. Translation happens after attestation, not before, because the translator has to translate the stamps too. Ask before you pay: a translation done at the wrong stage has to be redone.',
     },
 
     { h2: 'What actually goes wrong' },
@@ -80,7 +92,7 @@ export default {
   faqs: [
     {
       q: 'Does IBCC or HEC come first?',
-      a: 'Neither comes before the other, because they handle different documents. Matric and Intermediate go to IBCC, degrees go to HEC, and both queues can be run at the same time. What is fixed is that MOFA comes after IBCC or HEC, and the embassy comes after MOFA.',
+      a: 'Neither comes before the other, because they handle different documents. Matric and Intermediate go to IBCC, degrees go to HEC, and both queues can be run at the same time. What is fixed is that MOFA comes after IBCC or HEC.',
     },
     {
       q: 'How long does HEC attestation take?',
@@ -88,7 +100,7 @@ export default {
     },
     {
       q: 'Do I need MOFA attestation for an Italy or France student visa?',
-      a: 'In almost all cases yes. MOFA attestation is what allows the embassy in Islamabad to legalise the document, and the consulate will not accept academic documents that have not been through that chain.',
+      a: 'For Italy, yes, and it has to be the apostille. The Italian Embassy in Islamabad has accepted only apostilled Pakistani documents since 18 November 2024. For France, follow the list in your Campus France file, which usually includes MOFA as well.',
     },
     {
       q: 'Should documents be translated before or after attestation?',

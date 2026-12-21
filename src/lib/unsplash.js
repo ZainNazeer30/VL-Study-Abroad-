@@ -17,3 +17,9 @@ export function unsplashSrcSet(src) {
   if (!isUnsplash(src)) return undefined
   return WIDTHS.map((w) => `${unsplashAt(src, w)} ${w}w`).join(', ')
 }
+
+/** The same photo with another crop: w by h, centred on x (0 is the left edge, 1 the right). */
+export function unsplashCrop(src, w, h, x = 0.5) {
+  const base = src.split('?')[0]
+  return `${base}?auto=format&fit=crop&crop=focalpoint&fp-x=${x}&fp-y=0.5&w=${w}&h=${h}&q=75`
+}

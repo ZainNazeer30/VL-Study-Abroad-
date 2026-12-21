@@ -1,10 +1,9 @@
-import { Link } from 'react-router-dom'
 import Img from '../components/Img'
 import { PersonAvatar } from '../components/artwork'
+import People from '../components/People'
 import { Container } from '../components/ui'
 import { IMAGES } from '../data/images'
 import { useSeo, graph, absolute } from '../hooks/useSeo'
-import { Avatar } from '../components/ui'
 import { ABOUT_STATS, ABOUT_VALUES, ABOUT_STORIES, FOUNDERS } from '../data/about'
 
 export default function About() {
@@ -35,13 +34,12 @@ export default function About() {
   return (
     <div className="site-page">
       <section className="page-hero">
-        <Container className="page-hero-inner lg:max-w-6xl">
+        <Container className="page-hero-inner ">
           <div className="page-hero-copy">
-            <h1 className="page-hero-title">A small consultancy built around personal guidance</h1>
+            <h1 className="page-hero-title">We help students from Pakistan study in Italy and France</h1>
             <p className="page-hero-text">
-              We started VL to make studying in Italy and France a real option for students from every
-              background and budget. We chose to know two countries really well, rather than know twenty just
-              a little, and we have spent three years in the sector building that knowledge.
+              Kashan started VL in 2025 after working in visas and education in Pakistan, and Umer joined from
+              teaching. We chose Italy and France because we know how they work.
             </p>
           </div>
           <div className="page-hero-media">
@@ -50,26 +48,45 @@ export default function About() {
         </Container>
       </section>
 
-      <div className="px-5 pt-8 sm:px-8 lg:px-12">
-        <Container className="lg:max-w-3xl">
-          <dl className="m-0 grid grid-cols-3 gap-4 border-y border-line py-5">
+      <section className="px-5 pb-16 pt-3 lg:pb-24">
+        <Container>
+          <dl className="figures grid-cols-3!">
             {ABOUT_STATS.map((k) => (
               <div key={k.l}>
-                <dt className="text-sm text-slate">{k.l}</dt>
-                <dd className="m-0 mt-1 font-serif text-2xl font-semibold text-navy">{k.v}</dd>
+                <dt>{k.l}</dt>
+                <dd>{k.v}</dd>
               </div>
             ))}
           </dl>
         </Container>
-      </div>
+      </section>
 
-      <section className="px-5 sm:px-8 lg:px-12 pt-8 lg:pt-14 pb-1.5">
-        <Container className="lg:max-w-3xl">
-          <h2 className="font-display font-semibold text-xl sm:text-2xl text-navy m-0 mb-4">How we work</h2>
-          <dl className="m-0 grid gap-x-10 gap-y-6 sm:grid-cols-2">
+      <section className="section pt-0!">
+        <Container>
+          <div className="section-head">
+            <h2>Kashan and Umer</h2>
+            <p>
+              VL is the two of us. Whoever takes your first call also checks your documents, and you can
+              message us until you have settled in.
+            </p>
+          </div>
+          <div className="grid gap-12 lg:gap-16">
+            {FOUNDERS.map((f) => (
+              <Founder key={f.key} founder={f} />
+            ))}
+          </div>
+        </Container>
+      </section>
+
+      <section className="section pt-0!">
+        <Container>
+          <div className="section-head">
+            <h2>How we work</h2>
+          </div>
+          <dl className="m-0 grid gap-3 sm:grid-cols-2">
             {ABOUT_VALUES.map((v) => (
-              <div key={v.t}>
-                <dt className="font-serif text-lg font-semibold text-navy">{v.t}</dt>
+              <div key={v.t} className="rounded-lg bg-surface px-6 py-5">
+                <dt className="text-2xl font-bold tracking-tight text-navy">{v.t}</dt>
                 <dd className="m-0 mt-1 leading-relaxed">{v.d}</dd>
               </div>
             ))}
@@ -77,117 +94,62 @@ export default function About() {
         </Container>
       </section>
 
-      <section className="px-5 sm:px-8 lg:px-12 pt-8 lg:pt-14 pb-1.5">
-        <Container className="lg:max-w-5xl">
-          <h2 className="font-display font-semibold text-xl sm:text-2xl text-navy m-0 mb-1.5">
-            Who you will be working with
-          </h2>
-          <p className="text-sm leading-relaxed m-0 mb-4 lg:max-w-3xl">
-            VL is deliberately small. There is no call centre and no handing your file between departments:
-            you deal with one of us from the first conversation to the day you land. We work entirely online,
-            on calls, video and WhatsApp, so it makes no difference where in Pakistan you are.
-          </p>
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 lg:gap-5 items-stretch">
-            {FOUNDERS.map((f) => (
-              <FounderCard key={f.name} founder={f} />
-            ))}
-          </div>
-        </Container>
-      </section>
-
-      <section className="px-5 sm:px-8 lg:px-12 pt-8 lg:pt-14 pb-1.5">
+      <section className="section pt-0!">
         <Container>
-          <h2 className="font-display font-semibold text-xl sm:text-2xl text-navy m-0 mb-1.5">
-            Success stories
-          </h2>
-          <p className="text-sm leading-relaxed m-0 mb-4">
-            Real students and real admissions. Here is how it went for a few of them.
-          </p>
-          <div className="flex flex-col md:grid md:grid-cols-3 gap-3 md:gap-4">
-            {ABOUT_STORIES.map((st, i) => (
-              <div key={i} className="border border-line rounded-lg p-[18px]">
-                <div className="flex gap-3 items-center mb-3">
+          <div className="section-head">
+            <h2>What students say</h2>
+          </div>
+          <div className="grid gap-3 md:grid-cols-3">
+            {ABOUT_STORIES.map((st) => (
+              <figure key={st.name} className="m-0 flex flex-col justify-between rounded-lg bg-surface p-6">
+                <blockquote className="m-0 text-xl leading-snug font-medium text-navy">
+                  “{st.quote}”
+                </blockquote>
+                <figcaption className="mt-4 flex items-center gap-3">
                   <PersonAvatar
                     person={st.personKey}
-                    className="w-[46px] h-[46px] rounded-full overflow-hidden shrink-0"
+                    className="h-11 w-11 shrink-0 overflow-hidden rounded-full"
                   />
-                  <div>
-                    <div className="font-semibold text-base text-navy">{st.name}</div>
-                    <div className="text-xs text-mist">{st.tag}</div>
-                  </div>
-                </div>
-                <p className="text-sm leading-relaxed m-0">“{st.quote}”</p>
-              </div>
+                  <span>
+                    <span className="block font-semibold text-navy">{st.name}</span>
+                    <span className="block text-sm text-slate">{st.tag}</span>
+                  </span>
+                </figcaption>
+              </figure>
             ))}
           </div>
         </Container>
       </section>
 
-      <section className="px-5 sm:px-8 lg:px-12 mt-8 mb-9 lg:mt-14 lg:mb-16" id="cta">
-        <Container className="lg:max-w-3xl">
-          <div className="rounded-lg bg-navy p-[28px_22px] lg:p-12 text-center">
-            <h2 className="font-display font-semibold text-xl lg:text-3xl text-white m-0 mb-2">
-              Your story could be next
-            </h2>
-            <p className="text-sm lg:text-base leading-relaxed text-on-navy m-0 mb-4.5 max-w-md mx-auto">
-              Start by telling us about your plans and we will explain the relevant next steps.
-            </p>
-            <Link to="/contact" className="btn-primary">
-              Book a free consultation
-            </Link>
-          </div>
-        </Container>
-      </section>
+      <People />
     </div>
   )
 }
 
-function FounderCard({ founder: f }) {
-  const photo = f.image ? IMAGES[f.image] : null
+function Founder({ founder: f }) {
   return (
-    <article className="border border-line rounded-lg bg-white p-5 sm:p-6 lg:p-7 h-full">
-      <div className="flex flex-col sm:flex-row gap-4 sm:gap-5">
-        <div className="shrink-0">
-          {photo ? (
-            <Img
-              image={photo}
-              className="w-[104px] h-[104px] lg:w-[124px] lg:h-[124px] rounded-lg overflow-hidden"
-            />
-          ) : (
-            <Avatar
-              initials={f.initials}
-              tone={f.tone}
-              className="w-[104px] h-[104px] lg:w-[124px] lg:h-[124px] text-3xl"
-            />
-          )}
-        </div>
-
-        <div className="min-w-0">
-          <h3 className="font-display font-semibold text-xl lg:text-2xl text-navy leading-tight m-0">
-            {f.name}
-          </h3>
-
-          <div className="text-sm lg:text-sm font-semibold text-gold-ink mt-1.5 mb-3">
-            {f.role}
-            <span className="text-mist font-normal">, </span>
-            <a
-              href={f.linkedin}
-              target="_blank"
-              rel="noreferrer"
-              className="underline underline-offset-2 hover:text-navy"
-            >
-              LinkedIn
-            </a>
-          </div>
-
-          {f.bio.map((para, i) => (
-            <p key={i} className="text-sm lg:text-base leading-relaxed text-ink m-0 mb-2.5">
-              {para}
-            </p>
-          ))}
-
-          <p className="text-sm leading-relaxed text-navy italic m-0 mt-3">“{f.quote}”</p>
-        </div>
+    <article className="grid gap-6 sm:grid-cols-[15rem_minmax(0,1fr)] sm:gap-10 lg:grid-cols-[20rem_minmax(0,1fr)] lg:gap-14">
+      <Img
+        image={IMAGES[f.image]}
+        className="aspect-[4/5] w-full rounded-lg"
+        sizes="(min-width: 640px) 320px, 100vw"
+      />
+      <div className="self-center">
+        <h3 className="m-0 text-4xl">{f.name}</h3>
+        <p className="m-0 mb-4 mt-1 text-slate">
+          {f.role}.{' '}
+          <a href={f.linkedin} target="_blank" rel="noopener noreferrer" className="link">
+            LinkedIn
+          </a>
+        </p>
+        {f.bio.map((para) => (
+          <p key={para} className="m-0 mb-3 max-w-2xl leading-relaxed">
+            {para}
+          </p>
+        ))}
+        <p className="m-0 mt-5 max-w-2xl rounded-lg bg-gold-soft px-5 pb-3.5 pt-4 text-xl leading-snug font-medium text-navy">
+          “{f.quote}”
+        </p>
       </div>
     </article>
   )

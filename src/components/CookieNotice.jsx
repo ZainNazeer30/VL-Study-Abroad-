@@ -38,7 +38,7 @@ export default function CookieNotice() {
         We would like to use Google Analytics to see which pages help students most. It sets a cookie and
         records the pages you open. Say no and nothing is stored. The site works exactly the same either way.
         Sending a form is separate and always goes to us, as explained in our{' '}
-        <Link to="/privacy" className="text-gold-ink font-medium underline">
+        <Link to="/privacy" className="link">
           privacy policy
         </Link>
         .

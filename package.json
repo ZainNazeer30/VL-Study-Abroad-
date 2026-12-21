@@ -11,6 +11,7 @@
     "sitemap": "node scripts/generate-sitemap.mjs",
     "audit": "node scripts/audit.mjs",
     "check-schema": "node scripts/schema-check.mjs",
+    "guides": "node scripts/make-guides.mjs",
     "check-images": "node scripts/check-images.mjs",
     "build:fast": "node scripts/generate-sitemap.mjs && vite build",
     "prerender": "node scripts/prerender.mjs",

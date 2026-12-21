@@ -1,5 +1,4 @@
 const WIDTHS = [480, 768, 1200, 1800]
-const WIDE = [640, 1024, 1600, 2000]
 const FOUNDER_WIDTHS = [400, 640, 900]
 
 // Builds the set of sizes for one of your own photos in public/img.
@@ -18,67 +17,62 @@ function own(slug, alt, { widths = WIDTHS, sizes = '100vw', position = 'center' 
 const u = (id, w = 1600, h = 900) =>
   `https://images.unsplash.com/${id}?auto=format&fit=crop&w=${w}&h=${h}&q=80`
 
-export const IMAGES = {
-  homeHero: own('graduate-campus-path', 'Graduate standing on a university campus path in cap and gown', {
-    widths: WIDE,
-    sizes: '(min-width: 1024px) 50vw, 100vw',
-  }),
+// A tall crop, centred on the part of the photo that matters (0 is the left edge, 1 the right).
+const tall = (id, x) =>
+  `https://images.unsplash.com/${id}?auto=format&fit=crop&crop=focalpoint&fp-x=${x}&fp-y=0.5&w=900&h=1200&q=80`
 
+// Look at every new photo at full size before adding it, and say in `alt` what it really shows.
+
+// Page header photos fill half the page on a computer and the full width on a phone.
+const HALF = '(min-width: 1024px) 50vw, 100vw'
+
+export const IMAGES = {
+  // The two ways in from the home page.
   homeItaly: {
-    src: u('photo-1578262634053-eead874052be'),
-    fallback: u('photo-1555992828-ca4dbe41d294'),
-    alt: 'The historic rooftops and domes of Florence, Italy, seen from above',
+    src: tall('photo-1541370976299-4d24ebbc9077', 0.82),
+    sizes: '(min-width: 900px) 30vw, 50vw',
+    alt: 'The dome of Florence Cathedral above the red roofs of the city',
   },
   homeFrance: {
-    src: u('photo-1526821799652-2dc51675628e'),
-    fallback: u('photo-1524396309943-e03f5249f002'),
-    alt: 'Paris from the air at golden hour with the Eiffel Tower and Les Invalides',
+    src: tall('photo-1502602898657-3e91760cbb34', 0.66),
+    sizes: '(min-width: 900px) 30vw, 50vw',
+    alt: 'The Eiffel Tower beside the Seine at dusk',
   },
 
   scholarshipsHero: {
     src: u('photo-1523240795612-9a054b0db644'),
-    fallback: u('photo-1523050854058-8df90110c9f1'),
-    alt: 'University students walking together across campus',
+    sizes: HALF,
+    alt: 'Students laughing around a laptop in a university library',
   },
-  contactHero: {
-    src: u('photo-1516321318423-f06f85e504b3'),
-    fallback: u('photo-1521737711867-e3b97375f902'),
-    alt: 'Students and an advisor discussing university plans together',
-  },
-  applyHero: {
-    src: u('photo-1562774053-701939374585'),
-    fallback: u('photo-1498243691581-b145c3f54a5a'),
-    alt: 'European university campus building',
-  },
-  blogHero: {
-    src: u('photo-1541339907198-e08756dedf3f'),
-    fallback: u('photo-1519452575417-564c1401ecc0'),
-    alt: 'Graduating students celebrating on a university campus',
-  },
+  blogHero: own('life-reading-room', 'Readers at long wooden tables in a large library', { sizes: HALF }),
 
   italyHero: {
-    src: u('photo-1745323193093-763059f1eb8c'),
-    fallback: u('photo-1510758588288-aa8cf9445f5b'),
-    alt: 'A tree lined path leading up to a university building in Italy',
+    src: u('photo-1555992828-ca4dbe41d294'),
+    sizes: HALF,
+    alt: 'Rome from the air, with the Colosseum in the centre',
   },
   franceHero: {
-    src: u('photo-1531686669028-c55493110d74'),
-    fallback: u('photo-1755812970802-20776879c785'),
-    alt: 'The Université de Paris building seen in full from across the street',
+    src: u('photo-1526821799652-2dc51675628e'),
+    sizes: HALF,
+    alt: 'Paris from the air at sunset, with the Eiffel Tower and Les Invalides',
   },
 
-  italyLife: own('life-reading-room', 'Students working at long desks in a university reading room', {
-    sizes: '(min-width: 1024px) 50vw, 100vw',
-  }),
-  franceLife: own('life-study-desk', 'Students working at library desks under brass reading lamps', {
-    sizes: '(min-width: 1024px) 50vw, 100vw',
-  }),
+  italyLife: {
+    src: u('photo-1513581166391-887a96ddeafd'),
+    sizes: '(min-width: 1024px) 46rem, 100vw',
+    alt: 'The Navigli canals in Milan on a summer evening, lined with lights',
+  },
+  franceLife: {
+    src: u('photo-1499856871958-5b9627545d1a'),
+    sizes: '(min-width: 1024px) 46rem, 100vw',
+    alt: 'The Pont Alexandre III bridge in Paris at dusk',
+  },
 
-  universitiesHero: own('museum-hall', 'Students and visitors inside a historic European university hall', {
-    widths: WIDTHS,
-    sizes: '(min-width: 1024px) 50vw, 100vw',
-    position: 'center 35%',
-  }),
+  universitiesHero: {
+    src: u('photo-1704151101872-6888b508cf7c'),
+    sizes: HALF,
+    alt: 'The arched courtyard of the University of Milan',
+  },
 
   aboutTeam: own(
     'graduates-raising-caps',
@@ -125,34 +119,25 @@ export const IMAGES = {
     },
   ),
   blogItalyVisa: {
-    src: u('photo-1698153870091-5f2891c73362'),
-    fallback: u('photo-1704151101872-6888b508cf7c'),
-    alt: 'A university building with stone columns and a gated entrance',
+    src: u('photo-1578262634053-eead874052be'),
+    alt: 'The towers and rooftops of Florence with green hills behind',
   },
-  italyGuide: own(
-    'campus-courtyard-gothic',
-    'Historic university campus courtyard used as editorial photography for the Italy study guide',
-    { sizes: '(min-width: 768px) 50vw, 100vw' },
-  ),
-  franceGuide: {
-    src: u('photo-1513635269975-59663e0ac1ad'),
-    alt: 'Students walking through a historic French university district',
-  },
-  scholarshipGuide: {
-    src: u('photo-1535982330050-f1c2fb1c5b3c'),
-    fallback: u('photo-1523580846011-d3a5bc25702b'),
-    alt: 'International students studying together on campus',
+  scholarshipGuide: own('life-study-desk', 'People working at library desks under brass lamps', {
+    sizes: '(min-width: 768px) 50vw, 100vw',
+  }),
+
+  eiffelGuide: {
+    src: u('photo-1511739001486-6bfe10ce785f'),
+    alt: 'The Eiffel Tower against a pale blue sky',
   },
 
   blogFranceVisa: {
-    src: u('photo-1774526993562-abc3f2afac0f'),
-    fallback: u('photo-1650211233816-53d4e13a8817'),
-    alt: 'The Sorbonne in Paris with French flags above the entrance',
+    src: u('photo-1531686669028-c55493110d74'),
+    alt: 'The entrance of a University of Paris building',
   },
   blogCost: {
-    src: u('photo-1509062522246-3755977927d7'),
-    fallback: u('photo-1577896851231-70ef18881754'),
-    alt: 'Students walking between university buildings',
+    src: u('photo-1531572753322-ad063cecc140'),
+    alt: 'Rome from above, looking over St Peter\u2019s Square to the city',
   },
   blogIelts: {
     src: u('photo-1758270704787-615782711641'),
@@ -161,12 +146,57 @@ export const IMAGES = {
   },
   blogChoosing: {
     src: u('photo-1564981797816-1043664bf78d'),
-    fallback: u('photo-1592280771190-3e2e4d571952'),
-    alt: 'Students walking through a European university courtyard',
+    alt: 'A bright library with glass walls and red chairs',
   },
   blogDeadlines: {
     src: u('photo-1776536025707-9a0a915f85a5'),
-    fallback: u('photo-1567760855784-589f09ed5dc6'),
-    alt: 'An aerial view of a whole university campus',
+    alt: 'One campus from the air, half in summer and half under snow',
+  },
+
+  // One photo of the city for each university. UniversityDetail and the home page use these.
+  uniBologna: {
+    src: u('photo-1598814828588-53e86798baa7'),
+    alt: 'The skyline of Bologna with its medieval towers at sunset',
+  },
+  uniMilan: {
+    src: u('photo-1520440229-6469a149ac59'),
+    alt: 'The front of Milan Cathedral',
+  },
+  uniRome: {
+    src: u('photo-1552832230-c0197dd311b5'),
+    alt: 'The Colosseum in Rome in the early evening',
+  },
+  uniPadua: {
+    src: u('photo-1523906834658-6e24ef2386f9'),
+    alt: 'The Rialto Bridge in Venice, close to Padua by train',
+    note: 'Photo: Venice, a short train ride from Padua',
+  },
+  uniTurin: {
+    src: u('photo-1645703697898-67ea1e0e11ec'),
+    alt: 'Turin with the spire of the Mole Antonelliana',
+  },
+  uniSorbonne: {
+    src: u('photo-1774526993562-abc3f2afac0f'),
+    alt: 'The Sorbonne building in Paris with French and European flags',
+  },
+  uniSaclay: {
+    src: u('photo-1431274172761-fca41d930114'),
+    alt: 'The Eiffel Tower in Paris on a clear summer day',
+  },
+  uniGrenoble: {
+    src: u('photo-1745323193093-763059f1eb8c'),
+    alt: 'A tree lined path to a modern campus building in autumn',
+  },
+  uniLyon: {
+    src: u('photo-1682249301492-c117bddca579'),
+    alt: 'Lyon from the air, where the Sa\u00f4ne curves around the old town',
+  },
+  uniNice: {
+    src: u('photo-1503696967350-ad1874122058'),
+    alt: 'The seafront and beach in Nice from above',
+  },
+  uniSciencesPo: {
+    src: u('photo-1524396309943-e03f5249f002'),
+    alt: 'Paris rooftops with the Eiffel Tower',
   },
 }

@@ -1,313 +1,159 @@
 import { Link } from 'react-router-dom'
+import ApplicationCalendar from '../components/ApplicationCalendar'
+import CityPicker from '../components/CityPicker'
+import CostPlanner from '../components/CostPlanner'
+import Faq from '../components/Faq'
 import Img from '../components/Img'
+import People from '../components/People'
+import ReadyList from '../components/ReadyList'
 import { Container } from '../components/ui'
 import { IMAGES } from '../data/images'
-import { CONTACT } from '../data/site'
-import { POSTS } from '../data/blog'
-import { STEPS } from '../data/home'
-import { UNIVERSITIES } from '../data/universities'
-import { useSeo, graph, absolute } from '../hooks/useSeo'
-import { slugify } from '../lib/slug'
+import { POST_BY_SLUG } from '../data/blog'
+import { COUNTRY_PANELS, HOME_FAQS, SOURCES } from '../data/home'
+import { useSeo, graph, absolute, faqSchema } from '../hooks/useSeo'
 
-const SERVICES = [
-  [
-    'University selection',
-    'A shortlist built from your course, grades, English, budget and what each university actually asks for.',
-  ],
-  [
-    'Applications',
-    'We check forms, supporting documents, motivation letters and deadlines before anything is submitted.',
-  ],
-  [
-    'Documents',
-    'IBCC, HEC and MOFA attestation in the right order, plus whatever the university asks for on top.',
-  ],
-  [
-    'Scholarships',
-    'Which awards you can realistically get, what each one covers and when its own deadline falls.',
-  ],
-  [
-    'Visa preparation',
-    'Your visa file checked against the current official list, including the financial and academic evidence.',
-  ],
-  [
-    'Before you fly',
-    'Accommodation, the documents to carry, and what to do in your first weeks after arriving.',
-  ],
-]
-
-const RESEARCH = [
-  ['/universities', 'University finder', 'Search universities by country, level and subject.'],
-  ['/scholarships', 'Scholarships', 'Funding routes in Italy and France, and who can apply.'],
-  ['/universities/bachelors', 'Bachelor degrees', 'The route after FSc, A Levels or an equivalent.'],
-  ['/universities/masters', 'Master degrees', 'Entry requirements and how to apply after your BS.'],
-  ['/blog/cost-of-studying-in-italy-and-france', 'Costs', 'Tuition, rent and living costs, city by city.'],
-  ['/blog/intake-deadlines-italy-france', 'Deadlines', 'When each intake opens and closes.'],
-]
+const GUIDES = [
+  'dsu-scholarship-italy-for-pakistani-students',
+  'italy-student-visa-from-pakistan',
+  'hec-ibcc-mofa-attestation-order',
+  'italy-vs-france-for-pakistani-students',
+].map((slug) => POST_BY_SLUG[slug])
 
 export default function Home() {
   useSeo(
-    'Study in Italy & France from Pakistan | VL Study Abroad',
-    'Study in Italy or France from Pakistan with VL Study Abroad Consultants: course shortlisting, DSU and Eiffel scholarships, HEC/IBCC attestation and visa help.',
+    'Study in Italy & France from Pakistan | VL Study Abroad Consultants',
+    'VL Study Abroad Consultants helps Pakistani students study in Italy and France: open deadlines for September 2027, fees, DSU scholarships, attestation and visa.',
     {
       path: '/',
       bare: true,
-      image: IMAGES.homeHero.src,
-      jsonLd: graph({
-        '@type': 'WebPage',
-        '@id': absolute('/#webpage'),
-        url: absolute('/'),
-        name: 'Study in Italy & France from Pakistan',
-        isPartOf: { '@id': absolute('/#website') },
-        about: { '@id': absolute('/#organisation') },
-        primaryImageOfPage: absolute(IMAGES.homeHero.src),
-        inLanguage: 'en',
-      }),
+      jsonLd: graph(
+        {
+          '@type': 'WebPage',
+          '@id': absolute('/#webpage'),
+          url: absolute('/'),
+          name: 'Study in Italy or France from Pakistan',
+          isPartOf: { '@id': absolute('/#website') },
+          about: { '@id': absolute('/#organisation') },
+          inLanguage: 'en',
+        },
+        faqSchema(HOME_FAQS),
+      ),
     },
   )
 
   return (
-    <div className="home">
-      <section className="home-hero">
-        <Container className="home-hero-grid">
-          <div>
-            <h1>Study in Italy &amp; France from Pakistan</h1>
-            <FlightPath />
-            <p className="home-lead">
-              Good applications start with good information. Explore universities, scholarships and
-              requirements before you decide, and when you want help, our team works with you through
-              admission, attestation and the student visa.
-            </p>
-            <div className="home-actions">
-              <Link to="/contact" className="btn-primary">
-                Book a free consultation
-              </Link>
-              <Link to="/universities" className="btn-secondary">
-                Explore universities
-              </Link>
-            </div>
-            <p className="home-note">
-              We work only on Italy and France, and have placed more than 20 students so far.
-            </p>
-          </div>
-          <Img image={IMAGES.homeHero} className="home-hero-image" loading="eager" fetchPriority="high" />
-        </Container>
-      </section>
+    <div>
+      <CityPicker>
+        <h1>Study in Italy or France from Pakistan</h1>
+        <p className="cities-lead">
+          Choose a city to see its university, the fee and the deadline. Then call us and we will help you
+          apply.
+        </p>
+        <div className="actions">
+          <Link to="/contact" className="btn-primary">
+            Book a free call
+          </Link>
+        </div>
+      </CityPicker>
 
-      <section className="home-intro">
-        <Container className="home-intro-grid">
-          <h2>Study abroad consultants with a practical approach</h2>
-          <div className="home-intro-copy">
-            <p>
-              Choosing a university is only one part of studying abroad. For Pakistani students, the academic
-              requirements, document attestation, university process and visa all have to fit together.
-            </p>
-            <p>
-              VL Study Abroad is a small team focused on Italy and France. We do the research with you, so you
-              understand your options before deciding which route to take.
-            </p>
-            <Link to="/about" className="link">
-              Meet the team
-            </Link>
-          </div>
-        </Container>
-      </section>
+      <ApplicationCalendar
+        title="Where can you still apply for September 2027?"
+        intro="Each bar ends on the day the applications close. Green is Italy and blue is France."
+      />
 
-      <section>
+      <section className="section pt-0!">
         <Container>
           <div className="section-head">
-            <h2>Study in Italy or France: two different systems</h2>
-            <p>
-              Admission, scholarships and the visa work differently in each country. Start with the country,
-              then narrow down to the university.
-            </p>
+            <h2>What will one year cost?</h2>
+            <p>Choose a university, set the rent and see the total.</p>
           </div>
-          <div className="destinations">
-            <Destination
-              to="/italy"
-              image={IMAGES.homeItaly}
-              title="Study in Italy"
-              text="Public universities with low fees, English-taught programmes, regional DSU scholarships and the Universitaly route."
-            />
-            <Destination
-              to="/france"
-              image={IMAGES.homeFrance}
-              title="Study in France"
-              text="Universities and specialist schools, the Campus France process, Eiffel and university scholarships, and the visa."
-            />
-          </div>
+          <CostPlanner />
         </Container>
       </section>
 
-      <section className="home-research">
+      <ReadyList />
+
+      <section className="section">
         <Container>
           <div className="section-head">
-            <h2>Research universities, scholarships and deadlines</h2>
-            <p>Everything here is free to read, whether or not you contact us.</p>
+            <h2>Italy and France side by side</h2>
           </div>
-          <ul className="research-links">
-            {RESEARCH.map(([to, title, text]) => (
-              <li key={to}>
-                <Link to={to}>
-                  <h3>{title}</h3>
-                  <p>{text}</p>
-                </Link>
-              </li>
+          <div className="countries">
+            {COUNTRY_PANELS.map((c) => (
+              <article key={c.name} className={`country ${c.className}`}>
+                <Img
+                  image={IMAGES[c.photo]}
+                  className="country-photo"
+                  sizes="(min-width: 860px) 570px, 100vw"
+                />
+                <div className="country-body">
+                  <h3>{c.name}</h3>
+                  <dl>
+                    {c.facts.map(([label, value]) => (
+                      <div key={label}>
+                        <dt>{label}</dt>
+                        <dd>{value}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                  <Link to={c.to} className="btn-primary">
+                    Study in {c.name}
+                  </Link>
+                </div>
+              </article>
             ))}
-          </ul>
-        </Container>
-      </section>
-
-      <section>
-        <Container>
-          <div className="section-head">
-            <h2>Universities in Italy and France for Pakistani students</h2>
-            <p>
-              <Link to="/universities" className="link">
-                See all universities
-              </Link>
-            </p>
-          </div>
-          <div className="table-wrap">
-            <table className="uni-table">
-              <thead>
-                <tr>
-                  <th scope="col">University</th>
-                  <th scope="col">City</th>
-                  <th scope="col">Levels</th>
-                  <th scope="col">Apply</th>
-                </tr>
-              </thead>
-              <tbody>
-                {UNIVERSITIES.slice(0, 6).map((u) => (
-                  <tr key={u.name}>
-                    <td>
-                      <Link to={`/universities/${slugify(u.name)}`}>{u.name}</Link>
-                    </td>
-                    <td>
-                      {u.city}, {u.country}
-                    </td>
-                    <td>{u.levels}</td>
-                    <td>{u.applyBy}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
           </div>
           <p className="source-note">
-            Dates change by programme and intake. Check the university's own page before you apply.
+            Amounts are for 2026/27, checked in December 2026 with{' '}
+            {SOURCES.map((s, i) => (
+              <span key={s.url}>
+                {i > 0 && (i === SOURCES.length - 1 ? ' and ' : ', ')}
+                <a href={s.url} target="_blank" rel="noopener noreferrer" className="underline">
+                  {s.label}
+                </a>
+              </span>
+            ))}
+            .
           </p>
         </Container>
       </section>
 
-      <section className="home-intro">
+      <section className="section pt-0!">
         <Container>
           <div className="section-head">
-            <h2>Study abroad services, from shortlist to visa</h2>
-            <p>
-              Not every student needs the same help. We work on the parts of your application that need it.
-            </p>
+            <h2>Read before you apply</h2>
           </div>
-          <dl className="services">
-            {SERVICES.map(([title, text]) => (
-              <div key={title}>
-                <dt>{title}</dt>
-                <dd>{text}</dd>
-              </div>
-            ))}
-          </dl>
-        </Container>
-      </section>
-
-      <section className="home-process">
-        <Container>
-          <h2>How to study abroad from Pakistan, step by step</h2>
-          <ol className="steps">
-            {STEPS.map((step) => (
-              <li key={step.n}>
-                <h3>{step.name}</h3>
-                <p>{step.desc}</p>
+          <ul className="card-row">
+            {GUIDES.map((post) => (
+              <li key={post.slug}>
+                <Link to={`/blog/${post.slug}`}>
+                  <Img
+                    image={IMAGES[post.image]}
+                    className="card-photo"
+                    sizes="(min-width: 1080px) 275px, 248px"
+                  />
+                  <h3>{post.title}</h3>
+                  <p>{post.read} minute read</p>
+                </Link>
               </li>
             ))}
-          </ol>
-        </Container>
-      </section>
-
-      <section>
-        <Container>
-          <div className="section-head">
-            <h2>Study abroad guides for Pakistani students</h2>
-            <p>
-              <Link to="/blog" className="link">
-                All guides
-              </Link>
-            </p>
-          </div>
-          <div className="guides">
-            {POSTS.slice(0, 3).map((post) => (
-              <Link key={post.slug} to={`/blog/${post.slug}`}>
-                <Img image={IMAGES[post.image]} className="guide-image" />
-                <span className="guide-meta">
-                  {post.category}, {post.read} min read
-                </span>
-                <h3>{post.title}</h3>
-                <p>{post.excerpt}</p>
-              </Link>
-            ))}
-          </div>
-        </Container>
-      </section>
-
-      <section className="home-contact">
-        <Container className="home-contact-inner">
-          <div>
-            <h2>Talk to our Italy and France study consultants</h2>
-            <p>
-              Tell us your study level, subject and preferred country, and we will explain what your next
-              steps are.
-            </p>
-          </div>
-          <div className="home-actions">
-            <Link to="/contact" className="btn-primary">
-              Book a free consultation
+          </ul>
+          <p className="more-link">
+            <Link to="/blog" className="btn-secondary">
+              All guides
             </Link>
-            <a href={CONTACT.whatsapp} target="_blank" rel="noopener noreferrer" className="btn-secondary">
-              Message us on WhatsApp
-            </a>
-          </div>
+          </p>
         </Container>
       </section>
+
+      <section className="section pt-0!">
+        <Container className="grid gap-8 lg:grid-cols-[0.7fr_1.3fr] lg:gap-16">
+          <h2 className="m-0 text-[2.25rem] leading-none sm:text-[3.25rem]">Common questions</h2>
+          <Faq items={HOME_FAQS} />
+        </Container>
+      </section>
+
+      <People />
     </div>
-  )
-}
-
-function Destination({ to, image, title, text }) {
-  return (
-    <Link to={to} className="destination">
-      <Img image={image} className="destination-image" />
-      <h3>{title}</h3>
-      <p>{text}</p>
-    </Link>
-  )
-}
-
-// The swoosh and plane from the logo, drawn once under the headline.
-function FlightPath() {
-  return (
-    <svg className="flight-path" viewBox="0 0 480 64" fill="none" aria-hidden="true">
-      <path
-        d="M4 56C120 64 300 46 446 14"
-        pathLength="1"
-        stroke="currentColor"
-        strokeWidth="2.5"
-        strokeLinecap="round"
-      />
-      <path
-        className="plane"
-        fill="currentColor"
-        transform="translate(456 9) rotate(78) translate(-12 -12)"
-        d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"
-      />
-    </svg>
   )
 }

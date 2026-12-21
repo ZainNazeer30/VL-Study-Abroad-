@@ -7,6 +7,41 @@ export default {
     {
       p: 'Depending on the regional call, benefits can include a maintenance grant, tuition relief, subsidised or free accommodation, and meals. Some benefits are provided in cash and some as services. Do not copy a figure from another student’s region and assume it applies to yours.',
     },
+    { h2: 'How much is it, and what is the income limit?' },
+    {
+      p: 'These are the figures from the 2026/27 calls. The 2027/28 calls should open from June 2027, and the amounts normally move a little each year. ISEE is the Italian measure of family income and property.',
+    },
+    {
+      table: {
+        head: ['Region and city', 'Agency', 'Income limit (ISEE)', 'Top package a year'],
+        rows: [
+          [
+            'National minimum for a full grant',
+            'Set by the ministry',
+            '\u20ac28,339.88 at most',
+            '\u20ac7,171 and up',
+          ],
+          ['Lazio: Rome', 'DiSCo', '\u20ac28,339.88', 'Set in the DiSCo call'],
+          ['Emilia-Romagna: Bologna, Parma, Modena', 'ER.GO', '\u20ac25,000', '\u20ac8,246'],
+          ['Veneto: Padua', 'University with ESU', '\u20ac26,306.25', '\u20ac8,246'],
+          ['Politecnico di Milano', 'The university itself', 'In the call', '\u20ac8,248'],
+          ['Piedmont: Turin', 'EDISU', 'In the call', '\u20ac8,096.78'],
+        ],
+      },
+    },
+    {
+      p: 'The top package is for the lowest incomes and counts services such as a room or meals, so the cash you receive is lower. There is also a separate limit on family property (ISPE).',
+    },
+    {
+      source: {
+        label: 'DiSCo Lazio: right to study call 2026/27, in English',
+        url: 'https://laziodisco.it/wp-content/uploads/2026/07/BANDO-DIRITTO-ALLO-STUDIO-ENG-26-27.pdf',
+      },
+    },
+    { h2: 'When do you apply?' },
+    {
+      p: 'In 2026 the calls opened between 10 June and 22 July and closed between 21 July and 30 September, depending on the region. DiSCo in Rome closed on 22 July, one of the earliest. That is before most students have a visa, so the income papers have to be ready while you are still in Pakistan.',
+    },
     { h2: 'Why family-income documents matter' },
     {
       p: 'Economic assessment is a central part of many regional awards. Pakistani students may need translated, attested and properly structured family-income and asset documents. The exact list is regional, which is why preparing a generic “DSU file” without first choosing the university and region can create unnecessary work.',

@@ -1,5 +1,75 @@
 # Changelog
 
+## 2026-12-21
+
+### Redesign
+
+- New look for the whole site: one bold typeface (Anek Latin), navy and yellow, green for Italy and blue
+  for France, large photos and rounded panels. Newsreader and Source Sans 3 are removed.
+- Home page: a full-screen city picker (photo, university, fee, deadline), an application calendar with
+  days left, a cost planner, and a document checklist that remembers its ticks and can be sent on
+  WhatsApp.
+- Every inner page opens with a large photo or, on the booking and application pages, a plain yellow
+  panel so the form comes sooner.
+- Italy, France, university pages and guides have a reading column with a panel beside it that stays in
+  view. Tables become one block per row on phones.
+- University finder: one set of filters, a photo, fees, marks, English and deadline for each university.
+- Booking times are 10:00 am, 11:30 am, 1:00 pm and 3:00 pm. Nothing is offered after closing at 4:30 pm.
+- Shorter, plainer wording on every page. The PDF guides match the new look.
+
+### Logo
+
+- New VL mark: the V and the L share one gold line. Used in the header, footer, browser tab, search data
+  and PDF guides. The files are SVG, so they stay sharp at any size.
+
+### Search
+
+- The guides "Study in Italy from Pakistan" and "Study in France from Pakistan" competed with the
+  country pages. They are merged into `/italy` and `/france`, with permanent redirects.
+- University pages have fees, funding, steps and questions of their own, and new titles.
+- Home page has a full brand name in the title and questions as FAQ data. Founding year corrected to 2025.
+
+### Photos
+
+- Replaced photos that did not show what they claimed: a nightclub on the Grenoble page, London in the
+  France guide, a campus in the United States on the application page, a broken photo on two guides.
+- Photos no longer stay invisible when they load before the page script does.
+
+### Facts corrected
+
+- Application dates for Politecnico di Torino, Politecnico di Milano, Padua, Sciences Po, Paris-Saclay
+  and Côte d'Azur, and the closed Campus France Pakistan round. The February 2027 route is removed.
+- France: proof of funds is €877.50 a month (was €615), tuition is €2,902 and €3,950 (was €2,770 and
+  €3,770 or €3,790), the job-search permit is one year (was two), and most non-EU students can no
+  longer claim the APL housing allowance.
+- Scholarships: Eiffel is €1,200 a month and does not pay tuition. Invest Your Talent and MAECI are
+  marked as not open to Pakistan in 2026/27.
+
+- Italian visa, from the embassy checklist of June 2026: a B2 certificate is needed even when the
+  university accepted a Medium of Instruction letter, and the money has to be in the student's own
+  account. The IELTS, visa, attestation and application guides are corrected.
+- Italy accepts only documents with the MOFA apostille (since November 2024). The site still described
+  legalisation by the embassy.
+- DSU amounts, income limits and dates by region for 2026/27.
+- The three PDF guides are remade with `npm run guides` from `scripts/make-guides.mjs`.
+
+### New
+
+- Each university has `windows` with real dates and a `datesUrl` source in `src/data/universities.js`.
+  The status is worked out from them (`src/lib/dates.js`), so it changes by itself.
+- A dates section on every university page.
+- "Open for applications now" filter on the universities page, replacing the February filter.
+- WhatsApp links on the bottom bar, home and contact pages open with a first message naming the page.
+- Booking form asks for level and country (optional) and shows Pakistan time.
+
+### Fixed
+
+- Phone numbers typed or pasted as +92 or 0092 were cut short and refused on every form.
+- Booking times past the 4:30 pm closing time removed.
+- The contact page starts with the booking form on phones.
+- Smaller photo downloads: images now declare the width they are shown at.
+- A missing space in the form field styles that stopped two of them applying.
+
 ## 2026-10-27
 
 ### Design

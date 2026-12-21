@@ -3,16 +3,22 @@ import Img from '../components/Img'
 import Faq from '../components/Faq'
 import { Container } from '../components/ui'
 import { LEVELS } from '../data/levels'
-import { UNIVERSITIES, LAST_REVIEWED } from '../data/universities'
-import { STATUS } from '../data/site'
+import { UNIVERSITIES, DATES_CHECKED } from '../data/universities'
 import { IMAGES } from '../data/images'
 import { useSeo, graph, faqSchema, absolute } from '../hooks/useSeo'
+import { useToday } from '../hooks/useToday'
+import { universityStatus } from '../lib/dates'
+import { slugify } from '../lib/slug'
 
 export default function Level({ which }) {
   const L = LEVELS[which]
   const path = `/universities/${L.slug}`
   const other = which === 'bachelor' ? LEVELS.master : LEVELS.bachelor
-  const list = UNIVERSITIES.filter((u) => u.lvl.includes(L.lvl))
+  const today = useToday()
+  const list = UNIVERSITIES.filter((u) => u.lvl.includes(L.lvl)).map((u) => ({
+    ...u,
+    status: universityStatus(u, today),
+  }))
   const italy = list.filter((u) => u.country === 'Italy').length
   const france = list.length - italy
 
@@ -53,163 +59,124 @@ export default function Level({ which }) {
 
   return (
     <div className="site-page">
-      <section className="px-5 sm:px-8 lg:px-12 pt-6 pb-6 lg:py-14">
-        <Container className="lg:flex lg:items-center lg:gap-12">
-          <div className="lg:flex-1">
-            <h1 className="font-display font-bold text-3xl sm:text-4xl lg:text-4xl leading-tight text-navy m-0 mb-3">
-              {L.h1}
-            </h1>
-            <p className="text-base sm:text-base leading-relaxed m-0 mb-5 max-w-lg">{L.intro}</p>
-            <Link to="/apply" className="btn-primary w-full">
-              Get a shortlist for your profile
-            </Link>
+      <section className="page-hero">
+        <Container className="page-hero-inner">
+          <div className="page-hero-copy">
+            <h1 className="page-hero-title">{L.h1}</h1>
+            <p className="page-hero-text">{L.intro}</p>
+            <div className="actions">
+              <Link to="/apply" className="btn-primary">
+                Get a shortlist for my profile
+              </Link>
+            </div>
           </div>
-          <div className="rounded-lg overflow-hidden w-full aspect-[16/10] lg:flex-1 mt-5 lg:mt-0">
-            <Img image={IMAGES[L.heroImage]} loading="eager" fetchPriority="high" className="w-full h-full" />
+          <div className="page-hero-media">
+            <Img image={IMAGES[L.heroImage]} loading="eager" fetchPriority="high" className="h-full w-full" />
           </div>
         </Container>
       </section>
 
-      <section className="px-5 sm:px-8 lg:px-12 pt-8 lg:pt-14 pb-1.5">
+      <section className="px-5 pt-8 lg:pt-14 pb-1.5">
         <Container className="lg:max-w-3xl">
-          <h2 className="font-display font-semibold text-xl sm:text-3xl text-navy m-0 mb-1.5">
+          <h2 className="text-[2rem] leading-none sm:text-[2.75rem] text-navy m-0 mb-8">
             What a {L.label} application needs from Pakistan
           </h2>
-          <p className="text-sm leading-relaxed m-0 mb-5">
-            The {L.label.toLowerCase()} route is not the {other.label.toLowerCase()} route with different
-            marks. These are the steps that are specific to it.
-          </p>
-          <div className="flex flex-col">
-            {L.steps.map((s, i) => {
-              const notLast = i < L.steps.length - 1
-              return (
-                <div key={i} className="flex gap-3.5">
-                  <div className="flex flex-col items-center">
-                    <div className="w-[30px] h-[30px] rounded-full bg-gold-soft text-gold-ink flex items-center justify-center font-semibold text-sm shrink-0">
-                      {i + 1}
-                    </div>
-                    {notLast && <div className="w-0.5 flex-1 bg-surface my-1" />}
-                  </div>
-                  <div className="pb-5">
-                    <div className="font-semibold text-base text-navy">{s.t}</div>
-                    <div className="text-sm leading-relaxed text-ink mt-0.5">{s.d}</div>
-                  </div>
-                </div>
-              )
-            })}
-          </div>
+          <ol className="route">
+            {L.steps.map((step) => (
+              <li key={step.t}>
+                <h3>{step.t}</h3>
+                <p>{step.d}</p>
+              </li>
+            ))}
+          </ol>
         </Container>
       </section>
 
       {/* Things students on this track get wrong. Kept short and blunt on purpose. */}
-      <section className="px-5 sm:px-8 lg:px-12 pt-6 lg:pt-10 pb-1.5">
+      <section className="px-5 pt-6 lg:pt-10 pb-1.5">
         <Container className="lg:max-w-3xl">
-          <div className="rounded-lg border border-line bg-surface p-5">
-            <div className="font-semibold text-base text-navy mb-2.5">Worth knowing before you shortlist</div>
-            <ul className="m-0 p-0 list-none flex flex-col gap-2.5">
-              {L.notes.map((n, i) => (
-                <li key={i} className="flex gap-2.5 text-sm leading-relaxed text-ink">
-                  <span className="mt-[9px] w-1.5 h-1.5 rounded-full bg-gold shrink-0" />
-                  <span>{n}</span>
-                </li>
+          <div className="rounded-[24px] bg-gold p-6 text-navy sm:p-8">
+            <h2 className="m-0 mb-4 text-3xl">Good to know first</h2>
+            <ul className="m-0 grid list-none gap-3 p-0">
+              {L.notes.map((n) => (
+                <li key={n}>{n}</li>
               ))}
             </ul>
           </div>
         </Container>
       </section>
 
-      <section className="px-5 sm:px-8 lg:px-12 pt-8 lg:pt-14 pb-1.5">
+      <section className="px-5 pt-8 lg:pt-14 pb-1.5">
         <Container>
-          <h2 className="font-display font-semibold text-xl sm:text-3xl text-navy m-0 mb-1.5">
+          <h2 className="text-[2rem] leading-none sm:text-[2.75rem] text-navy m-0 mb-1.5">
             Universities offering {L.label} degrees
           </h2>
           <p className="text-sm leading-relaxed m-0 mb-5">
-            {list.length} of the universities we work with take {L.label.toLowerCase()} applications from
+            {list.length} of the universities on this site take {L.label.toLowerCase()} applications from
             Pakistan, {italy} in Italy and {france} in France. Entry grades, English requirements and
             application windows are on{' '}
-            <Link to="/universities" className="font-semibold text-gold-ink underline underline-offset-2">
-              the comparison table
+            <Link to="/universities" className="link">
+              the universities page
             </Link>
-            , where you can sort and filter them. Reviewed {LAST_REVIEWED}.
+            , where you can filter them. Dates checked {DATES_CHECKED}.
           </p>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+          <ul className="m-0 grid list-none gap-x-5 gap-y-9 p-0 sm:grid-cols-2 lg:grid-cols-3">
             {list.map((u) => (
-              <article key={u.name} className="border border-line rounded-lg bg-white p-4.5 flex flex-col">
-                <div className="flex items-start justify-between gap-2.5">
-                  <div className="min-w-0">
-                    <h3 className="m-0 text-lg leading-snug">{u.name}</h3>
-                    <div className="text-sm text-mist mt-0.5">
-                      {u.city}, {u.country}
-                    </div>
-                  </div>
-                  <span
-                    className={`shrink-0 whitespace-nowrap rounded px-2 py-1 text-xs font-semibold ${STATUS[u.tone].bg} ${STATUS[u.tone].fg}`}
-                  >
-                    {u.status}
-                  </span>
-                </div>
-
-                <p className="m-0 mt-3 text-sm text-slate">{u.subjects.join(', ')}</p>
-
-                <a
-                  href={u.official}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="text-sm font-semibold text-gold-ink mt-3 self-start"
-                >
-                  Course catalogue on their site
-                </a>
-              </article>
+              <li key={u.name}>
+                <Link to={`/universities/${slugify(u.name)}`} className="group block">
+                  <Img
+                    image={IMAGES[u.photo]}
+                    className="aspect-[3/2] w-full rounded-lg"
+                    sizes="(min-width: 1024px) 370px, (min-width: 640px) 50vw, 100vw"
+                  />
+                  <h3 className="m-0 mt-3.5 text-2xl group-hover:text-blue">{u.name}</h3>
+                </Link>
+                <p className="m-0 mt-1">
+                  {u.city}, {u.country}. {u.subjects.join(', ')}
+                </p>
+                <p className="m-0 mt-1 font-semibold text-navy">{u.status.text}</p>
+              </li>
             ))}
-          </div>
+          </ul>
 
           <p className="text-sm leading-relaxed mt-5 m-0">
-            Looking for one specific course rather than a university?{' '}
-            <a
-              href="https://www.universitaly.it/"
-              target="_blank"
-              rel="noreferrer"
-              className="font-semibold text-gold-ink underline underline-offset-2"
-            >
+            Looking for one course?{' '}
+            <a href="https://www.universitaly.it/" target="_blank" rel="noreferrer" className="link">
               Universitaly
             </a>{' '}
             is the Italian ministry&rsquo;s own portal and lets you filter every course in the country by
-            teaching language and level. It is more current than any list a consultancy keeps by hand,
-            including ours.
+            teaching language and level.
           </p>
         </Container>
       </section>
 
       {/* Both other pages in this set, so a student who landed on the wrong one can move. */}
-      <section className="px-5 sm:px-8 lg:px-12 pt-8 lg:pt-12 pb-1.5">
+      <section className="px-5 pt-8 lg:pt-12 pb-1.5">
         <Container className="lg:max-w-3xl">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
             <Link
               to={`/universities/${other.slug}`}
-              className="border border-line rounded-lg px-4.5 py-4 hover:border-navy transition-colors"
+              className="rounded-[20px] bg-surface px-5 pb-4 pt-5 hover:bg-line"
             >
-              <div className="font-semibold text-base text-navy">{other.label} degrees instead</div>
+              <div className="font-semibold text-base text-navy">{other.label} degrees</div>
               <div className="text-sm leading-snug text-mist mt-1">
-                Different attestation, different entry, different deadlines.
+                See the steps and universities for that level.
               </div>
             </Link>
-            <Link
-              to="/universities"
-              className="border border-line rounded-lg px-4.5 py-4 hover:border-navy transition-colors"
-            >
-              <div className="font-semibold text-base text-navy">The full comparison table</div>
+            <Link to="/universities" className="rounded-[20px] bg-surface px-5 pb-4 pt-5 hover:bg-line">
+              <div className="font-semibold text-base text-navy">All universities</div>
               <div className="text-sm leading-snug text-mist mt-1">
-                Every university side by side, with filters for IELTS and intake.
+                Every university side by side, with filters for English and what is open now.
               </div>
             </Link>
           </div>
         </Container>
       </section>
 
-      <section className="px-5 sm:px-8 lg:px-12 pt-8 lg:pt-14 pb-9 lg:pb-16">
+      <section className="px-5 pt-8 lg:pt-14 pb-9 lg:pb-16">
         <Container className="lg:max-w-3xl">
-          <h2 className="font-display font-semibold text-xl sm:text-3xl text-navy m-0 mb-3.5">
-            {L.label} questions students ask
+          <h2 className="text-[2rem] leading-none sm:text-[2.75rem] text-navy m-0 mb-3.5">
+            Questions about {L.label} degrees
           </h2>
           <Faq items={L.faqs} defaultOpen={0} />
         </Container>

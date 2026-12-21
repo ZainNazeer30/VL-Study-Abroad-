@@ -169,9 +169,9 @@ their real photo, that file explains how to swap one in.
 
 ## 3. Your logo
 
-`public/logo.ico`, `public/logo.png` and `src/assets/logo.ico` are your own mark, which you
-supplied. `logo.png` is the same image at 200 by 200 pixels, which is the size Google reads for
-the logo beside your name in search results.
+The files in `public/logo.*` and `src/assets/logo*.svg` are the VL mark drawn for you in December
+2026. It replaced the globe and plane logo. `public/logo.png` is 512 by 512 pixels, for phone home
+screens and for the logo beside your name in search results. No trademark search has been done.
 
 ---
 
@@ -179,11 +179,10 @@ the logo beside your name in search results.
 
 | Font | Used for | Licence |
 |---|---|---|
-| Poppins | Headings and buttons | SIL Open Font License 1.1 |
-| Inter | Body text | SIL Open Font License 1.1 |
+| Anek Latin (by Ek Type) | The whole site and the logo wording | SIL Open Font License 1.1 |
 
-Both are free for commercial use, including on a website and in printed material. They are
-delivered by Google Fonts, which is free and requires no account.
+It is free for commercial use, including on a website and in printed material. The file is stored in
+the site itself, so nothing is loaded from Google Fonts.
 
 ---
 

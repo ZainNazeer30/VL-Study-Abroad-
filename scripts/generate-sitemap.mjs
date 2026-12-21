@@ -5,17 +5,17 @@ import { slugify } from '../src/lib/slug.js'
 const ORIGIN = 'https://www.vlstudy.online'
 
 const PAGES = [
-  { path: '/', priority: '1.0', changefreq: 'weekly', updated: '2026-10-27' },
-  { path: '/italy', priority: '0.9', changefreq: 'monthly', updated: '2026-08-04' },
-  { path: '/france', priority: '0.9', changefreq: 'monthly', updated: '2026-08-04' },
-  { path: '/scholarships', priority: '0.9', changefreq: 'monthly', updated: '2026-08-26' },
-  { path: '/blog', priority: '0.8', changefreq: 'weekly', updated: '2026-08-04' },
-  { path: '/universities', priority: '0.8', changefreq: 'monthly', updated: '2026-10-27' },
-  { path: '/universities/bachelors', priority: '0.8', changefreq: 'monthly', updated: '2026-09-29' },
-  { path: '/universities/masters', priority: '0.8', changefreq: 'monthly', updated: '2026-09-29' },
+  { path: '/', priority: '1.0', changefreq: 'weekly', updated: '2026-12-21' },
+  { path: '/italy', priority: '0.9', changefreq: 'monthly', updated: '2026-12-21' },
+  { path: '/france', priority: '0.9', changefreq: 'monthly', updated: '2026-12-21' },
+  { path: '/scholarships', priority: '0.9', changefreq: 'monthly', updated: '2026-12-21' },
+  { path: '/blog', priority: '0.8', changefreq: 'weekly', updated: '2026-12-21' },
+  { path: '/universities', priority: '0.8', changefreq: 'monthly', updated: '2026-12-21' },
+  { path: '/universities/bachelors', priority: '0.8', changefreq: 'monthly', updated: '2026-12-21' },
+  { path: '/universities/masters', priority: '0.8', changefreq: 'monthly', updated: '2026-12-21' },
   { path: '/apply', priority: '0.7', changefreq: 'yearly', updated: '2026-10-27' },
-  { path: '/contact', priority: '0.7', changefreq: 'yearly', updated: '2026-10-27' },
-  { path: '/about', priority: '0.6', changefreq: 'yearly', updated: '2026-08-26' },
+  { path: '/contact', priority: '0.7', changefreq: 'yearly', updated: '2026-12-21' },
+  { path: '/about', priority: '0.6', changefreq: 'yearly', updated: '2026-12-21' },
   { path: '/privacy', priority: '0.2', changefreq: 'yearly', updated: '2026-08-26' },
   { path: '/terms', priority: '0.2', changefreq: 'yearly', updated: '2026-08-26' },
 ]
@@ -47,7 +47,7 @@ const guides = GUIDE_PDFS.map((g) => ({
 const universities = readFileSync(new URL('../src/data/universities.js', import.meta.url), 'utf8')
 const universitySlugs = [...universities.matchAll(/name:\s*(['"])(.*?)\1/g)].map((m) => ({
   path: `/universities/${slugify(m[2])}`,
-  lastmod: '2026-10-27',
+  lastmod: '2026-12-21',
   priority: '0.7',
   changefreq: 'monthly',
 }))

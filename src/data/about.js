@@ -9,22 +9,22 @@ export const ABOUT_STATS = [
 export const ABOUT_VALUES = [
   {
     icon: 'advice',
-    t: 'Honest, personal advice',
-    d: 'A team that reviews your file and gives you a clear view of the requirements.',
+    t: 'You hear the truth early',
+    d: 'If a university or an intake is out of reach, we tell you on the first call.',
   },
   {
     icon: 'process',
-    t: 'A clear process',
+    t: 'You know what comes next',
     d: 'Set fees, set timelines and a way to track your applications any time.',
   },
   {
     icon: 'local',
-    t: 'Deep local knowledge',
+    t: 'We know both systems',
     d: 'We only work with Italy and France, so we know Universitaly, DSU, Campus France and CROUS well.',
   },
   {
     icon: 'departure',
-    t: 'With you the whole way',
+    t: 'We stay until you settle in',
     d: 'From the first call to your first week on campus, including housing, permits and a bank account.',
   },
 ]
@@ -42,7 +42,7 @@ export const FOUNDERS = [
     image: 'founderKashan',
     linkedin: 'https://www.linkedin.com/in/kashan-nazeer-a72475369',
     bio: [
-      'Kashan has spent three years in Pakistan\u2019s visa and education sector, the last of them running VL, working directly with students on counselling, university selection, admissions support and planning the year properly rather than reactively.',
+      'Kashan has spent three years in Pakistan\u2019s visa and education sector, the last of them running VL, working directly with students on counselling, university selection, admissions support and planning the year.',
       'He handles most of the counselling side of VL: working out what a student can realistically get into, which funding routes are open to them, and what their documents need before anything is submitted.',
     ],
     quote:

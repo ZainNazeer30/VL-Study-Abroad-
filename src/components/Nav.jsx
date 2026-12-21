@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
-import logo from '../assets/logo.png'
+import logo from '../assets/logo.svg'
 import { BRAND, NAV_ITEMS } from '../data/site'
 
 const linkClass = (active) =>
-  `block whitespace-nowrap border-b-2 py-1 text-[0.9375rem] transition-colors ${
-    active ? 'border-gold text-navy' : 'border-transparent text-ink hover:text-navy'
+  `block whitespace-nowrap rounded-full px-3.5 pb-1.5 pt-2 text-[1.0625rem] font-semibold leading-tight transition-colors ${
+    active ? 'bg-surface text-navy' : 'text-navy hover:bg-surface'
   }`
 
 function Chevron({ open }) {
@@ -46,7 +46,7 @@ function Dropdown({ item, active }) {
   return (
     <div
       ref={ref}
-      className="relative flex items-center gap-1"
+      className="relative flex items-center"
       onMouseEnter={() => setOpen(true)}
       onMouseLeave={() => setOpen(false)}
       onBlur={(e) => !e.currentTarget.contains(e.relatedTarget) && setOpen(false)}
@@ -60,7 +60,7 @@ function Dropdown({ item, active }) {
         aria-expanded={open}
         aria-controls={id}
         onClick={() => setOpen((v) => !v)}
-        className="cursor-pointer p-1 text-ink hover:text-navy"
+        className="-ml-2.5 cursor-pointer rounded-full p-2 text-navy hover:bg-surface"
       >
         <Chevron open={open} />
       </button>
@@ -68,7 +68,7 @@ function Dropdown({ item, active }) {
       {open && (
         <ul
           id={id}
-          className="absolute left-0 top-full z-50 m-0 min-w-52 list-none rounded-md border border-line bg-white p-1.5"
+          className="absolute left-0 top-full z-50 m-0 min-w-56 list-none rounded-2xl bg-white p-2 shadow-[0_12px_40px_rgb(15_27_61/0.16)]"
         >
           {item.children.map((c) => (
             <li key={c.to}>
@@ -77,7 +77,7 @@ function Dropdown({ item, active }) {
                 end
                 onClick={() => setOpen(false)}
                 className={({ isActive }) =>
-                  `block rounded px-3 py-2 text-[0.9375rem] hover:bg-surface ${isActive ? 'text-navy font-semibold' : 'text-ink'}`
+                  `block rounded-xl px-3.5 pb-2 pt-2.5 font-medium leading-tight hover:bg-surface ${isActive ? 'text-navy font-semibold' : 'text-ink'}`
                 }
               >
                 {c.label}
@@ -97,17 +97,22 @@ export default function Nav() {
   const close = () => setOpen(false)
 
   return (
-    <header className="sticky top-0 z-50 border-b border-line-soft bg-white">
-      <div className="mx-auto flex max-w-6xl items-center gap-6 px-5 py-3 xl:px-0">
-        <Link to="/" className="flex flex-1 items-center gap-2.5 lg:flex-none" onClick={close}>
-          <img src={logo} alt="" width="40" height="40" className="h-10 w-10 object-contain" />
+    <header className="sticky top-0 z-50 bg-white">
+      <div className="mx-auto flex max-w-6xl items-center gap-6 px-5 py-4 xl:px-0">
+        <Link to="/" className="flex flex-1 items-center gap-3 min-[1120px]:flex-none" onClick={close}>
+          <img src={logo} alt="" width="51" height="38" className="h-[38px] w-auto" />
           <span className="leading-tight">
-            <span className="block font-serif text-lg font-semibold text-navy">{BRAND.name}</span>
-            <span className="block text-xs text-mist">{BRAND.suffix}</span>
+            <span className="block text-xl font-bold leading-none tracking-tight text-navy">
+              {BRAND.name}
+            </span>
+            <span className="block text-sm leading-tight text-slate">{BRAND.suffix}</span>
           </span>
         </Link>
 
-        <nav aria-label="Main" className="hidden flex-1 items-center justify-center gap-6 lg:flex">
+        <nav
+          aria-label="Main"
+          className="hidden flex-1 items-center justify-center gap-0.5 min-[1120px]:flex"
+        >
           {NAV_ITEMS.map((item) =>
             item.children ? (
               <Dropdown key={item.to} item={item} active={isUnder(item.to)} />
@@ -125,7 +130,7 @@ export default function Nav() {
         </nav>
 
         <Link to="/contact" className="btn-primary btn-sm hidden sm:inline-flex" onClick={close}>
-          Free consultation
+          Book a free call
         </Link>
 
         <button
@@ -134,7 +139,7 @@ export default function Nav() {
           aria-expanded={open}
           aria-controls="mobile-menu"
           onClick={() => setOpen((v) => !v)}
-          className="flex h-10 w-10 cursor-pointer flex-col items-center justify-center gap-1.5 rounded-md border border-line bg-white lg:hidden"
+          className="flex h-12 w-12 cursor-pointer flex-col items-center justify-center gap-1.5 rounded-full border-0 bg-surface min-[1120px]:hidden"
         >
           <span
             className={`h-0.5 w-5 bg-navy transition-transform ${open ? 'translate-y-1 rotate-45' : ''}`}
@@ -149,7 +154,7 @@ export default function Nav() {
         <nav
           id="mobile-menu"
           aria-label="Main"
-          className="border-t border-line-soft bg-white px-4 pb-5 pt-2 lg:hidden"
+          className="max-h-[calc(100svh-5rem)] overflow-y-auto bg-white px-5 pb-28 pt-2 min-[1120px]:hidden"
           onClick={(e) => e.target.closest('a') && close()}
         >
           <ul className="m-0 list-none p-0">
@@ -159,13 +164,13 @@ export default function Nav() {
                   to={item.to}
                   end={item.to === '/'}
                   className={({ isActive }) =>
-                    `block border-b border-line-soft py-3 text-lg ${isActive ? 'font-semibold text-navy' : 'text-ink'}`
+                    `block py-2.5 text-3xl font-bold tracking-tight ${isActive ? 'text-blue' : 'text-navy'}`
                   }
                 >
                   {item.label}
                 </NavLink>
                 {item.children && (
-                  <ul className="m-0 list-none border-b border-line-soft py-1 pl-4">
+                  <ul className="m-0 list-none pb-2 pl-4">
                     {item.children
                       .filter((c) => c.to !== item.to)
                       .map((c) => (
@@ -174,7 +179,7 @@ export default function Nav() {
                             to={c.to}
                             end
                             className={({ isActive }) =>
-                              `block py-2 ${isActive ? 'font-semibold text-navy' : 'text-slate'}`
+                              `block py-1.5 text-xl ${isActive ? 'font-semibold text-blue' : 'text-slate'}`
                             }
                           >
                             {c.label}
@@ -187,7 +192,7 @@ export default function Nav() {
             ))}
           </ul>
           <Link to="/contact" className="btn-primary mt-4 w-full sm:hidden">
-            Free consultation
+            Book a free call
           </Link>
         </nav>
       )}

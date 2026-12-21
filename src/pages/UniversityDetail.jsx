@@ -1,58 +1,15 @@
 import { Link, useParams } from 'react-router-dom'
+import Faq from '../components/Faq'
+import Img from '../components/Img'
 import { Container } from '../components/ui'
-import { UNIVERSITIES, LAST_REVIEWED } from '../data/universities'
-import { STATUS } from '../data/site'
-import { useSeo, graph, absolute } from '../hooks/useSeo'
+import { IMAGES } from '../data/images'
+import { UNIVERSITIES, LAST_REVIEWED, DATES_CHECKED, FEES_YEAR } from '../data/universities'
+import { useSeo, graph, absolute, faqSchema } from '../hooks/useSeo'
 import NotFound from './NotFound'
-import { unsplashSrcSet } from '../lib/unsplash'
 import { slugify } from '../lib/slug'
-
-const UNIVERSITY_IMAGES = {
-  'university-of-bologna': {
-    src: 'https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=1600&h=900&q=82',
-    alt: 'Students talking together on a university campus',
-  },
-  'politecnico-di-milano': {
-    src: 'https://images.unsplash.com/photo-1499750310107-5fef28a66643?auto=format&fit=crop&w=1600&h=900&q=82',
-    alt: 'Student working at a desk with study materials',
-  },
-  'sapienza-university-of-rome': {
-    src: 'https://images.unsplash.com/photo-1531482615713-2afd69097998?auto=format&fit=crop&w=1600&h=900&q=82',
-    alt: 'Students collaborating in a university setting',
-  },
-  'university-of-padua': {
-    src: 'https://images.unsplash.com/photo-1521737604893-d14cc237f11d?auto=format&fit=crop&w=1600&h=900&q=82',
-    alt: 'Students discussing a project together',
-  },
-  'politecnico-di-torino': {
-    src: 'https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?auto=format&fit=crop&w=1600&h=900&q=82',
-    alt: 'Students working together around a table',
-  },
-  'sorbonne-university': {
-    src: 'https://images.unsplash.com/photo-1503676260728-1c00da094a0b?auto=format&fit=crop&w=1600&h=900&q=82',
-    alt: 'Students studying together in a classroom',
-  },
-  'universite-paris-saclay': {
-    src: 'https://images.unsplash.com/photo-1519389950473-47ba0277781c?auto=format&fit=crop&w=1600&h=900&q=82',
-    alt: 'Students working together with laptops',
-  },
-  'universite-grenoble-alpes': {
-    src: 'https://images.unsplash.com/photo-1496307042754-b4aa456c4a2d?auto=format&fit=crop&w=1600&h=900&q=82',
-    alt: 'Modern university and city campus setting',
-  },
-  'universite-de-lyon': {
-    src: 'https://images.unsplash.com/photo-1497366811353-6870744d04b2?auto=format&fit=crop&w=1600&h=900&q=82',
-    alt: 'Students working in a bright study space',
-  },
-  'universite-cote-d-azur': {
-    src: 'https://images.unsplash.com/photo-1496307653780-42ee777d4833?auto=format&fit=crop&w=1600&h=900&q=82',
-    alt: 'Students walking through a European city campus',
-  },
-  'sciences-po': {
-    src: 'https://images.unsplash.com/photo-1497366754035-f200968a6e72?auto=format&fit=crop&w=1600&h=900&q=82',
-    alt: 'Students discussing ideas in a modern study environment',
-  },
-}
+import { universityStatus, shortDate } from '../lib/dates'
+import { whatsappLink } from '../lib/whatsapp'
+import { useToday } from '../hooks/useToday'
 
 export default function UniversityDetail() {
   const { slug } = useParams()
@@ -65,268 +22,322 @@ export default function UniversityDetail() {
   return <UniversityPage key={slug} slug={slug} university={university} />
 }
 
-function UniversityPage({ slug, university }) {
-  const photo = UNIVERSITY_IMAGES[slug] || UNIVERSITY_IMAGES['university-of-bologna']
-  const next = NEXT[university.country] || NEXT.Italy
-  const siblings = UNIVERSITIES.filter((u) => u.country === university.country && u.name !== university.name)
-  const status = STATUS[university.tone]
-  const title = `${university.name} for Pakistani Students`
-  const description = `${university.name}, ${university.city}: entry and English requirements, intake, deadlines and how to apply from Pakistan.`
+function UniversityPage({ slug, university: u }) {
+  const photo = IMAGES[u.photo]
+  const path = `/universities/${slug}`
+  const next = NEXT[u.country]
+  const siblings = UNIVERSITIES.filter((x) => x.country === u.country && x.name !== u.name)
+  const status = universityStatus(u, useToday())
+  const faqs = questionsFor(u)
+  const title = `${u.name} for Pakistani Students: Fees and Dates`
+  const description = `${u.name} in ${u.city}: ${u.fees[0] ? `fees from ${u.fees[0].v.replace('About ', 'about ')}, ` : 'fees, '}September 2027 deadlines, marks, IELTS and scholarships for students applying from Pakistan.`
 
   useSeo(title, description, {
-    path: `/universities/${slug}`,
+    path,
+    bare: true,
     image: photo.src,
     jsonLd: graph(
-      {
-        '@type': 'WebPage',
-        name: title,
-        url: absolute(`/universities/${slug}`),
-        description,
-        dateModified: '2026-10-27',
-      },
+      { '@type': 'WebPage', name: title, url: absolute(path), description, dateModified: '2026-12-21' },
       {
         '@type': 'CollegeOrUniversity',
-        name: university.name,
-        url: university.official,
+        name: u.name,
+        url: u.official,
         address: {
           '@type': 'PostalAddress',
-          addressLocality: university.city,
-          addressCountry: university.country === 'Italy' ? 'IT' : 'FR',
+          addressLocality: u.city,
+          addressCountry: u.country === 'Italy' ? 'IT' : 'FR',
         },
       },
+      faqSchema(faqs),
     ),
   })
 
   return (
-    <div className="site-page">
+    <div className={u.country === 'Italy' ? 'is-italy' : 'is-france'}>
       <section className="page-hero">
-        <Container className="page-hero-inner lg:max-w-6xl">
+        <Container className="page-hero-inner">
           <div className="page-hero-copy">
-            <h1 className="page-hero-title">{university.name}</h1>
+            <h1 className="page-hero-title">{u.name}</h1>
             <p className="page-hero-text">
-              A practical guide for Pakistani students: what you can study, what English proof is accepted,
-              when to apply and what to prepare before the application window closes.
+              Fees, deadlines and entry rules for students applying from Pakistan, with a link to the official
+              page for each one.
             </p>
             <div className="hero-proof">
               <span>
-                {university.city}, {university.country}
+                {u.city}, {u.country}
               </span>
-              <span>{university.levels}</span>
-              <span>{university.intake}</span>
+              <span>{u.levels}</span>
+              <span className="is-status">{status.text}</span>
             </div>
-            <div className="flex flex-col sm:flex-row gap-2.5 mt-5">
-              <a href={university.official} target="_blank" rel="noopener noreferrer" className="btn-primary">
-                Open official admissions site
-              </a>
-              <Link to="/apply" className="btn-secondary">
-                Ask for a profile check
+            {photo.note ? <p className="m-0 mb-5 text-sm text-on-navy">{photo.note}</p> : null}
+            <div className="actions">
+              <Link to="/apply" className="btn-primary">
+                Check my profile, free
               </Link>
+              <a href={u.official} target="_blank" rel="noopener noreferrer" className="btn-secondary">
+                University website
+              </a>
             </div>
           </div>
           <div className="page-hero-media">
-            <img
-              src={photo.src}
-              srcSet={unsplashSrcSet(photo.src)}
-              sizes="(min-width: 1024px) 50vw, 100vw"
-              alt={photo.alt}
-              width="1600"
-              height="900"
-              loading="eager"
-              fetchPriority="high"
-              decoding="async"
-            />
+            <Img image={photo} loading="eager" fetchPriority="high" sizes="(min-width: 1024px) 50vw, 100vw" />
           </div>
         </Container>
       </section>
 
-      <section className="px-5 sm:px-8 lg:px-12 py-8 lg:py-12">
-        <Container className="lg:max-w-5xl">
-          <dl className="m-0 mb-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            <Info label="Entry" value={university.entry} />
-            <Info label="English" value={university.english} />
-            <Info label="Apply by" value={university.applyBy} />
-            <Info label="Status" value={university.status} tone={status} />
-          </dl>
-
-          <div className="grid lg:grid-cols-[1.3fr_.7fr] gap-8">
-            <article>
-              <h2 className="font-display font-semibold text-3xl text-navy mb-3">
-                What Pakistani applicants should know
-              </h2>
-              <p className="text-base leading-relaxed text-ink m-0 mb-5">{university.detail}</p>
-              <h2 className="font-display font-semibold text-2xl text-navy mb-3">
-                Before you apply to {university.name}
-              </h2>
-              <ul className="list-disc space-y-2.5 pl-5 leading-relaxed text-ink marker:text-gold">
-                <li>Confirm the exact programme requirements on the university's official page.</li>
-                <li>
-                  Prepare your passport, academic transcripts and English-language evidence early.{' '}
-                  {university.moiAccepted ? (
-                    <>
-                      Many courses here accept a medium of instruction letter, so read{' '}
-                      <Link
-                        to="/blog/study-without-ielts"
-                        className="text-gold-ink underline underline-offset-2"
-                      >
-                        studying without IELTS
-                      </Link>{' '}
-                      before you book a test.
-                    </>
-                  ) : null}
-                </li>
-                <li>
-                  For Pakistani qualifications, start the IBCC or HEC attestation before the application
-                  deadline. The order matters, and{' '}
-                  <Link
-                    to="/blog/hec-ibcc-mofa-attestation-order"
-                    className="text-gold-ink underline underline-offset-2"
-                  >
-                    the HEC, IBCC and MOFA guide
-                  </Link>{' '}
-                  sets it out.
-                </li>
-                {next.steps.map((step) => (
-                  <li key={step.to}>
-                    {step.text}{' '}
-                    <Link to={step.to} className="text-gold-ink underline underline-offset-2">
-                      {step.link}
-                    </Link>
-                    .
-                  </li>
-                ))}
-                <li>
-                  Keep enough time between admission,{' '}
-                  {university.country === 'Italy' ? 'pre-enrolment' : 'Campus France'} and the visa
-                  appointment in Islamabad.
-                </li>
-              </ul>
-
-              <h2 className="font-display font-semibold text-2xl text-navy mt-8 mb-3">
-                Guides for studying in {university.country}
-              </h2>
-              <ul className="m-0 grid list-none gap-x-8 gap-y-2 p-0 sm:grid-cols-2">
-                {next.guides.map((g) => (
-                  <li key={g.to}>
-                    <Link to={g.to} className="link">
-                      {g.label}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-
-              {siblings.length > 0 && (
-                <>
-                  <h2 className="font-display font-semibold text-2xl text-navy mt-8 mb-3">
-                    Other universities in {university.country}
-                  </h2>
-                  <ul className="m-0 grid list-none gap-x-8 gap-y-2 p-0 sm:grid-cols-2">
-                    {siblings.map((u) => (
-                      <li key={u.name}>
-                        <Link to={`/universities/${slugify(u.name)}`} className="link">
-                          {u.name}
-                        </Link>{' '}
-                        <span className="text-sm text-mist">{u.city}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </>
-              )}
-            </article>
-            <aside className="rounded-lg bg-surface border border-line p-5 h-fit">
-              <h2 className="font-display font-semibold text-lg text-navy m-0 mb-2">
-                Want to know if this university fits you?
-              </h2>
-              <p className="text-sm leading-relaxed text-slate m-0 mb-4">
-                Send your qualification, percentage/CGPA, programme and preferred intake. We can tell you what
-                to check before you spend money on an application.
+      <div className="px-5 py-14 lg:py-20">
+        <Container className="guide-layout">
+          <div className="guide-body">
+            <section id="about">
+              <h2>About the university</h2>
+              <p>{u.detail}</p>
+              <dl className="fact-table">
+                <Fact label="Marks">{u.entry}</Fact>
+                <Fact label="English for admission">{u.english}</Fact>
+                <Fact label="Levels">{u.levels}</Fact>
+                <Fact label="Subjects">{u.subjects.join(', ')}</Fact>
+              </dl>
+              <p className="text-sm text-slate">
+                Entry and English rules last reviewed {LAST_REVIEWED}. They differ by course, so read your
+                course page too.
               </p>
-              <Link to="/apply" className="btn-primary btn-sm w-full">
-                Check my profile
-              </Link>
-              <div className="text-xs text-mist mt-3">University data last reviewed {LAST_REVIEWED}.</div>
-            </aside>
-          </div>
-        </Container>
-      </section>
+            </section>
 
-      <section className="px-5 sm:px-8 lg:px-12 py-10 bg-navy">
-        <Container className="lg:max-w-5xl flex flex-col sm:flex-row sm:items-center sm:justify-between gap-5">
-          <div>
-            <div className="text-xs text-on-navy mb-1">Next step</div>
-            <h2 className="font-display font-semibold text-3xl text-white m-0">
-              Compare this university with your other options.
-            </h2>
+            <section id="dates">
+              <h2>Deadlines for September 2027</h2>
+              {u.windows.length > 0 ? (
+                <dl className="fact-table">
+                  {u.windows.map((w) => (
+                    <Fact key={w.for} label={w.for}>
+                      {shortDate(w.opens, { year: true })} to {shortDate(w.closes, { year: true })}
+                    </Fact>
+                  ))}
+                </dl>
+              ) : (
+                <p>{u.applyBy}.</p>
+              )}
+              <Checked>
+                <a href={u.datesUrl} target="_blank" rel="noopener noreferrer" className="underline">
+                  Official dates
+                </a>
+              </Checked>
+            </section>
+
+            <section id="fees">
+              <h2>Fees for Pakistani students</h2>
+              {u.fees.length > 0 && (
+                <dl className="fact-table">
+                  {u.fees.map((f) => (
+                    <Fact key={f.l} label={f.l}>
+                      {f.v}
+                    </Fact>
+                  ))}
+                </dl>
+              )}
+              <p>{u.feesNote}</p>
+              <Checked prefix={`Amounts are for ${FEES_YEAR}. `}>
+                <a href={u.feesUrl} target="_blank" rel="noopener noreferrer" className="underline">
+                  Official fees page
+                </a>
+              </Checked>
+            </section>
+
+            <section id="scholarships">
+              <h2>Scholarships</h2>
+              <p>{u.funding}</p>
+              <p>
+                <Link to={next.funding.to} className="link">
+                  {next.funding.label}
+                </Link>
+              </p>
+            </section>
+
+            <section id="apply">
+              <h2>How to apply from Pakistan</h2>
+              <ol className="route">
+                {next.steps(u).map((step) => (
+                  <li key={step.t}>
+                    <h3>{step.t}</h3>
+                    <p>
+                      {step.d}{' '}
+                      {step.to && (
+                        <Link to={step.to} className="link">
+                          {step.link}
+                        </Link>
+                      )}
+                    </p>
+                  </li>
+                ))}
+              </ol>
+            </section>
+
+            <section id="questions">
+              <h2>Questions about {u.name}</h2>
+              <Faq items={faqs} />
+            </section>
+
+            <section id="more">
+              <h2>Other universities in {u.country}</h2>
+              <ul className="card-row is-three">
+                {siblings.map((s) => (
+                  <li key={s.name}>
+                    <Link to={`/universities/${slugify(s.name)}`}>
+                      <Img image={IMAGES[s.photo]} className="card-photo" sizes="248px" />
+                      <h3 className="mt-3! text-xl!">{s.name}</h3>
+                    </Link>
+                    <p>{s.city}</p>
+                  </li>
+                ))}
+              </ul>
+              <p className="more-link">
+                <Link to={next.country.to} className="link">
+                  {next.country.label}
+                </Link>
+              </p>
+            </section>
           </div>
-          <Link to="/universities" className="btn-primary shrink-0">
-            Back to university finder
-          </Link>
+
+          <aside className="guide-aside">
+            <div className="aside-card">
+              <h2>Can you get in?</h2>
+              <p>
+                Send your last qualification, your marks and the course you want. We will tell you what is
+                missing before you pay an application fee.
+              </p>
+              <a
+                href={whatsappLink(path)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn-dark w-full"
+              >
+                Ask on WhatsApp
+              </a>
+              <Link to="/contact" className="btn-secondary mt-2.5 w-full">
+                Book a free call
+              </Link>
+            </div>
+          </aside>
         </Container>
-      </section>
+      </div>
     </div>
   )
 }
 
-// Country specific next steps, each pointing at the guide on this site that covers it in full.
+function Fact({ label, children }) {
+  return (
+    <div>
+      <dt>{label}</dt>
+      <dd>{children}</dd>
+    </div>
+  )
+}
+
+function Checked({ prefix = '', children }) {
+  return (
+    <p className="text-sm text-slate">
+      {prefix}Checked {DATES_CHECKED}. {children}.
+    </p>
+  )
+}
+
+// Built from the same facts as the page, so an answer can never disagree with the section above it.
+function questionsFor(u) {
+  const visa =
+    u.country === 'Italy'
+      ? ' For the visa, the Italian Embassy in Islamabad also asks for a B2 certificate such as IELTS or TOEFL, so plan to take a test in any case.'
+      : ' Campus France may also ask about your English at the interview.'
+  return [
+    {
+      q: `How much does ${u.name} cost for Pakistani students?`,
+      a: `${u.fees.length ? `${u.fees.map((f) => `${f.l}: ${f.v}`).join('. ')} in ${FEES_YEAR}. ` : ''}${u.feesNote}`,
+    },
+    {
+      q: `When is the deadline to apply to ${u.name} for September 2027?`,
+      a: `${u.applyBy}. Checked on ${DATES_CHECKED}. Some courses close earlier, so confirm yours on the official page.`,
+    },
+    {
+      q: `Can I apply to ${u.name} without IELTS?`,
+      a: `${
+        u.moiAccepted
+          ? `For admission, often yes. The usual rule is: ${u.english}.`
+          : `Usually not. The university asks for ${u.english}.`
+      }${visa}`,
+    },
+    {
+      q: `What marks do I need for ${u.name}?`,
+      a: `As a guide: ${u.entry}. Each course sets its own rule, and your subjects have to match the course.`,
+    },
+  ]
+}
+
+// The route for each country, each step pointing at the guide on this site that covers it in full.
 const NEXT = {
   Italy: {
-    steps: [
+    country: { label: 'Everything about studying in Italy', to: '/italy' },
+    funding: {
+      label: 'How the DSU scholarship works, and the papers it needs',
+      to: '/blog/dsu-scholarship-italy-for-pakistani-students',
+    },
+    steps: (u) => [
       {
-        text: 'After admission, most courses also need pre-enrolment on Universitaly, and you will need a Declaration of Value or a CIMEA statement for your qualification. Both are covered in',
-        link: 'the Italy student visa guide',
+        t: 'Check your course page',
+        d: `Confirm the entry rule, the English proof and the deadline for your exact course at ${u.name}.`,
+      },
+      {
+        t: 'Start attestation now',
+        d: 'IBCC for Matric and FSc, HEC for a degree, then the MOFA apostille. This is the slowest part.',
+        link: 'See the right order',
+        to: '/blog/hec-ibcc-mofa-attestation-order',
+      },
+      {
+        t: 'Apply to the university',
+        d: 'On its own website, with your transcripts, passport, English proof, CV and motivation letter.',
+      },
+      {
+        t: 'Pre-enrol on Universitaly',
+        d: 'After you accept an offer. You will also need a CIMEA statement or a Declaration of Value.',
+      },
+      {
+        t: 'Prepare the visa file',
+        d: '€10,179.85 in your own account, a B2 language certificate and apostilled documents.',
+        link: 'Read the Italy visa guide',
         to: '/blog/italy-student-visa-from-pakistan',
       },
-      {
-        text: 'The regional DSU scholarship is a separate application with its own deadline, based on family income rather than grades. See',
-        link: 'what the DSU scholarship covers',
-        to: '/blog/dsu-scholarship-italy-for-pakistani-students',
-      },
-    ],
-    guides: [
-      { label: 'Study in Italy from Pakistan', to: '/italy' },
-      { label: 'The Italy student visa, step by step', to: '/blog/italy-student-visa-from-pakistan' },
-      {
-        label: 'DSU scholarship for Pakistani students',
-        to: '/blog/dsu-scholarship-italy-for-pakistani-students',
-      },
-      { label: 'Italy and France intake deadlines', to: '/blog/intake-deadlines-italy-france' },
-      { label: 'What it costs to study in Italy', to: '/blog/cost-of-studying-in-italy-and-france' },
-      { label: 'Italy vs France: compare the routes', to: '/blog/italy-vs-france-for-pakistani-students' },
     ],
   },
   France: {
-    steps: [
+    country: { label: 'Everything about studying in France', to: '/france' },
+    funding: {
+      label: 'How the Eiffel scholarship works',
+      to: '/blog/eiffel-scholarship-france-for-pakistani-students',
+    },
+    steps: (u) => [
       {
-        text: 'Most applications from Pakistan go through Campus France first, including an interview, before the university decides. The full sequence is in',
-        link: 'the France student visa guide',
+        t: 'Check your course page',
+        d: `Confirm the language, the entry rule and which application route your course at ${u.name} uses.`,
+      },
+      {
+        t: 'Prepare your documents',
+        d: 'IBCC for Matric and FSc, HEC for a degree, then MOFA, and a translation if the university asks.',
+        link: 'See the right order',
+        to: '/blog/hec-ibcc-mofa-attestation-order',
+      },
+      {
+        t: 'Apply',
+        d: 'Through Campus France (Études en France) for most courses, or on the school’s own website where it takes direct applications.',
+        link: 'See all the dates',
+        to: '/blog/intake-deadlines-italy-france',
+      },
+      {
+        t: 'Campus France interview',
+        d: 'A short conversation about your studies, your course and what you plan to do with it.',
+      },
+      {
+        t: 'Apply for the visa',
+        d: 'With your acceptance and at least €877.50 for each month of study.',
+        link: 'Read the France visa guide',
         to: '/blog/france-student-visa-from-pakistan',
       },
-      {
-        text: 'Funding is a separate track with earlier deadlines than many students expect. See',
-        link: 'how the Eiffel scholarship application works',
-        to: '/blog/eiffel-scholarship-france-for-pakistani-students',
-      },
-    ],
-    guides: [
-      { label: 'Study in France from Pakistan', to: '/france' },
-      { label: 'The France student visa and Campus France', to: '/blog/france-student-visa-from-pakistan' },
-      {
-        label: 'Eiffel scholarship for Pakistani students',
-        to: '/blog/eiffel-scholarship-france-for-pakistani-students',
-      },
-      { label: 'Italy and France intake deadlines', to: '/blog/intake-deadlines-italy-france' },
-      { label: 'What it costs to study in France', to: '/blog/cost-of-studying-in-italy-and-france' },
-      { label: 'Italy vs France: compare the routes', to: '/blog/italy-vs-france-for-pakistani-students' },
     ],
   },
-}
-
-function Info({ label, value, tone }) {
-  return (
-    <div className="border-t-2 border-gold pt-3">
-      <dt className="text-sm text-mist">{label}</dt>
-      <dd className="m-0 mt-1 font-semibold leading-snug text-navy">
-        {tone ? <span className={`rounded px-2 py-0.5 text-sm ${tone.bg} ${tone.fg}`}>{value}</span> : value}
-      </dd>
-    </div>
-  )
 }

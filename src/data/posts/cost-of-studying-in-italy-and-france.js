@@ -13,7 +13,13 @@ export default {
     },
     { h3: 'France' },
     {
-      p: 'France sets a higher rate for non EU students at public universities, in the region of €2,770 a year for a Bachelor and €3,770 for a Master. However, a large number of public institutions choose to waive the difference and charge international students the same as French students, which is a few hundred euros a year. Whether a given university waives it is decided institution by institution, so check the specific programme rather than assuming either figure. Grandes écoles and business schools set their own, much higher, fees.',
+      p: 'France sets a higher rate for non EU students at public universities: €2,902 a year for a Bachelor and €3,950 for a Master in 2026/27. Many universities used to waive the difference. A decree of May 2026 limits how many students they can exempt, so plan for the full fee unless your admission letter says otherwise. Some universities also ask new students to pay the year at once. Grandes écoles and business schools set their own, much higher, fees.',
+    },
+    {
+      source: {
+        label: 'French government: tuition fees for foreign students in 2026/27',
+        url: 'https://www.service-public.gouv.fr/particuliers/actualites/A18927?lang=en',
+      },
     },
     {
       note: 'Confirm current tuition on the university’s own page for your intake year. Fees are reviewed annually and any article, including this one, ages.',
@@ -38,7 +44,7 @@ export default {
       },
     },
     {
-      p: 'Subsidised housing changes this picture more than anything else. DSU housing in Italy and CROUS housing in France can cut the largest line roughly in half, and France also has a housing allowance many international students become eligible for after arriving. This is why choosing a city with good student housing is a financial decision, not just a lifestyle one.',
+      p: 'Subsidised housing changes this picture more than anything else. DSU housing in Italy and CROUS housing in France can cut the largest line roughly in half. France used to add a housing allowance (APL) on top, but since 1 July 2026 non EU students without a French need-based scholarship are no longer entitled to it, with exceptions for some who work. This is why choosing a city with good student housing is a financial decision, not just a lifestyle one.',
     },
 
     { h2: 'The one off costs families forget' },
@@ -66,7 +72,7 @@ export default {
 
     { h2: 'Putting it together' },
     {
-      p: 'A workable plan for a Pakistani student without a full scholarship usually looks like this: a public university with low or waived tuition, a mid sized city rather than the capital, subsidised student housing, a documented sponsor covering the year, and part time work for the extras. That plan is affordable for a lot more families than assume it is not.',
+      p: 'A workable plan for a Pakistani student without a full scholarship usually looks like this: a public university with regulated tuition, a mid sized city rather than the capital, subsidised student housing, a documented sponsor covering the year, and part time work for the extras. That plan is affordable for a lot more families than assume it is not.',
     },
     {
       p: 'With a fully funded scholarship, the maths changes entirely, which is why we check that first for every student.',
@@ -79,7 +85,7 @@ export default {
     },
     {
       q: 'Is France more expensive than Italy for students?',
-      a: 'Slightly, on both tuition and living costs, and Paris significantly so. But many French public universities waive the higher international rate, and CROUS housing plus the housing allowance can bring the monthly figure close to Italy in a mid sized city.',
+      a: 'Usually, on both tuition and living costs, and Paris significantly so. Public tuition for non EU students is €2,902 for a Bachelor and €3,950 for a Master in 2026/27, while Italian fees often fall with family income. A CROUS room in a mid sized city brings the monthly cost closer to Italy, but most Pakistani students can no longer claim the French housing allowance.',
     },
     {
       q: 'Can I cover my costs with a part time job?',

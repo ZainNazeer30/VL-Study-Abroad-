@@ -1,5 +1,5 @@
 const base =
-  'w-full px-3.5 py-3.5 rounded-md border border-line text-sm bg-white text-ink' +
+  'w-full px-3.5 py-3.5 rounded-md border border-line text-sm bg-white text-ink ' +
   'outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy ' +
   'focus:border-navy aria-[invalid=true]:border-rust'
 

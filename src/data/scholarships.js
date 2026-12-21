@@ -1,4 +1,6 @@
 export const SCHOLARSHIPS_REVIEWED = '22 August 2026'
+// DSU, Eiffel, Invest Your Talent, MAECI, French fees and French housing aid.
+export const SCHOLARSHIPS_UPDATED = '21 December 2026'
 
 export const SCHOLARSHIPS = [
   // ----------------------------------------------------------------------- ITALY, fully funded
@@ -7,51 +9,53 @@ export const SCHOLARSHIPS = [
     country: 'Italy',
     name: 'DSU regional scholarship',
     level: 'Bachelor, Master and PhD',
-    deadline: 'Usually Aug to Sep',
+    deadline: 'Usually Jun to Sep, by region',
     fullyFunded: true,
     benefit:
-      'A maintenance grant of roughly €5,000 to €7,000 a year, a full tuition exemption, and subsidised or free university housing and meals. For most students who qualify, this covers the year.',
+      'A yearly grant and a full tuition exemption, with housing and meals in many regions. In 2026/27 a full grant for a student living away from home started at €7,171, and the top packages reached about €8,250 with services included.',
     eligibility:
-      'Assessed on family income and assets rather than on marks, through the Italian ISEE calculation. The threshold sits around €27,000 of ISEE, and it differs by region. There is no minimum grade to apply.',
+      'Based on your family income and assets, worked out with the Italian ISEE calculation. The 2026/27 income limit was between €25,000 and €28,339.88 of ISEE, depending on the region. There is no minimum grade to apply, but you must earn credits to keep it.',
     covers: ['Tuition exemption', 'Maintenance grant', 'Housing', 'Meals'],
-    runBy: 'The right to study agency of the region your university is in, not the university itself',
+    runBy: 'The right to study agency of the region your university is in',
     official: 'Your regional agency, for example ERGO in Emilia-Romagna, DSU Toscana or DiSCo in Lazio',
     watchOut:
-      'The application is separate from your university application and has its own deadline, usually in late summer. The income and property documents have to come from Pakistani authorities, be translated and be legalised, which takes weeks. This is the most missed opportunity for Pakistani students.',
+      'The application is separate from your university application and has its own deadline, and in 2026 the first region closed in July. The income and property documents have to come from Pakistani authorities, be apostilled and be translated, which takes weeks. This is the most missed opportunity for Pakistani students.',
   },
   {
     flag: '🇮🇹',
     country: 'Italy',
     name: 'Invest Your Talent in Italy',
     level: 'Master',
-    deadline: 'Usually Jan to Feb',
-    fullyFunded: true,
+    deadline: 'Last call: 20 Apr to 11 May 2026',
+    fullyFunded: false,
+    label: 'Not open to Pakistan in 2026/27',
     benefit:
-      'A monthly allowance in the region of €900 for the length of the programme, plus tuition support, for Master students in engineering, advanced technologies, architecture, design, economics and management.',
+      '€10,800 for nine months in the 2026/27 call, plus tuition support, for Master students in engineering, advanced technologies, architecture, design, economics and management.',
     eligibility:
-      'Open to citizens of a list of selected countries, republished with each call. Competitive on academic record. You apply to the programme and to the participating university.',
+      'Citizens of 23 listed countries in 2026/27. Pakistan was not one of them, so a Pakistani citizen could not apply.',
     covers: ['Monthly allowance', 'Tuition support', 'Internship placement'],
     runBy: 'The Italian Ministry of Foreign Affairs, with Italian universities and companies',
-    official: 'investyourtalentinitaly.esteri.it',
+    official: 'investyourtalent.esteri.it',
     watchOut:
-      'The country list is set again every year. Check that Pakistan is on it for your intake before building a plan around this, because it has not been on every call.',
+      'Many websites still advertise this to Pakistani students. The country list is set again with every call, so look for Pakistan on the official 2027/28 list before you spend any time on it.',
   },
   {
     flag: '🇮🇹',
     country: 'Italy',
     name: 'Italian Government MAECI scholarship',
     level: 'Master, PhD and language courses',
-    deadline: 'Usually Apr to Jun',
-    fullyFunded: true,
+    deadline: 'Last call closed 26 Mar 2026',
+    fullyFunded: false,
+    label: 'Not open to Pakistan in 2026/27',
     benefit:
       'A monthly allowance of roughly €900, exemption from tuition, and health insurance cover, for periods of three, six or nine months depending on the award.',
     eligibility:
-      'Awarded by the Italian government to citizens of the countries named in that year’s call, on academic merit. Applications go through the Study in Italy portal.',
+      'Citizens of the countries named in that year’s call, on academic merit. Pakistan was not on the 2026/27 list.',
     covers: ['Monthly allowance', 'Tuition exemption', 'Health insurance'],
     runBy: 'The Italian Ministry of Foreign Affairs and International Cooperation',
     official: 'studyinitaly.esteri.it',
     watchOut:
-      'Eligible countries and the number of places change with every call. Confirm Pakistan is included for your year before you spend time on the application.',
+      'The country list changes with every call. Check it on the Study in Italy portal when the 2027/28 call opens, and do not pay anyone to apply for you before you have seen Pakistan on it.',
   },
 
   // ---------------------------------------------------------------------- FRANCE, fully funded
@@ -60,17 +64,18 @@ export const SCHOLARSHIPS = [
     country: 'France',
     name: 'Eiffel Excellence scholarship',
     level: 'Master and PhD',
-    deadline: 'Usually Jan, with an earlier deadline inside the university',
-    fullyFunded: true,
+    deadline: '6 Jan 2027 for universities, and many closed to students in November',
+    fullyFunded: false,
+    label: 'Monthly allowance only',
     benefit:
-      'A monthly allowance of around €1,181 for a Master, plus international travel, health insurance and cultural activities. Enough to live on without a second income.',
+      'A monthly allowance of €1,200 for a Master, plus international travel, health insurance and cultural activities. Eiffel itself does not pay tuition.',
     eligibility:
-      'A strong academic record, and age limits that apply at the level you are applying for. Nominated by the French institution, not applied for directly by the student.',
+      'A strong academic record, and age limits that apply at the level you are applying for. The French institution puts your name forward. You cannot apply for it yourself.',
     covers: ['Monthly allowance', 'Return travel', 'Health insurance', 'Cultural programme'],
     runBy: 'Campus France, for the French Ministry for Europe and Foreign Affairs',
     official: 'campusfrance.org',
     watchOut:
-      'You cannot apply for this yourself. The university puts your name forward, and its internal deadline sits before the national one. That means being in contact with the institution early enough to be nominated, which most students find out too late.',
+      'You cannot apply for this yourself. The university puts your name forward, and its internal deadline sits before the national one. That means being in contact with the institution early enough to be nominated, which most students find out too late. Ask the university in writing whether it charges tuition to Eiffel students.',
   },
 
   // ------------------------------------------------------------------------- BOTH, fully funded
@@ -84,7 +89,7 @@ export const SCHOLARSHIPS = [
     benefit:
       'A full scholarship covering tuition, a contribution to living costs in the region of €1,400 a month, plus travel and installation costs. You study in two or more countries, and Italian and French universities run a large share of the programmes.',
     eligibility:
-      'Open to students worldwide, including Pakistan, on academic merit. You apply directly to each programme consortium rather than to a central office, and you may usually apply to a limited number of programmes in one round.',
+      'Open to students worldwide, including Pakistan, on academic merit. You apply directly to each programme, and you may usually apply to a limited number of programmes in one round.',
     covers: ['Full tuition', 'Monthly living allowance', 'Travel', 'Installation costs'],
     runBy: 'The European Union, through the Erasmus+ programme',
     official: 'erasmus-plus.ec.europa.eu',
@@ -108,7 +113,7 @@ export const SCHOLARSHIPS = [
     runBy: 'The University of Bologna',
     official: 'unibo.it',
     watchOut:
-      'Marked as a fee reduction here rather than fully funded because on its own it is not designed to cover living costs. Combined with DSU it very often does.',
+      'On its own this is a fee reduction and does not cover living costs. Together with DSU it very often does.',
   },
   {
     flag: '🇮🇹',
@@ -135,33 +140,33 @@ export const SCHOLARSHIPS = [
     deadline: 'Early in your first semester',
     fullyFunded: false,
     benefit:
-      'Not a scholarship at all, but often worth more than one. Italian public universities set tuition on assessed family income, so a student from a low income household can pay near the bottom of the range, sometimes a few hundred euros, before any award is considered.',
+      'Not a scholarship at all, but often worth more than one. Some Italian public universities lower tuition for a low family income, or give students with foreign income a low fixed fee, before any award is considered. Sapienza and Bologna are good examples.',
     eligibility:
-      'Open to everyone who files the ISEE documentation on time. Skip it and you are charged the top band by default.',
+      'It depends on the university. Politecnico di Milano, Politecnico di Torino and Padua do not lower the fee for non-EU students whose family lives abroad, so check the fees page first.',
     covers: ['Reduced tuition'],
     runBy: 'Each Italian public university',
     official: 'Your university’s student fees office',
     watchOut:
-      'The most commonly missed saving on this whole list, because it is filed as paperwork rather than advertised as a scholarship. The documents are the same ones DSU needs, so do both together.',
+      'Many students miss this one because nobody advertises it as a scholarship. It needs the same documents as DSU, so do both together.',
   },
 
   // ------------------------------------------------------------- FRANCE, university level awards
   {
     flag: '🇫🇷',
     country: 'France',
-    name: 'Differentiated fee waiver',
+    name: 'Exemption from the higher non-EU fee',
     level: 'Bachelor and Master',
     deadline: 'With your application',
     fullyFunded: false,
     benefit:
-      'Brings non-EU tuition at a public university down from roughly €2,770 for a Bachelor or €3,770 for a Master to the domestic rate, which is a few hundred euros. It lowers your bill; it does not touch living costs.',
+      'Brings tuition at a public university down from the non-EU rate, €2,902 for a Bachelor and €3,950 for a Master in 2026/27, to the domestic rate of a few hundred euros. It lowers your bill; it does not touch living costs.',
     eligibility:
-      'Decided institution by institution. Many public universities waive the difference for a large share of their international students, some automatically and some on request.',
+      'Decided by each university within national limits. A decree of May 2026 restricted how many non-EU students a university can exempt, so this is much harder to get than it was.',
     covers: ['Reduced tuition'],
     runBy: 'Each French public university',
     official: 'campusfrance.org',
     watchOut:
-      'Whether a university waives it is the single biggest variable in French tuition, and it is rarely on the front page. Ask the programme directly before you compare two universities on price.',
+      'Older guides say most universities waive this fee. That is out of date. Budget for the full amount unless your admission letter says you are exempt.',
   },
   {
     flag: '🇫🇷',
@@ -177,7 +182,7 @@ export const SCHOLARSHIPS = [
     covers: ['Tuition scholarship'],
     runBy: 'Sciences Po',
     official: 'sciencespo.fr',
-    watchOut: 'It reduces tuition rather than covering living costs, and Paris is expensive.',
+    watchOut: 'It only reduces tuition, and living in Paris is expensive.',
   },
   {
     flag: '🇫🇷',
@@ -198,19 +203,18 @@ export const SCHOLARSHIPS = [
   {
     flag: '🇫🇷',
     country: 'France',
-    name: 'CROUS housing and the housing allowance',
+    name: 'CROUS student housing',
     level: 'All levels',
     deadline: 'As soon as you are admitted',
     fullyFunded: false,
     benefit:
-      'Not a scholarship, but it changes a monthly budget more than most awards do. Subsidised student housing at a fraction of private rents, and a national housing allowance many international students become eligible for once they arrive and hold a lease.',
-    eligibility:
-      'Housing is applied for through CROUS and is competitive, so apply the day you accept an offer. The allowance is claimed after arrival.',
-    covers: ['Subsidised housing', 'Monthly housing allowance'],
-    runBy: 'CROUS, the French student services network, and the CAF for the allowance',
+      'Not a scholarship, but it changes a monthly budget more than most awards do: subsidised student rooms at a fraction of private rents.',
+    eligibility: 'You apply through CROUS and rooms are competitive, so apply the day you accept an offer.',
+    covers: ['Subsidised housing'],
+    runBy: 'CROUS, the French student services network',
     official: 'messervices.etudiant.gouv.fr',
     watchOut:
-      'Rooms go quickly and priority rules apply. Late applicants end up in the private market at two or three times the cost, which quietly undoes a scholarship.',
+      'Rooms go quickly and priority rules apply. Late applicants end up in the private market at two or three times the cost, which quietly undoes a scholarship. Do not count on the state housing allowance (APL) either: since 1 July 2026, non-EU students without a French need-based scholarship are no longer entitled to it, with exceptions for some who work.',
   },
   {
     flag: '🇫🇷',
@@ -247,22 +251,28 @@ export const SCHOLARSHIP_CALENDAR = [
   ],
   [
     'Oct to Dec',
-    'Erasmus Mundus deadlines. Open the Campus France file. Ask French universities about Eiffel nomination.',
+    'Erasmus Mundus deadlines. Submit the Campus France file, which closed on 15 December for 2027. Ask French universities about Eiffel nomination.',
   ],
-  ['Jan to Feb', 'Eiffel national deadline. Invest Your Talent in Italy call. Many university deadlines.'],
-  ['Mar to Apr', 'University study grant deadlines, including Bologna. MAECI call typically opens.'],
+  ['Jan to Feb', 'Eiffel national deadline, 6 January in 2027. Many university deadlines.'],
+  [
+    'Mar to Apr',
+    'University study grant deadlines, including Bologna. Check whether Pakistan is on the new Italian government scholarship lists.',
+  ],
   ['May to Jul', 'Offers arrive. Accept, then apply for CROUS housing the same week.'],
-  ['Aug to Sep', 'DSU regional applications. ISEE documentation filed. Results and enrolment.'],
+  [
+    'Jun to Sep',
+    'DSU regional applications, each region with its own closing date. Income papers filed. Results and enrolment.',
+  ],
 ]
 
 export const SCHOLARSHIP_FAQS = [
   {
     q: 'Can a Pakistani student get a fully funded scholarship in Italy or France?',
-    a: 'Yes, and more often than most families expect. The largest route is the Italian regional DSU scholarship, which is assessed on family income rather than marks and can cover tuition, a maintenance grant, housing and meals. For strong Master applicants there is also Erasmus Mundus, open worldwide, covering tuition plus roughly €1,400 a month, and the French Eiffel Excellence scholarship. What nobody can do is promise you one: these are competitive awards decided by the awarding bodies, not by any consultant.',
+    a: 'Yes, and more often than most families expect. The largest route is the Italian regional DSU scholarship, which is based on family income and can cover tuition, a maintenance grant, housing and meals. For strong Master applicants there is also Erasmus Mundus, open worldwide, covering tuition plus roughly €1,400 a month, and the French Eiffel scholarship, which pays a monthly allowance but not tuition. Nobody can promise you a scholarship, because the bodies that give the money decide.',
   },
   {
     q: 'Which scholarship is easiest to get from Pakistan?',
-    a: 'For a student from a modest income household, the Italian DSU regional scholarship is usually the most realistic, because it is assessed on family income rather than on grades and sets no minimum mark. The difficulty is paperwork rather than competition: you need income and property documents from Pakistani authorities, translated and legalised, and there is a separate application with its own deadline in late summer.',
+    a: 'For a student from a modest income household, the Italian DSU regional scholarship is usually the most realistic, because it looks at family income and sets no minimum mark. The hard part is the paperwork: you need income and property documents from Pakistani authorities, translated and legalised, and there is a separate application with its own deadline in late summer.',
   },
   {
     q: 'Do I need a high CGPA to get a scholarship?',
@@ -270,7 +280,7 @@ export const SCHOLARSHIP_FAQS = [
   },
   {
     q: 'Can I apply for a scholarship before I get an admission offer?',
-    a: 'In most cases you must. Scholarship deadlines usually fall before or alongside admission deadlines rather than after them, and several schemes are decided as part of the admission process. Waiting for an offer before thinking about funding is the most common way a student loses a year.',
+    a: 'In most cases you must. Scholarship deadlines usually fall before or at the same time as admission deadlines, and several schemes are decided as part of the admission process. Waiting for an offer before thinking about funding is the most common way a student loses a year.',
   },
   {
     q: 'Do you charge for finding scholarships?',

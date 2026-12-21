@@ -6,6 +6,8 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
 const PHONE = /^0\d{10}$/
 export const PHONE_HINT = '11 digits, for example 03215208625'
 
+// Accepts 0300..., +92 300... and 0092 300..., typed or pasted. The inputs must not set a maxLength of
+// eleven: that cut a +92 number short before it could be converted here.
 function normalisePhone(input) {
   let digits = String(input ?? '').replace(/\D/g, '')
   if (digits.startsWith('0092')) digits = `0${digits.slice(4)}`

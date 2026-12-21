@@ -3,7 +3,33 @@
 export default {
   body: [
     {
-      p: 'The short answer is often yes. A good number of English taught programmes in both Italy and France accept a Medium of Instruction letter from your previous institution in place of an IELTS or TOEFL score. But "often" is doing real work in that sentence, so here is where the line falls.',
+      p: 'For admission, often yes. For the visa, usually no, and for Italy this changed in 2026. Many English-taught programmes still accept a Medium of Instruction (MOI) letter from your last institution. The Italian Embassy in Islamabad does not list one: its June 2026 checklist asks for a language certificate at B2 level.',
+    },
+    {
+      table: {
+        head: ['Stage', 'Italy', 'France'],
+        rows: [
+          [
+            'Admission',
+            'MOI letter accepted for many courses at Bologna, Sapienza and Padua. IELTS or TOEFL needed at the two Politecnicos',
+            'Most English-taught programmes ask for IELTS 6.0 to 6.5. Some accept an MOI letter',
+          ],
+          [
+            'Visa',
+            'B2 certificate in all four skills: IELTS, TOEFL or one issued by the Italian university',
+            'Follow the list in your Campus France file. Expect to speak English or French at the interview',
+          ],
+        ],
+      },
+    },
+    {
+      source: {
+        label: 'Italian Embassy in Islamabad: study visa checklist, June 2026',
+        url: 'https://ambislamabad.esteri.it/wp-content/uploads/2026/06/ME10_Study-visa-D.pdf',
+      },
+    },
+    {
+      note: 'What this means in practice: use an MOI letter to apply on time if you have no score yet, and book IELTS or TOEFL straight away for the visa.',
     },
 
     { h2: 'What a Medium of Instruction letter is' },
@@ -29,18 +55,18 @@ export default {
         'Competitive programmes that state a specific score in their entry requirements, particularly at well ranked institutions.',
         'Several scholarship schemes, which use a score as an objective comparison across countries.',
         'Some professional and clinical programmes.',
-        'Occasionally the visa stage, where a score is one more piece of evidence that you can follow the course.',
+        'The Italian study visa, which needs a B2 certificate even if the university accepted a letter.',
       ],
     },
 
     { h2: 'What score to aim for' },
     {
-      p: 'As a general guide, 6.0 overall opens most English taught Bachelor programmes and 6.5 opens most Masters, with some asking for no band below 5.5 or 6.0. Check the exact requirement of the programmes on your shortlist rather than aiming at a number you read anywhere.',
+      p: 'B2 is roughly IELTS 5.5 to 6.5, so a 6.0 with no weak band is a sensible minimum for Italy. As a general guide, 6.0 overall opens most English taught Bachelor programmes and 6.5 opens most Masters, with some asking for no band below 5.5 or 6.0. Check the exact requirement of the programmes on your shortlist rather than aiming at a number you read anywhere.',
     },
 
     { h2: 'Our honest advice' },
     {
-      p: 'If you can afford the test and you have the time, take it. Not because you always need it, but because it removes a whole category of "it depends" from your year: it widens your shortlist, it makes scholarship applications possible that otherwise are not, and it makes the visa file stronger. If money or time genuinely makes that impossible, then build the shortlist around programmes that accept a Medium of Instruction letter and get the letter worded properly.',
+      p: 'If you can afford the test and you have the time, take it. Not because you always need it, but because it removes a whole category of "it depends" from your year: it widens your shortlist, it makes scholarship applications possible that otherwise are not, and it makes the visa file stronger. If you cannot take it before the application deadline, apply with a Medium of Instruction letter where it is accepted, and take the test before your visa appointment. Ask the Italian university as well: some issue their own B2 certificate, which the embassy accepts if it covers all four skills.',
     },
     {
       p: 'What we would not do is decide the whole country and programme purely to avoid a test. That is optimising the small decision at the cost of the large one.',
@@ -54,7 +80,7 @@ export default {
   faqs: [
     {
       q: 'Can I study in Italy without IELTS?',
-      a: 'Frequently yes. Many English taught Italian programmes accept a Medium of Instruction letter from your previous institution instead of a test score. Competitive programmes and several scholarships still ask for a score.',
+      a: 'You can often be admitted without it, because many programmes accept a Medium of Instruction letter. The study visa is stricter: since June 2026 the Italian Embassy in Islamabad asks for a B2 certificate such as IELTS or TOEFL, or one from the Italian university.',
     },
     {
       q: 'Can I apply to France without IELTS?',

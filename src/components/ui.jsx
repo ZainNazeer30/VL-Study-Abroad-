@@ -9,7 +9,7 @@ export function Container({ children, className = '' }) {
 }
 
 const AVATAR_TONES = {
-  gold: 'bg-gold-soft text-gold-ink',
+  gold: 'bg-gold-soft text-navy',
   green: 'bg-green-soft text-green',
   rust: 'bg-rust-soft text-rust',
 }
@@ -27,4 +27,4 @@ export function Avatar({ initials, tone = 'gold', className = '' }) {
 }
 
 export const inputClass =
-  'w-full rounded-md border border-line bg-white px-3.5 py-3 text-base outline-none focus:border-navy'
+  'w-full rounded-md border-2 border-line bg-white px-4 pb-2.5 pt-3 text-[1.0625rem] font-medium text-navy outline-none placeholder:font-normal placeholder:text-mist focus:border-blue'

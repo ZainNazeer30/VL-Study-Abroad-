@@ -3,6 +3,16 @@
   "outputDirectory": "dist",
   "redirects": [
     {
+      "source": "/blog/study-in-italy-from-pakistan",
+      "destination": "/italy",
+      "permanent": true
+    },
+    {
+      "source": "/blog/study-in-france-from-pakistan",
+      "destination": "/france",
+      "permanent": true
+    },
+    {
       "source": "/universities/universit-c-te-dazur",
       "destination": "/universities/universite-cote-d-azur",
       "permanent": true

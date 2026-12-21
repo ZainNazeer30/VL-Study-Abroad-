@@ -11,7 +11,17 @@ export default {
       p: 'Campus France is the French government agency for international students, with an office serving Pakistan. You create a file on the Études en France platform, list the programmes you want, upload your documents, and attend an interview. Campus France then forwards your file to the institutions, and its clearance later becomes part of your visa application.',
     },
     {
-      note: 'This means the platform is not paperwork you do after being accepted. It is how you get accepted, and it is a visa step. A student who applied directly to a French university by email and skipped Campus France usually has to start again.',
+      note: 'This means the platform is not paperwork you do after being accepted. It is how you get accepted, and it is a visa step. Being accepted by a school directly does not remove this step.',
+    },
+    { h3: 'The two routes, and the dates for 2027' },
+    {
+      ul: [
+        'Candidature: you apply to universities through the platform. For September 2027 this ran from 1 October to 15 December 2026 and is now closed.',
+        'Pre-consular: a school that takes applications on its own website has already accepted you, and you open the file for the visa stage. Campus France Pakistan lists 30 August 2027 as the last date for a September to November 2027 start.',
+      ],
+    },
+    {
+      p: 'So if you missed December, look at schools with their own application site. Sciences Po and many Masters at Paris-Saclay work this way. Ask the school and Campus France Pakistan which route applies to your exact programme before you pay a fee.',
     },
 
     { h2: 'The Campus France interview' },
@@ -52,7 +62,13 @@ export default {
 
     { h2: 'How much money you have to show' },
     {
-      p: 'France works on a monthly figure rather than a lump sum, commonly cited at roughly €615 a month, so a little over €7,000 for a year. As with Italy, confirm the current figure for your intake rather than relying on any article, and understand that the credibility of the funds matters as much as the total.',
+      p: 'France works on a monthly figure rather than a lump sum. Campus France Pakistan asks for at least €877.50 a month from 1 August 2026, which is €10,530 if you show twelve months. Older guides still quote €615 a month, and a file built on that figure is about 30 percent short. Confirm the figure again when you apply, and understand that the credibility of the funds matters as much as the total.',
+    },
+    {
+      source: {
+        label: 'Campus France Pakistan: student FAQ and financial requirement',
+        url: 'https://www.pakistan.campusfrance.org/frequently-asked-questions-students',
+      },
     },
     {
       p: 'The same rules apply as for Italy: history, traceable source, documented sponsor, and consistency with the rest of the file. A statement that suddenly grows the month before the appointment invites the question you least want.',
@@ -65,7 +81,7 @@ export default {
 
     { h2: 'Working and staying afterwards' },
     {
-      p: 'A French student visa allows part time work up to a legal limit, commonly described as around 20 hours a week or 964 hours a year. After a Master there is a temporary residence route that lets graduates look for work or start a business, which is one of the practical reasons students choose France over some other destinations. The rules change, so check the current position for your graduation year rather than the one in force when you applied.',
+      p: 'A French student visa allows part time work up to a legal limit, commonly described as around 20 hours a week or 964 hours a year. After a Master there is a one year permit, which cannot be renewed, that lets graduates look for work or start a business, which is one of the practical reasons students choose France over some other destinations. The rules change, so check the current position for your graduation year rather than the one in force when you applied.',
     },
   ],
   faqs: [
@@ -79,7 +95,7 @@ export default {
     },
     {
       q: 'How much money do I need to show for a French student visa?',
-      a: 'France works on a monthly figure, commonly cited at roughly €615 a month, which is a little over €7,000 for a year. Confirm the current requirement for your intake, and remember that a consulate weighs the history and source of the funds as much as the balance.',
+      a: 'Campus France Pakistan asks for at least €877.50 a month from 1 August 2026, which is €10,530 if you show twelve months. Older guides still quote €615 a month, and a file built on that figure is about 30 percent short. Remember that a consulate weighs the history and source of the funds as much as the balance.',
     },
     {
       q: 'Can I work while studying in France?',

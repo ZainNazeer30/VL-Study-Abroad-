@@ -27,17 +27,17 @@ export default {
       ul: [
         'Family income documents, which usually means tax records or an income certificate.',
         'Property and asset documents for the family.',
-        'These translated and legalised through the attestation chain, then submitted in the form the region asks for.',
+        'These apostilled by MOFA and translated, then submitted in the form the region asks for.',
         'The regional application submitted by its own deadline, which is separate from your university application.',
       ],
     },
     {
-      note: 'The income paperwork is the reason students miss DSU. It has to come from Pakistani authorities, be translated, and be legalised, and that is a multi week job. Start it at the same time as your academic attestation.',
+      note: 'The income paperwork is the reason students miss DSU. It has to come from Pakistani authorities, be apostilled, and be translated, and that takes weeks. Start it at the same time as your academic attestation.',
     },
 
-    { h2: 'Italy: Invest Your Talent in Italy' },
+    { h2: 'Italy: two scholarships Pakistan was not eligible for in 2026/27' },
     {
-      p: 'A programme aimed at Master students in fields such as engineering, advanced technologies, architecture, design and economics. It combines a monthly maintenance allowance with tuition support, and is open to citizens of a list of selected countries. It is competitive on academic record, and applications run through the participating universities.',
+      p: 'You will see this one advertised to Pakistani students. In 2026/27 it was open only to citizens of 23 listed countries, and Pakistan was not one of them. The same was true of the Italian government MAECI scholarship. Both lists are set again with every call, so check the official 2027/28 lists before you spend time or money on either.',
     },
 
     { h2: 'Italy: university and regional merit awards' },
@@ -47,10 +47,10 @@ export default {
 
     { h2: 'France: the Eiffel Excellence scholarship' },
     {
-      p: 'The flagship French government scholarship, aimed at Master and PhD students, and genuinely full: a monthly allowance plus international travel, health insurance and cultural activities. It is competitive, and there is one detail that catches students out.',
+      p: 'The flagship French government scholarship, aimed at Master and PhD students. It pays €1,200 a month at Master level plus international travel, health insurance and cultural activities. It does not pay tuition itself, so ask the university what it charges Eiffel students. It is competitive, and there is one detail that catches students out.',
     },
     {
-      note: 'You do not apply for Eiffel yourself. The university nominates you. That means you have to be in contact with the university early enough for them to put your name forward, and their internal deadline sits before the official one.',
+      note: 'You do not apply for Eiffel yourself. The university nominates you. That means you have to be in contact with the university early enough for them to put your name forward, and their internal deadline sits before the official one. For 2027 the official date is 6 January, and several universities closed their own round in November 2026.',
     },
     {
       p: 'Age limits apply and vary by level, so check the current year’s rules against your date of birth before you build a plan around it.',
@@ -63,13 +63,13 @@ export default {
 
     { h2: 'France: CROUS housing, which is not a scholarship but behaves like one' },
     {
-      p: 'CROUS is the French student services network, and its subsidised housing is one of the biggest single savings available to a student in France. A CROUS room in a mid sized city can cost a fraction of the private market, and there is also a national housing allowance that many international students are eligible for once they arrive. Neither is a scholarship, but together they can change your monthly budget more than a small merit award would.',
+      p: 'CROUS is the French student services network, and its subsidised housing is one of the biggest single savings available to a student in France. A CROUS room in a mid sized city can cost a fraction of the private market, which can change your monthly budget more than a small merit award would. Do not add the national housing allowance (APL) to your sums: since 1 July 2026, non EU students without a French need-based scholarship are no longer entitled to it, with exceptions for some who work.',
     },
 
     { h2: 'How to actually get one' },
     {
       ol: [
-        'Work out your realistic category first. Strong marks and a competitive profile point at Eiffel and Invest Your Talent. Modest marks and genuinely low family income point at DSU, which is often the larger award anyway.',
+        'Work out your realistic category first. Strong marks and a competitive profile point at Erasmus Mundus and Eiffel. Modest marks and genuinely low family income point at DSU, which is often the larger award anyway.',
         'Start the supporting paperwork in parallel with your applications, not after. Income and asset documents take as long as academic attestation.',
         'Contact the university early if a scholarship requires nomination. Nobody nominates a name they have not heard.',
         'Apply to more than one. Scholarship outcomes are not fully predictable, and the application costs you time rather than money.',
@@ -83,11 +83,11 @@ export default {
   faqs: [
     {
       q: 'Which scholarships in Italy are fully funded for Pakistani students?',
-      a: 'The regional DSU right to study scholarships are the main one, combining a maintenance grant with a tuition exemption and subsidised housing and meals. Invest Your Talent in Italy also combines a monthly allowance with tuition support for Master students in selected fields.',
+      a: 'The regional DSU right to study scholarships are the main one, combining a maintenance grant with a tuition exemption and subsidised housing and meals. Two others you may see advertised, Invest Your Talent in Italy and the Italian government MAECI scholarship, did not include Pakistan in 2026/27, so check the new country lists first.',
     },
     {
       q: 'Can I get a fully funded scholarship in France?',
-      a: 'The Eiffel Excellence scholarship is the main fully funded route, covering a monthly allowance, travel and insurance for Master and PhD students. It is nominated by the university rather than applied for directly, so you have to make contact early enough to be put forward.',
+      a: 'Full funding is rarer in France than in Italy. The main government award is the Eiffel scholarship, which pays a monthly allowance, travel and insurance for Master and PhD students but not tuition. Erasmus Mundus Joint Masters, many of them run with French universities, do cover tuition as well. Eiffel is nominated by the university rather than applied for directly, so you have to make contact early enough to be put forward.',
     },
     {
       q: 'Do I need a very high CGPA to get a scholarship?',

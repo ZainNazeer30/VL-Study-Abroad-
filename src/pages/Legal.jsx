@@ -17,18 +17,18 @@ export default function Legal({ which }) {
 
   return (
     <div>
-      <section className="px-5 sm:px-8 lg:px-12 pt-6 pb-5 lg:pt-12">
+      <section className="px-5 pt-6 pb-5 lg:pt-12">
         <Container className="lg:max-w-3xl">
-          <h1 className="font-display font-bold text-3xl sm:text-4xl text-navy m-0 mb-2">{page.title}</h1>
+          <h1 className="text-3xl sm:text-4xl text-navy m-0 mb-2">{page.title}</h1>
           <p className="text-sm text-mist m-0">Last updated {LAST_UPDATED}</p>
         </Container>
       </section>
 
-      <section className="px-5 sm:px-8 lg:px-12 pt-6 pb-10 lg:pb-16">
+      <section className="px-5 pt-6 pb-10 lg:pb-16">
         <Container className="lg:max-w-3xl">
           {page.sections.map((s, i) => (
             <div key={i} className="mb-6">
-              <h2 className="font-display font-semibold text-lg sm:text-xl text-navy m-0 mb-2.5">{s.h}</h2>
+              <h2 className="text-lg sm:text-xl text-navy m-0 mb-2.5">{s.h}</h2>
               {s.p?.map((para, j) => (
                 <p key={j} className="text-base leading-relaxed text-ink m-0 mb-3">
                   {para}
@@ -57,26 +57,19 @@ export default function Legal({ which }) {
           {which === 'privacy' && <ConsentControl />}
 
           <div className="rounded-lg border border-line bg-surface p-5">
-            <h2 className="font-display font-semibold text-base text-navy m-0 mb-1.5">
-              Questions about this page
-            </h2>
+            <h2 className="text-base text-navy m-0 mb-1.5">Questions about this page</h2>
             <p className="text-sm leading-relaxed m-0 mb-2">
               Email{' '}
-              <a href={`mailto:${CONTACT.email}`} className="text-gold-ink font-medium">
+              <a href={`mailto:${CONTACT.email}`} className="link">
                 {CONTACT.email}
               </a>{' '}
               or message us on{' '}
-              <a
-                href={CONTACT.whatsapp}
-                target="_blank"
-                rel="noreferrer"
-                className="text-gold-ink font-medium"
-              >
+              <a href={CONTACT.whatsapp} target="_blank" rel="noreferrer" className="link">
                 WhatsApp
               </a>
               . We answer every message about data or fees personally.
             </p>
-            <Link to="/contact" className="text-sm font-semibold text-gold-ink">
+            <Link to="/contact" className="link">
               Contact us
             </Link>
           </div>
@@ -137,7 +130,7 @@ const PRIVACY = {
       ul: [
         'Our website host, which serves these pages and runs the small program that emails your form to us.',
         'Google, which carries and stores that email in Gmail, and Google Analytics if you agreed to the measurement above.',
-        'WhatsApp, owned by Meta, if you choose to message us there. That conversation is covered by WhatsApp\u2019s own privacy terms rather than ours.',
+        'WhatsApp, owned by Meta, if you choose to message us there. That conversation is covered by WhatsApp\u2019s own privacy terms.',
       ],
       p2: [
         'Some of these companies are based outside Pakistan, so your details may sit on servers in other countries, including the United States and the European Union.',
@@ -168,7 +161,7 @@ const PRIVACY = {
     {
       h: 'Photographs on this site',
       p: [
-        'The photographs of Umer and Kashan on the About page are really them. The quotes on the success story cards come from students we have worked with, but the portraits beside those quotes are illustrations rather than photographs, so no student is identifiable from a picture they never agreed to. If a student does agree to appear with their real name and photograph, we ask them in writing first, and they can change their mind at any time.',
+        'The photographs of Umer and Kashan on the About page are really them. The quotes on the success story cards come from students we have worked with, but the portraits beside those quotes are illustrations, so no student is identifiable from a picture they never agreed to. If a student does agree to appear with their real name and photograph, we ask them in writing first, and they can change their mind at any time.',
       ],
     },
     {
@@ -180,7 +173,7 @@ const PRIVACY = {
     {
       h: 'Changes',
       p: [
-        'If this policy changes we update the date at the top of the page. This is a plain description of how we actually work rather than a document drafted by a lawyer, and it is not legal advice.',
+        'If this policy changes we update the date at the top of the page. This page describes how we work. It is not legal advice.',
       ],
     },
   ],
@@ -215,7 +208,7 @@ const TERMS = {
     {
       h: 'Accuracy and dates',
       p: [
-        'Fees, deadlines, scholarship amounts and visa requirements change, sometimes in the middle of an application cycle. We keep these pages as current as we can and mark when each guide was last updated. Even so, before you make a decision based on a figure here, check it against the university, the embassy or the awarding body for your own intake year. Where a page names an amount, treat it as a guide rather than a promise.',
+        'Fees, deadlines, scholarship amounts and visa requirements change, sometimes in the middle of an application cycle. We keep these pages as current as we can and mark when each guide was last updated. Even so, before you make a decision based on a figure here, check it against the university, the embassy or the awarding body for your own intake year. Where a page names an amount, treat it as a guide only.',
       ],
     },
     {
@@ -275,7 +268,7 @@ function ConsentControl() {
 
   return (
     <div className="rounded-lg border border-line bg-white p-5 mb-5">
-      <h2 className="font-display font-semibold text-base text-navy m-0 mb-1.5">Your cookie choice</h2>
+      <h2 className="text-base text-navy m-0 mb-1.5">Your cookie choice</h2>
       <p role="status" aria-live="polite" className="text-sm leading-relaxed text-ink m-0 mb-3">
         {label}
       </p>
@@ -298,7 +291,7 @@ function ConsentControl() {
           <button
             type="button"
             onClick={reset}
-            className="text-gold-ink font-semibold text-sm px-2 py-2.5 cursor-pointer underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy"
+            className="link text-sm px-2 py-2.5 cursor-pointer underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy"
           >
             Ask me again
           </button>

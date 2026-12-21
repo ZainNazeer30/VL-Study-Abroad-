@@ -1,4 +1,6 @@
 // Article body for /blog/intake-deadlines-italy-france
+import { UNIVERSITIES, DATES_CHECKED } from '../universities'
+import { allWindows, shortDate } from '../../lib/dates'
 
 export default {
   body: [
@@ -10,11 +12,27 @@ export default {
     {
       ul: [
         'September or October, the main intake in both countries, with the widest choice of programmes and almost all of the scholarship money.',
-        'February, a smaller intake at some Italian universities and a few French institutions, with a narrower choice and much less funding.',
+        'January to March, a smaller intake at some universities, with a narrower choice and much less funding. In Italy it is often limited to people who already live there.',
       ],
     },
     {
-      p: 'If you can make the September intake work, make it work. The February intake is a reasonable second option, not an equal one.',
+      p: 'If you can make the September intake work, make it work. From Pakistan it is usually the only realistic one.',
+    },
+
+    { h2: 'Published deadlines for September 2027' },
+    {
+      p: `These are the dates we could confirm on the official pages on ${DATES_CHECKED}. Each university page on this site links to its source. Single programmes can close earlier.`,
+    },
+    {
+      table: {
+        head: ['Closes', 'University', 'For', 'Opened or opens'],
+        rows: allWindows(UNIVERSITIES).map((w) => [
+          shortDate(w.closes, { year: true }),
+          w.university.name,
+          w.for,
+          shortDate(w.opens, { year: true }),
+        ]),
+      },
     },
 
     { h2: 'The year, working backwards from a September start' },
@@ -30,12 +48,12 @@ export default {
           [
             'Oct to Nov',
             'Early university rounds start opening. Shortlist programmes.',
-            'Études en France file opens for the next year. Prepare documents.',
+            'Études en France opens on 1 October. Submit, do not only prepare.',
           ],
           [
             'Dec to Jan',
             'Many university deadlines fall here. Motivation letters written.',
-            'Campus France submissions and interviews. Eiffel nominations happen around now inside universities.',
+            'Campus France submissions close, on 15 December for 2027. Interviews follow. Universities send Eiffel nominations by early January.',
           ],
           [
             'Feb to Mar',
@@ -77,7 +95,7 @@ export default {
 
     { h2: 'If you are starting late' },
     {
-      p: 'Late is a spectrum. Starting in October for the following September is comfortable. Starting in January is tight but workable if your documents are already attested. Starting in April for that September usually means the February intake or the following year, and anyone who tells you otherwise while taking your money should be treated with suspicion.',
+      p: 'Late is a spectrum. Starting in October for the following September is comfortable. Starting in January is tight but workable if your documents are already attested. Starting in April for that September usually means the following year, and anyone who tells you otherwise while taking your money should be treated with suspicion.',
     },
     {
       p: 'We will tell you which intake is realistic on the first call, before you have paid anything. Sometimes the honest answer is to spend six months getting the file right and target the next round properly, and that produces better outcomes than rushing a weak application into a closing window.',
@@ -86,15 +104,15 @@ export default {
   faqs: [
     {
       q: 'When do applications for Italian universities open?',
-      a: 'Many open from around November for a September start, with deadlines spread from December through to April depending on the university and programme. The separate Universitaly pre enrolment window usually falls in the spring.',
+      a: 'It varies. For September 2027, Padua opened on 15 September 2026, Politecnico di Milano on 1 October and Politecnico di Torino on 18 December, with deadlines from 28 January to 31 March 2027. The separate Universitaly pre enrolment window usually falls in the spring.',
     },
     {
       q: 'When is the Campus France deadline for Pakistan?',
-      a: 'The Études en France cycle usually opens in the autumn for the following academic year, with submissions and interviews running through the winter. Confirm the exact dates for your year with Campus France Pakistan, because they shift.',
+      a: 'For September 2027 it was 15 December 2026, moved from a first date of 18 November. The next round should open in the autumn of 2027. If a school has already accepted you directly, the pre-consular date is separate: Campus France Pakistan lists 30 August 2027 for a September to November 2027 start.',
     },
     {
       q: 'Is the February intake worth it?',
-      a: 'It is a reasonable second option when September is not achievable, but the choice of programmes is narrower and most scholarship funding is attached to the September intake. If September is achievable, take it.',
+      a: 'Usually not from Pakistan. Some Italian universities keep it for people already in Europe: at Politecnico di Torino, second-semester enrolment is only for EU applicants and non EU applicants who live in Italy. Before you plan around a February start, check that the university takes applicants from abroad and that the visa cut-off for that academic year has not passed.',
     },
   ],
 }

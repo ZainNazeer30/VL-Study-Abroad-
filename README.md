@@ -25,6 +25,7 @@ npm run preview    # serve dist/
 ```bash
 npm run lint           # oxlint
 npm run format:check   # prettier
+npm run guides         # remakes the PDFs in public/guides from scripts/make-guides.mjs
 npm run check-images   # every image entry is used, and no photo is used twice
 npm run check-schema   # structured data is valid, FAQ answers appear on the page (needs a build)
 npm run audit          # titles, headings, alt text, overflow on every page (needs a build)
@@ -74,11 +75,13 @@ Google Analytics loads from `public/js/analytics.js` with Consent Mode defaultin
 Content lives in `src/data/`:
 
 - `site.js`: brand, contact details, navigation and footer links.
-- `universities.js`: the universities table, filters and detail pages. Update `LAST_REVIEWED` when
-  dates change.
+- `universities.js`: the universities table, filters and detail pages. Put application dates in
+  `windows` and the official page in `datesUrl`; the status is worked out from them. Update
+  `DATES_CHECKED` when dates are checked and `LAST_REVIEWED` for entry requirements.
 - `blog.js` plus `posts/<slug>.js`: guides. Register a new body in `postBodies.js`; the sitemap and
   prerender pick up new slugs automatically.
 - `countries.js`, `levels.js`, `scholarships.js`, `about.js`, `home.js`: page content.
+- `cities.js`, `planner.js`: the city picker and the cost planner on the home page. Update both when fees change.
 - `images.js`: every photo. Our own photos sit in `public/img` at several widths in JPEG and WebP.
 
 Each page sets its title, description, canonical URL and structured data with `useSeo()` in
@@ -86,9 +89,14 @@ Each page sets its title, description, canonical URL and structured data with `u
 
 ## Design
 
-Colours and type are defined once as Tailwind theme tokens in `src/index.css`: navy and gold from the
-logo, Newsreader for headings and Source Sans 3 for text, both self-hosted through Fontsource. Shared
-button styles are `.btn-primary` (gold) and `.btn-secondary` (outlined).
+Colours and type are defined once as Tailwind theme tokens in `src/index.css`. Navy and yellow are the
+brand colours; green always means Italy and blue always means France (`.is-italy`, `.is-france`). The
+typeface is Anek Latin, self-hosted in `src/assets/fonts`. Shared button styles are `.btn-primary`
+(yellow), `.btn-secondary` (outlined) and `.btn-dark` (navy).
+
+The interactive parts of the home page are `CityPicker`, `ApplicationCalendar`, `CostPlanner` and
+`ReadyList` in `src/components`. Their data is in `src/data/cities.js`, `planner.js` and `home.js`; the
+calendar reads its dates from `universities.js`. Run `npm run guides` after changing the PDF guides.
 
 Image and font credits are in [CREDITS.md](CREDITS.md). Changes are recorded in
 [CHANGELOG.md](CHANGELOG.md).

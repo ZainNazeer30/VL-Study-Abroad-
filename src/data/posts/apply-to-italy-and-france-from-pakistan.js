@@ -30,11 +30,11 @@ export default {
         'Matric and FSc or Intermediate certificates go to IBCC.',
         'A Bachelor or Master degree and its transcript go to HEC.',
         'After IBCC or HEC, the documents go to MOFA.',
-        'Only then can an embassy legalise them.',
+        'For Italy, ask MOFA for the apostille. The Italian Embassy accepts nothing else.',
       ],
     },
     {
-      note: 'The order is not optional. MOFA will not attest a degree that HEC has not attested first, and an embassy will not touch anything MOFA has not stamped. Doing them out of order means starting again.',
+      note: 'The order is not optional. MOFA will not attest a degree that HEC has not attested first, and the Italian Embassy will not accept a document without the MOFA apostille. Doing them out of order means starting again.',
     },
     {
       p: 'We wrote the full sequence, with the realistic timings for each stage, in a separate article: HEC, IBCC and MOFA attestation, in the right order.',
@@ -42,7 +42,7 @@ export default {
 
     { h2: 'Step 3: Sort your English evidence' },
     {
-      p: 'Most English taught programmes in both countries accept one of three things: an IELTS or TOEFL score, a Medium of Instruction letter from your last institution, or in some cases an interview. A 6.0 overall in IELTS opens almost every English taught Bachelor, and 6.5 opens most Masters. If your degree was taught in English, ask your university registrar for a Medium of Instruction letter early, because they are slow to issue.',
+      p: 'Most English taught programmes in both countries accept one of three things: an IELTS or TOEFL score, a Medium of Instruction letter from your last institution, or in some cases an interview. A 6.0 overall in IELTS opens almost every English taught Bachelor, and 6.5 opens most Masters. If your degree was taught in English, ask your university registrar for a Medium of Instruction letter early, because they are slow to issue. For Italy, treat that letter as a help with admission only: the study visa needs a B2 certificate such as IELTS or TOEFL.',
     },
     {
       p: 'A score helps beyond admission. Several scholarships weigh it, and a visa officer reads it as evidence you can actually follow the course.',
@@ -85,7 +85,7 @@ export default {
       p: 'Do not wait for an offer. Most of the fully funded options have their own deadlines that sit before or alongside the admission deadlines. Italy’s DSU regional scholarships are assessed on family income and can cover tuition, a maintenance grant, housing and meals. France’s Eiffel Excellence scholarship is nominated by the university, which means you have to ask the university to nominate you, and there is a date after which they cannot.',
     },
     {
-      p: 'For DSU you will need Pakistani income and property documents translated and legalised, and that takes weeks. Same rule as attestation: start early.',
+      p: 'For DSU you will need Pakistani income and property documents apostilled and translated, and that takes weeks. Same rule as attestation: start early.',
     },
 
     { h2: 'Step 7: Build the visa file' },
@@ -98,12 +98,12 @@ export default {
         'Proof of accommodation for at least the first period.',
         'Health insurance covering the stay.',
         'Proof of funds, and this is the part that fails most often.',
-        'Attested and legalised academic documents.',
+        'Academic documents with MOFA apostille and translation.',
         'A completed application form and the appointment booking.',
       ],
     },
     {
-      p: 'On funds, the amount matters less than the shape of the account. A consulate wants to see money that has been sitting there, in an account belonging to you or a clearly documented sponsor, usually a parent, with a relationship proof. A large deposit made a week before the appointment reads as borrowed money and is a common reason for refusal. Six months of steady statements beats a big number every time.',
+      p: 'On funds, the amount matters less than the shape of the account. A consulate wants to see money that has been sitting there, in your own account for Italy, or in yours or a sponsor’s for France, with a parent’s support explained on paper. A large deposit made a week before the appointment reads as borrowed money and is a common reason for refusal. Six months of steady statements beats a big number every time.',
     },
 
     { h2: 'Step 8: The appointment in Islamabad' },
@@ -125,7 +125,7 @@ export default {
           ],
           [
             '10 to 12 months before',
-            'Shortlist programmes. Get the Medium of Instruction letter. Finish attestation and MOFA.',
+            'Shortlist programmes. Take IELTS or TOEFL. Finish attestation and the MOFA apostille.',
           ],
           [
             '8 to 10 months before',
@@ -152,11 +152,11 @@ export default {
     },
     {
       q: 'How early should I start applying from Pakistan?',
-      a: 'Twelve to fifteen months before your intended start. That sounds excessive until you count the attestation chain, which is IBCC or HEC then MOFA then embassy legalisation, and can take two to three months on its own without anything going wrong.',
+      a: 'Twelve to fifteen months before your intended start. That sounds excessive until you count the attestation chain, which is IBCC or HEC, then MOFA, then translation, and can take two to three months on its own without anything going wrong.',
     },
     {
       q: 'Do I need IELTS to apply to Italy or France?',
-      a: 'Not always. Many English taught programmes accept a Medium of Instruction letter from your previous institution instead. A 6.0 or higher in IELTS still helps, because some scholarships weigh it and it strengthens the visa file.',
+      a: 'Not always. Many English taught programmes accept a Medium of Instruction letter from your previous institution instead. The Italian study visa is different: it needs a B2 certificate such as IELTS or TOEFL, so plan to take a test if Italy is your goal.',
     },
   ],
 }

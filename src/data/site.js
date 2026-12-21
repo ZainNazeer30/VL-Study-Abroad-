@@ -38,9 +38,8 @@ export const FORMS = {
 }
 
 export const NAV_ITEMS = [
-  { label: 'Home', to: '/' },
-  { label: 'Study in Italy', to: '/italy' },
-  { label: 'Study in France', to: '/france' },
+  { label: 'Italy', to: '/italy' },
+  { label: 'France', to: '/france' },
   {
     label: 'Universities',
     to: '/universities',
@@ -52,8 +51,7 @@ export const NAV_ITEMS = [
   },
   { label: 'Scholarships', to: '/scholarships' },
   { label: 'Guides', to: '/blog' },
-  { label: 'About Us', to: '/about' },
-  { label: 'Contact', to: '/contact' },
+  { label: 'About', to: '/about' },
 ]
 
 export const FOOTER_LINKS = {
@@ -86,7 +84,7 @@ export const TILE = { bg: 'bg-surface', fg: 'text-navy' }
 export const GUIDE_PDFS = {
   italy: {
     title: 'The Italy student visa from Pakistan',
-    blurb: 'Funds, the Declaration of Value, the Islamabad appointment and a document checklist.',
+    blurb: 'The June 2026 embassy checklist, the money to show and the steps in order.',
     file: '/guides/italy-student-visa-guide.pdf',
     pages: '2 pages',
   },
@@ -98,7 +96,7 @@ export const GUIDE_PDFS = {
   },
   scholarships: {
     title: 'Scholarships in Italy and France',
-    blurb: 'DSU, Eiffel, and which ones Pakistani students can actually apply for.',
+    blurb: 'DSU by region, Eiffel, and which ones Pakistani students can actually apply for.',
     file: '/guides/scholarships-italy-france-guide.pdf',
     pages: '2 pages',
   },

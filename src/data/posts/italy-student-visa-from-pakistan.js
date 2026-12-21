@@ -20,23 +20,36 @@ export default {
       p: 'Italy requires a pre enrolment application through Universitaly, the government portal, in addition to your application to the university itself. This links your admission to your visa file. Without it the consulate has nothing to attach your application to, so it is the first real deadline in your year rather than an afterthought.',
     },
 
-    { h2: 'The Declaration of Value' },
+    { h2: 'CIMEA statement or Declaration of Value' },
     {
-      p: 'The Dichiarazione di Valore, usually called the Declaration of Value, is a statement from the Italian Embassy in Islamabad describing what your Pakistani qualification amounts to within the Italian system. It is issued on the basis of documents that have already been through IBCC or HEC and then MOFA, which is why the attestation chain has to be finished well before this point. Some universities accept alternative recognition statements instead, so check which one your programme wants before paying for the wrong document.',
+      p: 'Italy needs to know what your Pakistani qualification is worth in its own system. Two documents do this job: a CIMEA statement of comparability with verification, or a Declaration of Value from the Italian Embassy. The embassy accepts either one in the visa file. Your university may want one in particular, so ask before you pay.',
     },
 
     { h2: 'What goes in the file' },
     {
+      p: 'This is the list the Italian Embassy in Islamabad published in June 2026:',
+    },
+    {
       ul: [
-        'Completed national visa application form.',
-        'Passport valid for the intended stay, plus passport photographs to the required specification.',
-        'Universitaly pre enrolment confirmation and the university admission letter.',
-        'Attested and legalised academic documents, with translations, and the Declaration of Value or equivalent.',
-        'Proof of accommodation in Italy for the initial period.',
-        'Health insurance valid in Italy for the length of the stay.',
-        'Proof of financial means, covered below in detail.',
-        'Proof of the return or onward journey where requested.',
+        'National visa (type D) application form and one recent photograph.',
+        'Passport valid for at least three months after the visa ends, with copies of earlier visas and stamps.',
+        'CNIC copy and proof that you live in the area the embassy covers.',
+        'NADRA Family Registration Certificate in English, apostilled and not older than six months.',
+        'Proof of funds, covered below.',
+        'Flight reservation, and a place to stay: a booking, a host declaration or a university letter.',
+        'Health insurance of at least \u20ac30,000 for emergencies and repatriation, valid across Schengen.',
+        'Universitaly pre-enrolment, validated by the university and signed by you.',
+        'Admission letter, and a motivation letter addressed to the visa officer.',
+        'CIMEA statement or Declaration of Value.',
+        'Original academic documents with copies, apostilled and translated into Italian.',
+        'A B2 language certificate in all four skills, such as IELTS or TOEFL. A Medium of Instruction letter is not on the list.',
       ],
+    },
+    {
+      source: {
+        label: 'Italian Embassy in Islamabad: study visa checklist, June 2026',
+        url: 'https://ambislamabad.esteri.it/wp-content/uploads/2026/06/ME10_Study-visa-D.pdf',
+      },
     },
     {
       note: 'Present the file in the order the checklist lists it, tabbed, with copies behind originals. This sounds trivial. It is not. A file that is easy to check is checked favourably.',
@@ -44,7 +57,10 @@ export default {
 
     { h2: 'The money question, properly' },
     {
-      p: 'Italy expects evidence that you can support yourself for the academic year, and this is the number that changed. The MUR and MAECI circular covering academic years 2026/2027 and 2027/2028 sets the reference figure at €10,179.85 for the year, up from €6,947.33. That is a rise of roughly 46 per cent in a single step. Anyone still preparing against the old figure of about €7,000 is showing around two thirds of what is now asked for. Individual consulates can ask for more than the national floor, so confirm the current checklist for Islamabad before you book, and note the date you checked.',
+      p: 'The amount is \u20ac10,179.85 for the academic year, up from \u20ac6,947.33. Anyone still preparing about \u20ac7,000 is showing two thirds of what is now asked for. The embassy wants it in a bank account in your own name. It does not accept cash, bank guarantees or guarantees from people outside your family.',
+    },
+    {
+      p: 'If a parent supports you, that is written in an affidavit: how much, from what income and for how long. It has to be apostilled and translated into Italian. A sponsor who lives abroad needs the Italian consulate there to legalise it.',
     },
     {
       p: 'Far more important than the number is the shape of the account. What a consular officer is looking for:',
@@ -53,7 +69,7 @@ export default {
       ul: [
         'A history. Six months of statements showing the money sitting there beats a single large balance that appeared last week.',
         'A traceable source. Salary, business income, rental income or an explained sale. Cash deposits with no explanation are the classic failure.',
-        'A documented sponsor. Almost always a parent. You need their statements, their proof of income, a sponsorship affidavit and proof of the relationship.',
+        'A documented sponsor, almost always a parent, with six months of stamped bank statements, proof of income and the affidavit.',
         'Consistency with everything else in the file. A declared family income that could not plausibly produce the balance in the account raises the exact question you do not want raised.',
       ],
     },
@@ -94,7 +110,7 @@ export default {
   faqs: [
     {
       q: 'How much bank statement is required for an Italy student visa from Pakistan?',
-      a: 'The reference figure for academic years 2026/2027 and 2027/2028 is €10,179.85 for the year, set by the MUR and MAECI circular. It replaced a figure of €6,947.33, so guidance written before 2026 understates it badly. Consulates can ask for more than the national floor, so check the Islamabad checklist for your intake. What matters as much as the amount is that the funds have a visible history and a traceable source rather than appearing shortly before the appointment.',
+      a: 'The reference figure for academic years 2026/2027 and 2027/2028 is €10,179.85 for the year, set by the MUR and MAECI circular. It replaced a figure of €6,947.33, so guidance written before 2026 understates it badly. It has to be in a bank account in your own name. What matters as much as the amount is that the funds have a visible history and a traceable source rather than appearing shortly before the appointment.',
     },
     {
       q: 'How long does an Italian student visa take from Pakistan?',
@@ -102,11 +118,11 @@ export default {
     },
     {
       q: 'What is a Declaration of Value?',
-      a: 'It is a statement from the Italian Embassy describing what your Pakistani qualification is equivalent to within the Italian education system. It is issued from documents that have already been attested by IBCC or HEC and then MOFA.',
+      a: 'It is a statement from the Italian Embassy describing what your Pakistani qualification is equivalent to within the Italian education system. It is issued from documents that have already been through IBCC or HEC and then MOFA. A CIMEA statement does the same job for the visa.',
     },
     {
       q: 'Can my father sponsor my Italian student visa?',
-      a: 'Yes, a parent sponsor is normal and expected. You will need their bank statements, proof of their income, a sponsorship affidavit and documents proving the relationship, and the sponsor’s income should plausibly match the balance being shown.',
+      a: 'Yes, but the June 2026 checklist asks for the money to be in your own account. Your father’s support is then explained in an affidavit that states the amount, the source and the duration, apostilled and translated into Italian, together with his bank statements and proof of income. His income should plausibly match the balance you show.',
     },
     {
       q: 'What happens if my Italy student visa is refused?',
@@ -122,7 +138,11 @@ export default {
     },
     {
       q: 'Is the Declaration of Value always required?',
-      a: 'Not always. Some universities accept a CIMEA statement of comparability instead, and a few programmes accept other recognition documents. Confirm which one your programme wants before paying for either, because they are issued by different bodies on different timelines and the wrong one is time you do not get back.',
+      a: 'No. The embassy checklist accepts a CIMEA statement of comparability and verification instead. Your university may prefer one of them, so ask before paying for either.',
+    },
+    {
+      q: 'Do I need IELTS for the Italy student visa?',
+      a: 'You need a B2 certificate that covers listening, reading, speaking and writing. IELTS and TOEFL both work, and so does a B2 certificate issued by the Italian university. The embassy list published in June 2026 does not mention a Medium of Instruction letter.',
     },
     {
       q: 'Do I need to speak Italian for an English-taught programme?',
@@ -134,7 +154,7 @@ export default {
     },
     {
       q: 'Will a study gap affect my visa decision?',
-      a: 'Less than most applicants fear, but it is looked at. The consular officer is deciding whether you are a genuine student, and an unexplained few years sits awkwardly next to that. A gap you can account for — work, a course, an illness, a family responsibility — with a letter or certificate to back it is rarely the reason a file fails. Address it in the file rather than waiting to be asked about it at the counter.',
+      a: 'Less than most applicants fear, but it is looked at. The consular officer is deciding whether you are a genuine student, and an unexplained few years sits awkwardly next to that. A gap you can account for (work, a course, an illness, a family responsibility) with a letter or certificate to back it is rarely the reason a file fails. Address it in the file rather than waiting to be asked about it at the counter.',
     },
     {
       q: 'When should I start the visa process?',

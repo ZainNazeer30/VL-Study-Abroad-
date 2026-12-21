@@ -11,25 +11,25 @@ export const LEVELS = {
     metaDescription:
       'Bachelor degrees in Italy and France for Pakistani students. Entry from FSc and A Levels, IBCC attestation, the TOLC test and deadlines.',
     intro:
-      'Applying for a Bachelor from Pakistan means twelve years of schooling, IBCC attestation rather than HEC, and at many Italian universities an entrance test. There are fewer English-taught Bachelor courses than Master courses, so the shortlist is shorter and the deadlines matter more.',
+      'Applying for a Bachelor from Pakistan means twelve years of schooling, IBCC attestation and, at many Italian universities, an entrance test. Fewer Bachelor courses are taught in English than Master courses, so your list will be shorter.',
 
     // What a student on this track actually has to do, in order.
     steps: [
       {
         t: 'Twelve years of schooling',
-        d: 'FSc, FA, ICS, I.Com or A Levels. Italian and French universities count years of schooling rather than grades alone, and twelve is the line. A student with only Matric is not eligible whatever their marks.',
+        d: 'FSc, FA, ICS, I.Com or A Levels. Italian and French universities count years of schooling, and you need twelve. With only Matric you cannot apply yet, whatever your marks.',
       },
       {
         t: 'IBCC attestation, then MOFA',
-        d: 'Matric and FSc certificates go to IBCC, not HEC. HEC handles degrees, so it does not come into a Bachelor application at all. MOFA comes after IBCC, and the embassy after MOFA.',
+        d: 'Matric and FSc certificates go to IBCC. HEC is only for degrees, so you do not need it for a Bachelor application. MOFA comes after IBCC, and for Italy it has to be the apostille.',
       },
       {
         t: 'The TOLC test, at many Italian universities',
-        d: 'A number of Italian universities use TOLC, an online admission test taken through CISIA, for Bachelor entry. Which version you sit depends on the subject, and some courses do not require it. Check the course page before you assume either way, because booking a TOLC date late is a common reason a Bachelor application misses its window.',
+        d: 'A number of Italian universities use TOLC, an online admission test taken through CISIA, for Bachelor entry. Which version you sit depends on the subject, and some courses do not require it. Check your course page early, because many students miss the deadline by booking a TOLC date late.',
       },
       {
         t: 'English proficiency, or a Medium of Instruction letter',
-        d: 'Some universities accept an MOI letter from your college in place of IELTS. It is accepted less often at Bachelor level than at Master level, so check rather than assume. The table below marks which universities accept it.',
+        d: 'Some universities accept an MOI letter from your college in place of IELTS. It is accepted less often at Bachelor level than at Master level, so check with your course. For the Italian visa you need a B2 certificate such as IELTS in any case.',
       },
       {
         t: 'Universitaly pre-enrolment',
@@ -39,8 +39,8 @@ export const LEVELS = {
 
     notes: [
       'Most Bachelor courses in Italy are taught in Italian. The English-taught ones are a minority, concentrated in engineering, economics, design and a few science subjects.',
-      'France runs a separate procedure for first-year Bachelor entry, and the Campus France route for it differs from the Master route. Start with Campus France Pakistan rather than the university.',
-      'A Bachelor is three years in both countries, not four. Plan the funding for three.',
+      'France runs a separate procedure for first-year Bachelor entry, and the Campus France route for it differs from the Master route. Start with Campus France Pakistan.',
+      'A Bachelor is three years in both countries, so plan the money for three years.',
     ],
 
     faqs: [
@@ -54,7 +54,7 @@ export const LEVELS = {
       },
       {
         q: 'Are there Bachelor degrees in Italy taught fully in English?',
-        a: 'Yes, but fewer than at Master level. They cluster in engineering, economics and management, design and some sciences. Universitaly, the government portal, lets you filter courses by teaching language, which is the most reliable way to see the current list rather than relying on any third-party page.',
+        a: 'Yes, but fewer than at Master level. They cluster in engineering, economics and management, design and some sciences. Universitaly, the government portal, lets you filter courses by teaching language, so you can see the current list there.',
       },
       {
         q: 'Do I need IELTS for a Bachelor, or is a Medium of Instruction letter enough?',
@@ -78,16 +78,16 @@ export const LEVELS = {
     metaDescription:
       'Masters in English in Italy and France for Pakistani students. CGPA, HEC attestation, CIMEA or Declaration of Value, and deadlines.',
     intro:
-      'Most English-taught programmes in Italy sit at Master level, so the choice here is wider than at Bachelor. The entry route is different too: a Bachelor degree attested by HEC rather than IBCC, usually no entrance test, and a recognition document for your degree before the visa stage.',
+      'Most English-taught programmes in Italy sit at Master level, so the choice here is wider than at Bachelor. You need a Bachelor degree attested by HEC and a document that recognises your degree in Italy. Most courses have no entrance test.',
 
     steps: [
       {
         t: 'A relevant Bachelor degree',
-        d: 'Sixteen years of education. Universities look at whether the subject matches the Master, not only at the marks. A change of field is possible but needs explaining in the motivation letter, and some courses will refuse it outright.',
+        d: 'Sixteen years of education. Universities look at your marks and at whether your subject matches the Master. You can change field, but explain why in your motivation letter. Some courses do not allow it.',
       },
       {
         t: 'HEC attestation, then MOFA',
-        d: 'Degrees go to HEC, not IBCC. This is the step that takes longest and the one students start too late. Begin it before you have offers rather than after.',
+        d: 'Degrees go to HEC. This step takes the longest and most students start it too late. Begin before you have any offers.',
       },
       {
         t: 'CIMEA or a Declaration of Value',
@@ -95,7 +95,7 @@ export const LEVELS = {
       },
       {
         t: 'English proficiency, or a Medium of Instruction letter',
-        d: 'MOI letters are accepted more widely at Master level than at Bachelor level, particularly in Italy. France is stricter, because the Campus France file is assessed on documents rather than in conversation.',
+        d: 'MOI letters are accepted more widely at Master level than at Bachelor level, particularly in Italy. France is stricter. For the Italian visa an MOI letter is not enough: the embassy asks for a B2 certificate such as IELTS or TOEFL.',
       },
       {
         t: 'Universitaly pre-enrolment, or Campus France',
@@ -105,14 +105,14 @@ export const LEVELS = {
 
     notes: [
       'A Master is normally two years in Italy and one to two years in France. A one year French Master is cheaper in total than a two year Italian one even when the annual cost is higher.',
-      'CGPA thresholds differ by university and sometimes by course. Several Italian universities publish a specific minimum for Pakistani applicants, so check the university page rather than assuming a general figure.',
+      'CGPA thresholds differ by university and sometimes by course. Several Italian universities publish a specific minimum for Pakistani applicants, so check the page of each university.',
       'Applying to eight ambitious universities is the most common way to lose a year. Two ambitious, four realistic, two safe is a better shape.',
     ],
 
     faqs: [
       {
         q: 'What CGPA do I need for a Master in Italy from Pakistan?',
-        a: 'It varies by university and sometimes by course, and several Italian universities publish a specific threshold for Pakistani applicants. As a general picture, most public universities are reachable from around 60 percent or a CGPA near 2.5, while the technical universities and the more selective institutions ask for more. Check the individual university page rather than relying on a single figure, because these are set locally and they move.',
+        a: 'It varies by university and sometimes by course, and several Italian universities publish a specific threshold for Pakistani applicants. As a general picture, most public universities are reachable from around 60 percent or a CGPA near 2.5, while the technical universities and the more selective institutions ask for more. Check each university page, because every university sets its own figure and it can change.',
       },
       {
         q: 'Do I need HEC or IBCC attestation for a Master application?',
@@ -124,11 +124,11 @@ export const LEVELS = {
       },
       {
         q: 'Can I do a Master in Italy in a different subject from my Bachelor?',
-        a: 'Sometimes. Italian universities check that your Bachelor covers enough credits in the relevant area, and a large change of field is usually refused rather than negotiated. Where there is a partial overlap, a clear motivation letter explaining the connection matters. Ask the programme coordinator before applying rather than after being rejected.',
+        a: 'Sometimes. Italian universities check that your Bachelor covers enough credits in the relevant area, and a large change of field is usually refused. If part of your degree matches, explain the connection in your motivation letter, and ask the programme coordinator before you apply.',
       },
       {
         q: 'Is a Master in Italy taught in English?',
-        a: 'Many are. Italy has expanded English-taught Master programmes substantially, and they are the majority of what an international student will find. Universitaly lets you filter by teaching language, which is the most current list because it comes from the ministry rather than a third party.',
+        a: 'Many are. Italy has expanded English-taught Master programmes substantially, and they are the majority of what an international student will find. Universitaly lets you filter by teaching language, and its list comes from the ministry.',
       },
     ],
   },

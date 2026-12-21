@@ -70,7 +70,7 @@ export default function Breadcrumbs() {
   })
 
   return (
-    <nav aria-label="Breadcrumb" className="px-5 pt-5 sm:px-8 lg:px-12">
+    <nav aria-label="Breadcrumb" className="px-5 pt-5">
       <script type="application/ld+json" data-seo="breadcrumb" dangerouslySetInnerHTML={{ __html: jsonLd }} />
       <ol className="mx-auto m-0 flex max-w-6xl list-none flex-wrap items-center gap-x-2 p-0 text-sm text-mist">
         {trail.map((item, i) =>

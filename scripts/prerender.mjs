@@ -41,12 +41,7 @@ const ROUTES = [
 
 const { render } = await import(pathToFileURL(SERVER_ENTRY).href)
 // Preload the fonts most pages use above the fold, so `font-display: optional` can use them.
-const PRELOAD_FONTS = [
-  'newsreader-latin-500',
-  'newsreader-latin-600',
-  'source-sans-3-latin-400',
-  'source-sans-3-latin-600',
-]
+const PRELOAD_FONTS = ['anek-latin-wght']
 const fontLinks = readdirSync(join(DIST, 'assets'))
   .filter((file) => file.endsWith('.woff2') && PRELOAD_FONTS.some((name) => file.startsWith(name)))
   .map((file) => `<link rel="preload" href="/assets/${file}" as="font" type="font/woff2" crossorigin>`)
