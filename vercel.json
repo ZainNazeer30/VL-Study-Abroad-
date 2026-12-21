@@ -38,6 +38,16 @@
       "permanent": true
     },
     {
+      "source": "/blog.html",
+      "destination": "/blog",
+      "permanent": true
+    },
+    {
+      "source": "/scholarships.html",
+      "destination": "/scholarships",
+      "permanent": true
+    },
+    {
       "source": "/about.html",
       "destination": "/about",
       "permanent": true

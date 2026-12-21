@@ -24,6 +24,8 @@
 
 ### Search
 
+- Footer links to the DSU and Eiffel guides, which Google had not visited yet. `/blog.html` and
+  `/scholarships.html` redirect to the current pages.
 - The guides "Study in Italy from Pakistan" and "Study in France from Pakistan" competed with the
   country pages. They are merged into `/italy` and `/france`, with permanent redirects.
 - University pages have fees, funding, steps and questions of their own, and new titles.

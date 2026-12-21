@@ -13,6 +13,8 @@
 
 # Pages from the first, pre-React version of the site.
 /about.html          /about          301
+/blog.html           /blog           301
+/scholarships.html   /scholarships   301
 /contact.html        /contact        301
 /services.html       /               301
 /destinations.html   /universities   301

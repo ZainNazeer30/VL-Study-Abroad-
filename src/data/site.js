@@ -74,6 +74,8 @@ export const FOOTER_LINKS = {
     { label: 'Applying from Pakistan', to: '/blog/apply-to-italy-and-france-from-pakistan' },
     { label: 'HEC, IBCC and MOFA order', to: '/blog/hec-ibcc-mofa-attestation-order' },
     { label: 'Fully funded scholarships', to: '/blog/fully-funded-scholarships-for-pakistani-students' },
+    { label: 'DSU scholarship in Italy', to: '/blog/dsu-scholarship-italy-for-pakistani-students' },
+    { label: 'Eiffel scholarship in France', to: '/blog/eiffel-scholarship-france-for-pakistani-students' },
     { label: 'Italy student visa', to: '/blog/italy-student-visa-from-pakistan' },
     { label: 'France student visa', to: '/blog/france-student-visa-from-pakistan' },
   ],
