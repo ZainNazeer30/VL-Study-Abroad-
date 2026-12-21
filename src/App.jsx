@@ -13,6 +13,7 @@ const Contact = lazy(() => import('./pages/Contact'))
 const Apply = lazy(() => import('./pages/Apply'))
 const Blog = lazy(() => import('./pages/Blog'))
 const BlogPost = lazy(() => import('./pages/BlogPost'))
+const Ielts = lazy(() => import('./pages/Ielts'))
 const Legal = lazy(() => import('./pages/Legal'))
 const NotFound = lazy(() => import('./pages/NotFound'))
 
@@ -45,6 +46,7 @@ export function AppRoutes() {
         <Route path="/universities/masters" element={page(Level, { which: 'master' })} />
         <Route path="/universities/:slug" element={page(UniversityDetail)} />
         <Route path="/scholarships" element={page(Scholarships)} />
+        <Route path="/ielts-practice" element={page(Ielts)} />
         <Route path="/blog" element={page(Blog)} />
         <Route path="/blog/:slug" element={page(BlogPost)} />
         <Route path="/about" element={page(About)} />

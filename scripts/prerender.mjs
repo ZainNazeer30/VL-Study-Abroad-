@@ -29,6 +29,7 @@ const ROUTES = [
   '/universities/bachelors',
   '/universities/masters',
   '/scholarships',
+  '/ielts-practice',
   '/blog',
   '/about',
   '/contact',

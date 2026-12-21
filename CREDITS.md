@@ -29,6 +29,11 @@ drawings, used instead of stock photos so no real person is presented as a clien
 
 The VL mark in `public/logo.*` and `src/assets/logo*.svg` belongs to VL Study Abroad Consultants.
 
+## Sound
+
+The voices in `public/audio/ielts` are computer voices made with Kokoro-82M (Apache License 2.0) and
+sherpa-onnx (Apache License 2.0). The scripts were written for this site.
+
 ## Fonts
 
 | Font       | Use            | Made by | Licence                   |

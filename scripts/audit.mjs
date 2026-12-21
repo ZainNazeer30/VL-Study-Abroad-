@@ -39,6 +39,7 @@ const ROUTES = [
   '/france',
   '/universities',
   '/scholarships',
+  '/ielts-practice',
   '/blog',
   '/about',
   '/contact',

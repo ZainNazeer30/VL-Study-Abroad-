@@ -64,6 +64,14 @@ export default {
       p: 'B2 is roughly IELTS 5.5 to 6.5, so a 6.0 with no weak band is a sensible minimum for Italy. As a general guide, 6.0 overall opens most English taught Bachelor programmes and 6.5 opens most Masters, with some asking for no band below 5.5 or 6.0. Check the exact requirement of the programmes on your shortlist rather than aiming at a number you read anywhere.',
     },
 
+    {
+      cta: {
+        to: '/ielts-practice',
+        text: 'Practise IELTS on our site for free',
+        after: 'before you book the test. You can read, listen, write and speak, and see your mistakes.',
+      },
+    },
+
     { h2: 'Our honest advice' },
     {
       p: 'If you can afford the test and you have the time, take it. Not because you always need it, but because it removes a whole category of "it depends" from your year: it widens your shortlist, it makes scholarship applications possible that otherwise are not, and it makes the visa file stronger. If you cannot take it before the application deadline, apply with a Medium of Instruction letter where it is accepted, and take the test before your visa appointment. Ask the Italian university as well: some issue their own B2 certificate, which the embassy accepts if it covers all four skills.',

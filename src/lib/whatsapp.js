@@ -5,6 +5,7 @@ import { slugify } from './slug'
 const TOPICS = {
   '/italy': 'studying in Italy',
   '/france': 'studying in France',
+  '/ielts-practice': 'IELTS and the band I need',
   '/scholarships': 'scholarships in Italy and France',
   '/universities': 'universities in Italy and France',
   '/universities/bachelors': 'a Bachelor in Italy or France',

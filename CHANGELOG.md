@@ -2,6 +2,15 @@
 
 ## 2026-12-21
 
+### IELTS practice
+
+- New page `/ielts-practice` for band 5, 6 and 7: three reading texts and three listening tests with
+  answers and reasons, eight writing tasks, eighteen speaking questions and 36 words with Urdu meanings.
+- An AI teacher marks essays and spoken answers, shows corrections and answers questions. It uses Groq and
+  needs `GROQ_API_KEY`. Without the key, reading, listening and words still work.
+- Linked from the menu, the footer and the home page. The privacy page explains what is sent to Groq.
+- The microphone is now allowed on our own pages only (`Permissions-Policy`).
+
 ### Redesign
 
 - New look for the whole site: one bold typeface (Anek Latin), navy and yellow, green for Italy and blue

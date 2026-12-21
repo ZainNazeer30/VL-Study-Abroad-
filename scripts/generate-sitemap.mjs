@@ -9,6 +9,7 @@ const PAGES = [
   { path: '/italy', priority: '0.9', changefreq: 'monthly', updated: '2026-12-21' },
   { path: '/france', priority: '0.9', changefreq: 'monthly', updated: '2026-12-21' },
   { path: '/scholarships', priority: '0.9', changefreq: 'monthly', updated: '2026-12-21' },
+  { path: '/ielts-practice', priority: '0.8', changefreq: 'monthly', updated: '2026-12-21' },
   { path: '/blog', priority: '0.8', changefreq: 'weekly', updated: '2026-12-21' },
   { path: '/universities', priority: '0.8', changefreq: 'monthly', updated: '2026-12-21' },
   { path: '/universities/bachelors', priority: '0.8', changefreq: 'monthly', updated: '2026-12-21' },
@@ -16,7 +17,7 @@ const PAGES = [
   { path: '/apply', priority: '0.7', changefreq: 'yearly', updated: '2026-10-27' },
   { path: '/contact', priority: '0.7', changefreq: 'yearly', updated: '2026-12-21' },
   { path: '/about', priority: '0.6', changefreq: 'yearly', updated: '2026-12-21' },
-  { path: '/privacy', priority: '0.2', changefreq: 'yearly', updated: '2026-08-26' },
+  { path: '/privacy', priority: '0.2', changefreq: 'yearly', updated: '2026-12-21' },
   { path: '/terms', priority: '0.2', changefreq: 'yearly', updated: '2026-08-26' },
 ]
 

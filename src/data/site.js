@@ -50,6 +50,7 @@ export const NAV_ITEMS = [
     ],
   },
   { label: 'Scholarships', to: '/scholarships' },
+  { label: 'IELTS practice', to: '/ielts-practice' },
   { label: 'Guides', to: '/blog' },
   { label: 'About', to: '/about' },
 ]
@@ -63,6 +64,7 @@ export const FOOTER_LINKS = {
     { label: 'Bachelor degrees', to: '/universities/bachelors' },
     { label: 'Master degrees', to: '/universities/masters' },
     { label: 'Scholarships', to: '/scholarships' },
+    { label: 'Free IELTS practice', to: '/ielts-practice' },
     { label: 'Guides and answers', to: '/blog' },
   ],
   company: [

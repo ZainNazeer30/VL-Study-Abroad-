@@ -5,7 +5,7 @@ import { CONTACT, BRAND } from '../data/site'
 import { readChoice, saveChoice, clearChoice, applyConsent } from '../lib/consent'
 import { useSeo, graph } from '../hooks/useSeo'
 
-const LAST_UPDATED = 'April 2026'
+const LAST_UPDATED = 'December 2026'
 
 export default function Legal({ which }) {
   const page = which === 'terms' ? TERMS : PRIVACY
@@ -108,6 +108,15 @@ const PRIVACY = {
         'If you say yes, we use Google Analytics. It sets a cookie and records which pages you open, roughly how long you stay, the rough area you are in (worked out from your IP address, which is shortened before it is stored) and what device and browser you are on. We look at it for one reason: to see which pages are actually helping students, so we know what to write more of.',
         'Your answer is saved in your browser so you are not asked again on every visit. You can change it whenever you like, using the buttons at the bottom of this page. Clearing your browser data clears it too, and you will simply be asked again next time.',
         'We do not run ads, we do not build a profile of you, and we do not share anything with advertisers. The advertising and personalisation features in Google Analytics are switched off.',
+      ],
+    },
+    {
+      h: 'If you use the IELTS practice',
+      p: [
+        'You do not need an account, and we do not ask for your name. Reading, listening and words work inside your browser and nothing you answer there is sent to us.',
+        'When you ask the AI teacher to mark an essay or a spoken answer, or when you ask it a question, your text or your recording goes through our website to Groq, an AI company in the United States. Groq turns speech into text, works out the marks and sends them back to you. We do not save your essay, your recording or your chat.',
+        'Groq says it does not use this data to train AI models and does not normally keep it, but it may store it for up to 30 days to solve errors or stop misuse. Please do not write or say your full name, phone number, CNIC or passport number there.',
+        'Your browser remembers the band you chose and how many times you used the teacher today, and keeps an unfinished essay until you close the tab. The microphone only works after you allow it, and only while you are recording.',
       ],
     },
     {

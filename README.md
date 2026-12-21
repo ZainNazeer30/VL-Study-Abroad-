@@ -65,6 +65,27 @@ Environment variables:
 To use Formspree instead, set `FORMS.endpoint` in `src/data/site.js` and add `https://formspree.io` to
 `connect-src` and `form-action` in the Content-Security-Policy.
 
+### IELTS practice and the AI teacher
+
+`/ielts-practice` has reading, listening, writing, speaking, words and a chat. Reading, listening and words
+work without any service. Marking and the chat go through `api/tutor.js` to [Groq](https://console.groq.com).
+
+| Name           | Value                                                                          |
+| -------------- | ------------------------------------------------------------------------------ |
+| `GROQ_API_KEY` | Free key from console.groq.com/keys. Never commit it or show it in the browser |
+| `GROQ_MODELS`  | Optional. Other models, separated by commas, if Groq retires one               |
+
+For `npm run dev`, copy `.env.example` to `.env.local` and put the key there.
+
+- Plan for 100 free requests a day for each model. Groq's documents still listed 1,000 in December 2026,
+  but a cut to 100 from 14 December was reported. Your real limits are at console.groq.com/settings/limits.
+- `lib/tutor.js` tries three models in turn, and each student gets 3 essays, 6 spoken answers and 15 questions a day.
+- The questions, answers and words are in `src/data/ielts.js`. Write your own: real IELTS papers and
+  Cambridge books are copyrighted.
+- After changing a listening script or a speaking question, record it again with
+  `scripts/make-ielts-audio.py`.
+- `npm run check-tutor` tests the server code without a key.
+
 ### Analytics
 
 Google Analytics loads from `public/js/analytics.js` with Consent Mode defaulting to denied.

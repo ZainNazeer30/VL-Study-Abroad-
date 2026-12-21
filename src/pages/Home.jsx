@@ -19,6 +19,15 @@ const GUIDES = [
   'italy-vs-france-for-pakistani-students',
 ].map((slug) => POST_BY_SLUG[slug])
 
+const IELTS_PARTS = [
+  ['reading', 'Reading', '3 texts, 24 questions'],
+  ['listening', 'Listening', '3 recordings'],
+  ['writing', 'Writing', 'Your essay, marked'],
+  ['speaking', 'Speaking', 'Answer with your voice'],
+  ['words', 'Words', '36 words with Urdu'],
+  ['teacher', 'Ask the teacher', 'Any question about English'],
+]
+
 export default function Home() {
   useSeo(
     'Study in Italy & France from Pakistan | VL Study Abroad Consultants',
@@ -115,6 +124,33 @@ export default function Home() {
             ))}
             .
           </p>
+        </Container>
+      </section>
+
+      <section className="section pt-0!">
+        <Container>
+          <div className="ielts-teaser">
+            <div>
+              <h2>Practise IELTS here for free</h2>
+              <p>
+                Choose band 5, 6 or 7 and start. An AI teacher marks your writing and speaking and shows you
+                what to correct.
+              </p>
+              <Link to="/ielts-practice" className="btn-primary">
+                Start to practise
+              </Link>
+            </div>
+            <ul>
+              {IELTS_PARTS.map(([id, name, text]) => (
+                <li key={id}>
+                  <Link to={`/ielts-practice#${id}`}>
+                    <b>{name}</b>
+                    <span>{text}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
         </Container>
       </section>
 
