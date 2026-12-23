@@ -11,11 +11,11 @@ import { IMAGES } from '../data/images'
 import { POST_BY_SLUG } from '../data/blog'
 import { COUNTRY_PANELS, HOME_FAQS, SOURCES } from '../data/home'
 import { useSeo, graph, absolute, faqSchema } from '../hooks/useSeo'
-import { FOUNDERS } from '../data/about'
 import { useChoice, withChoice } from '../lib/choice'
 import { whatsappLink } from '../lib/whatsapp'
 import { WhatsAppIcon } from '../components/icons'
 import DecisionGuide from '../components/DecisionGuide'
+import CoachAvatar from '../components/ielts/CoachAvatar'
 
 const GUIDES = [
   'dsu-scholarship-italy-for-pakistani-students',
@@ -24,13 +24,14 @@ const GUIDES = [
   'italy-vs-france-for-pakistani-students',
 ].map((slug) => POST_BY_SLUG[slug])
 
-const IELTS_PARTS = [
-  ['reading', 'Reading'],
-  ['listening', 'Listening'],
-  ['writing', 'Writing'],
-  ['speaking', 'Speaking'],
-  ['words', 'Words'],
-  ['teacher', 'Ask the teacher'],
+// Only what the coach really does (tested in scripts/check-ux.mjs).
+const COACH_FEATURES = [
+  'Speak with the AI coach',
+  'Hear its answers out loud',
+  'Get grammar corrections',
+  'Get explanations in Urdu or Roman Urdu',
+  'Practise IELTS speaking and a mock test',
+  'No registration',
 ]
 
 export default function Home() {
@@ -60,14 +61,14 @@ export default function Home() {
     <div>
       <CityPicker>
         <div className="hero-copy">
-          <h1>Find universities in Italy and France that fit your marks and budget</h1>
+          <h1>Your journey to studying in Italy or France starts here</h1>
           <p className="cities-lead">
-            Applying from Pakistan? Talk to Kashan or Umer about suitable courses, scholarship options and
-            what your first year could cost.
+            Explore universities, discover scholarships and understand your study costs, with personal
+            guidance for students from Pakistan.
           </p>
           <div className="actions">
             <Link to={withChoice('/contact', choice)} className="btn-primary">
-              Book a free 30-minute call
+              Book a free consultation
             </Link>
             <a
               href={whatsappLink('/', choice)}
@@ -76,30 +77,14 @@ export default function Home() {
               className="btn-secondary on-photo"
             >
               <WhatsAppIcon className="h-5 w-5" />
-              Ask on WhatsApp
+              Chat on WhatsApp
             </a>
           </div>
           <ul className="hero-assure">
-            <li>Online across Pakistan</li>
-            <li>Urdu available</li>
-            <li>No obligation after the first call</li>
+            <li>Free 30-minute consultation</li>
+            <li>Available across Pakistan</li>
+            <li>English and Urdu support</li>
           </ul>
-        </div>
-        <div className="hero-people">
-          <ul>
-            {FOUNDERS.map((f) => (
-              <li key={f.key}>
-                <Img image={IMAGES[f.image]} className="hero-person" sizes="64px" />
-                <span>
-                  <b>{f.name}</b>
-                  {f.role}
-                </span>
-              </li>
-            ))}
-          </ul>
-          <Link to="/about" className="link on-navy">
-            Meet the counsellors
-          </Link>
         </div>
       </CityPicker>
 
@@ -204,23 +189,34 @@ export default function Home() {
 
       <People />
 
-      <section className="section">
+      <section className="section" aria-labelledby="coach-promo-title">
         <Container>
-          <div className="ielts-mini">
-            <div>
-              <h2>Free IELTS practice</h2>
+          <div className="coach-promo">
+            <CoachAvatar state="idle" className="coach-promo-avatar" />
+            <div className="coach-promo-copy">
+              <h2 id="coach-promo-title">Want to improve your English before studying abroad?</h2>
               <p>
-                Practise for band 5, 6 or 7 on our site. Reading, listening and words are open to everyone,
-                and an AI teacher gives an estimated band for writing and speaking.
+                Have real English conversations with our AI coach, practise IELTS speaking and get feedback at
+                your own pace.
+              </p>
+              <ul className="coach-promo-list">
+                {COACH_FEATURES.map((f) => (
+                  <li key={f}>{f}</li>
+                ))}
+              </ul>
+              <div className="actions">
+                <Link to="/ielts-practice#talk" className="btn-dark">
+                  Start free AI speaking practice
+                </Link>
+                <Link to="/ielts-practice" className="link">
+                  See all IELTS practice
+                </Link>
+              </div>
+              <p className="coach-promo-note">
+                The coach is an AI, not a person or an IELTS examiner. Voice needs a browser with a
+                microphone; you can always type instead.
               </p>
             </div>
-            <ul aria-label="IELTS practice activities">
-              {IELTS_PARTS.map(([id, name]) => (
-                <li key={id}>
-                  <Link to={`/ielts-practice#${id}`}>{name}</Link>
-                </li>
-              ))}
-            </ul>
           </div>
         </Container>
       </section>

@@ -346,9 +346,13 @@ function RequestForm({ which, country }) {
     submit,
     sending,
     error,
-    invalid,
+    fieldErrors,
     done: sent,
-  } = useLeadForm(`${country} consultation request`, { name: '', phone: '', program: '' })
+  } = useLeadForm(
+    `${country} consultation request`,
+    { name: '', phone: '', program: '' },
+    { idFor: (key) => `${which}-${key}` },
+  )
 
   const onSubmit = async (e) => {
     e.preventDefault()
@@ -385,8 +389,8 @@ function RequestForm({ which, country }) {
                 onChange={setField('name')}
                 autoComplete="name"
                 required
-                invalid={invalid.includes('name')}
-                error={invalid.includes('name') ? error : ''}
+                invalid={Boolean(fieldErrors.name)}
+                error={fieldErrors.name}
               />
               <Field
                 id={`${which}-phone`}
@@ -398,8 +402,8 @@ function RequestForm({ which, country }) {
                 inputMode="tel"
                 autoComplete="tel"
                 required
-                invalid={invalid.includes('phone')}
-                error={invalid.includes('phone') ? error : ''}
+                invalid={Boolean(fieldErrors.phone)}
+                error={fieldErrors.phone}
               />
               <Field
                 id={`${which}-program`}

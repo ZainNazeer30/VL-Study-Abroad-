@@ -31,7 +31,7 @@ async function test(name, fn) {
     await fn()
     results.push(`ok   ${name}`)
   } catch (e) {
-    results.push(`FAIL ${name}\n     ${String(e.message).split('\n').slice(0, 3).join('\n     ')}`)
+    results.push(`FAIL ${name}\n     ${String(e.message).split('\n').slice(0, 14).join('\n     ')}`)
   }
 }
 
@@ -54,24 +54,22 @@ await test('home: Paris shows Sciences Po, scope of the date, and no Bologna tot
   await ctx.close()
 })
 
-await test('home: France + Bachelor in the calendar gives no open round and keeps Sciences Po in the planner', async () => {
-  // and then the planner says it has no tuition figure instead of a total
+await test('home: France + Bachelor in the calendar shows only Sciences Po, through its own Bachelor round', async () => {
   const { ctx, p } = await ctxAt(1440, { consent: true })
   await p.goto(BASE + '/', { waitUntil: 'networkidle' })
   await p.getByRole('button', { name: 'Paris' }).click()
   const cal = p.locator('#open-now')
   await cal.getByText('Bachelor', { exact: true }).click()
   await cal.getByText('France', { exact: true }).click()
-  assert.match(await cal.innerText(), /No confirmed open round/)
-  assert.match(
-    await p.locator('.ticket').innerText(),
-    /Bachelor applications[\s\S]*Dates pending confirmation/,
-  )
-  // Sciences Po now has its 2026/27 non-EU fee, so the planner counts it
+  const text = await cal.innerText()
+  assert.match(text, /Sciences Po/)
+  assert.doesNotMatch(text, /21 Feb/) // the Master date never shows for a Bachelor
+  assert.match(await p.locator('.ticket').innerText(), /Bachelor applications[\s\S]*Open until 1 Mar/)
+  // Sciences Po has published 2027/28, the year a September 2027 student pays
   const planner = await p.locator('.planner').innerText()
   assert.match(planner, /Sciences Po, Bachelor/)
-  assert.match(planner, /€14,900/)
-  assert.doesNotMatch(planner, /No tuition figure for this choice/)
+  assert.match(planner, /€15,090/)
+  assert.match(planner, /Tuition for 2027\/28/)
   await ctx.close()
 })
 
@@ -114,19 +112,21 @@ await test('planner: browser back keeps the chosen university', async () => {
 })
 
 // ---------- Directory ----------
-await test('directory: France + Bachelor + open gives the honest empty state, Show all dates keeps the filters', async () => {
+await test('directory: France + Bachelor + Engineering + open gives the honest empty state, Show all dates keeps the filters', async () => {
   const { ctx, p } = await ctxAt(1440, { consent: true })
   await p.goto(BASE + '/universities', { waitUntil: 'networkidle' })
   await p.selectOption('#filter-country', 'France')
   await p.selectOption('#filter-level', 'Bachelor')
+  await p.selectOption('#filter-subject', 'Engineering')
   await p.getByRole('button', { name: 'Open for applications now' }).click()
   assert.match(await p.locator('#uni-count').innerText(), /^0 universities/)
   await p.getByText('No confirmed open round matches your selection.').waitFor()
   await p.getByRole('button', { name: 'Show all dates' }).click()
   assert.equal(await p.locator('#filter-country').inputValue(), 'France')
   assert.equal(await p.locator('#filter-level').inputValue(), 'Bachelor')
-  // Sorbonne, Grenoble, Lyon, Côte d'Azur and Sciences Po teach Bachelors in France
-  assert.match(await p.locator('#uni-count').innerText(), /^5 universities/)
+  assert.equal(await p.locator('#filter-subject').inputValue(), 'Engineering')
+  // Grenoble teaches Engineering Bachelors in France; its date is not confirmed
+  assert.match(await p.locator('#uni-count').innerText(), /^1 university/)
   await ctx.close()
 })
 
@@ -167,7 +167,7 @@ await test('detail page: one status for each degree', async () => {
   const { ctx, p } = await ctxAt(1440, { consent: true })
   await p.goto(BASE + '/universities/sciences-po', { waitUntil: 'networkidle' })
   const proof = await p.locator('.hero-proof').innerText()
-  assert.match(proof, /Bachelor: Dates pending confirmation/)
+  assert.match(proof, /Bachelor: Open until 1 Mar/)
   assert.match(proof, /Master: Open until 21 Feb/)
   assert.match(await p.locator('#dates').innerText(), /official page gives the closing time/i)
   await ctx.close()
@@ -197,8 +197,14 @@ await test('apply: honest wording, prefilled from the page, mocked success shows
   assert.equal(await p.locator('#level').inputValue(), 'Bachelor')
   await p.getByText('Sciences Po').waitFor()
   await p.getByRole('button', { name: 'Continue' }).click()
-  assert.match(await p.locator('#form-error').innerText(), /your name and a phone number/)
+  // One message under each field, none repeated under the button, focus on the first
+  assert.equal(await p.locator('#name-error').innerText(), 'Please add your name.')
+  assert.equal(await p.locator('#phone-error').innerText(), 'Please add a phone or WhatsApp number.')
+  assert.equal((await p.locator('#form-error').innerText()).trim(), '')
   assert.equal(await p.locator('#name').getAttribute('aria-invalid'), 'true')
+  assert.match(await p.locator('#name').getAttribute('aria-describedby'), /name-error/)
+  await p.waitForTimeout(200)
+  assert.equal(await p.evaluate(() => document.activeElement.id), 'name')
   await p.fill('#name', 'Test Student')
   await p.fill('#phone', '03001234567')
   await p.getByRole('button', { name: 'Continue' }).click()
@@ -282,15 +288,25 @@ await test('contact: month, Pakistan time, radio groups, summary and honest requ
 })
 
 // ---------- P1-01, P1-02, P1-04 ----------
-await test('hero: counsellors, call and WhatsApp reachable without the city picker; links carry the choice', async () => {
+await test('hero: no counsellors, consultation and WhatsApp reachable at once; links carry the choice', async () => {
   const { ctx, p } = await ctxAt(1440, { consent: true })
   await p.goto(BASE + '/', { waitUntil: 'networkidle' })
   const intro = p.locator('.cities-intro')
-  assert.match(await intro.innerText(), /Kashan Nazeer[\s\S]*Umer Sattar/)
-  assert.match(await intro.innerText(), /Urdu available/)
-  const call = intro.getByRole('link', { name: 'Book a free 30-minute call' })
+  const text = await intro.innerText()
+  assert.match(text, /Your journey to studying in Italy or France starts here/)
+  assert.match(
+    text,
+    /Free 30-minute consultation[\s\S]*Available across Pakistan[\s\S]*English and Urdu support/,
+  )
+  assert.doesNotMatch(text, /Kashan|Umer|Meet the counsellors/)
+  assert.equal(
+    await p.locator('.cities .hero-person, .cities-intro img').count(),
+    0,
+    'photos of people in the hero',
+  )
+  const call = intro.getByRole('link', { name: 'Book a free consultation' })
   assert.equal(await call.getAttribute('href'), '/contact')
-  const wa = await intro.getByRole('link', { name: 'Ask on WhatsApp' }).getAttribute('href')
+  const wa = await intro.getByRole('link', { name: 'Chat on WhatsApp' }).getAttribute('href')
   assert.match(wa, /^https:\/\/wa\.me\/923215208625\?text=/)
   await p.getByRole('button', { name: 'Paris' }).click()
   assert.equal(
@@ -298,12 +314,17 @@ await test('hero: counsellors, call and WhatsApp reachable without the city pick
     '/contact?destination=France&university=Sciences+Po&intake=Sep+2027',
   )
   const wa2 = decodeURIComponent(
-    await intro.getByRole('link', { name: 'Ask on WhatsApp' }).getAttribute('href'),
+    await intro.getByRole('link', { name: 'Chat on WhatsApp' }).getAttribute('href'),
   )
   assert.match(wa2, /at Sciences Po for September 2027/)
   assert.doesNotMatch(wa2, /marks/)
   const box = await call.boundingBox()
   assert.ok(box.y + box.height < 900, 'call button in the first screen')
+  // The founders are still introduced lower down and on the About page.
+  assert.match(await p.locator('main').innerText(), /Kashan Nazeer[\s\S]*Umer Sattar/)
+  await p.goto(BASE + '/about', { waitUntil: 'networkidle' })
+  await p.locator('main').getByText('Umer Sattar').first().waitFor()
+  assert.match(await p.locator('main').innerText(), /Kashan Nazeer[\s\S]*Umer Sattar/)
   await ctx.close()
 })
 
@@ -474,13 +495,17 @@ await test('FIX-02 phone: short, long and fake numbers get a clear message and a
     await p.getByRole('button', { name: 'Request this call time' }).click()
     await p.waitForTimeout(150)
     assert.equal(await p.locator('#booking-phone').getAttribute('aria-invalid'), 'true', bad)
-    assert.ok((await p.locator('#form-error').innerText()).length > 10, `message for ${bad}`)
-    // and the same message right under the phone box
+    // The message appears once, under the phone box, and the box gets the focus
+    assert.ok((await p.locator('#booking-phone-error').innerText()).length > 10, `message for ${bad}`)
+    assert.equal((await p.locator('#form-error').innerText()).trim(), '', `no second copy for ${bad}`)
     assert.equal(
-      await p.locator('#booking-phone-error').innerText(),
-      await p.locator('#form-error').innerText(),
-      `message under the box for ${bad}`,
+      await p
+        .locator('main')
+        .getByText(await p.locator('#booking-phone-error').innerText())
+        .count(),
+      1,
     )
+    assert.equal(await p.evaluate(() => document.activeElement.id), 'booking-phone')
     assert.equal(await p.locator('#booking-phone').inputValue(), bad, `kept as typed: ${bad}`)
   }
   assert.equal(seen.length, 0, 'nothing sent with a bad number')
@@ -538,12 +563,14 @@ await test('FIX-05/06 cookie bar: 30% of a 320x568 screen at most, plain words, 
   await ctx.close()
 })
 
-await test('FIX-07 Sciences Po: 2026/27 non-EU fees on the home page, its page and the scholarship page', async () => {
+await test('Sciences Po: 2027/28 non-EU fees, earlier year labelled, on its page, the home page and the scholarship page', async () => {
   const { ctx, p } = await ctxAt(1440, { consent: true })
   await p.goto(BASE + '/universities/sciences-po', { waitUntil: 'networkidle' })
   const main = await p.locator('main').innerText()
-  assert.match(main, /€14,900 a year/)
-  assert.match(main, /€20,640 a year/)
+  assert.match(main, /€15,090 a year/)
+  assert.match(main, /€20,900 a year/)
+  assert.match(main, /Amounts are for 2027\/28/)
+  assert.match(main, /For 2026\/27 it was €14,900 and €20,640/)
   assert.match(main, /where your parents pay tax/)
   assert.doesNotMatch(main, /scale that follows family income/)
   assert.ok(
@@ -568,7 +595,12 @@ await test('FIX-08 planner: Eiffel shown as separate cases, never as a promise',
   const t = await planner.innerText()
   assert.match(t, /Without a scholarship\s*€17,570/)
   assert.match(t, /With Eiffel, still paying tuition\s*€3,170/)
-  assert.match(t, /With Eiffel and tuition waived/)
+  assert.match(t, /With Eiffel and enrolment fees waived\s*€0/)
+  assert.doesNotMatch(t, /Nothing more/)
+  assert.match(t, /Flights, visa costs, the deposit for a room and personal spending still have to be paid/)
+  assert.match(t, /does not become free/)
+  assert.match(t, /starting only once you have arrived/)
+  assert.match(t, /money of your own for the first months/)
   assert.match(t, /Confirm it with the university/)
   assert.match(t, /never certain/)
   // Sciences Po sets its own fees, so there is no waived case
@@ -579,8 +611,8 @@ await test('FIX-08 planner: Eiffel shown as separate cases, never as a promise',
     .check()
     .catch(() => {})
   const s = await planner.innerText()
-  assert.doesNotMatch(s, /With Eiffel and tuition waived/)
-  assert.match(s, /do not count on a fee waiver/)
+  assert.doesNotMatch(s, /fees waived/)
+  assert.match(s, /does not assume any fee waiver/)
   await ctx.close()
 })
 
@@ -659,7 +691,7 @@ await test('analytics: no event before Accept; after Accept a lead is counted on
   const ev = await named()
   assert.deepEqual(
     ev.map((e) => e[1]),
-    ['contact_click', 'form_start', 'generate_lead'],
+    ['contact_click', 'form_begin', 'generate_lead'],
   )
   assert.equal(ev[0][2].method, 'phone')
   assert.equal(ev[2][2].form, 'consultation')
@@ -704,6 +736,361 @@ await test('profile form: Back keeps what was typed; Decline keeps analytics off
   assert.equal(q.filter((e) => e[0] === 'event').length, 0, 'no events after Decline')
   assert.equal((await ctx.cookies()).filter((c) => /^_ga/.test(c.name)).length, 0, 'no analytics cookie')
   await ctx.close()
+})
+
+// ---------- Third QA round ----------
+const sent = (p) => {
+  const seen = []
+  p.route('**/api/submit', async (r) => {
+    seen.push(r.request().postDataJSON())
+    r.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":true}' })
+  })
+  return seen
+}
+const applyToEnd = async (p) => {
+  if (!(await p.locator('#name').inputValue())) await p.fill('#name', 'Test Student')
+  if (!(await p.locator('#phone').inputValue())) await p.fill('#phone', '03001234567')
+  await p.getByRole('button', { name: 'Continue' }).click()
+  await p.getByRole('button', { name: 'Skip this step' }).click()
+  await p.getByRole('button', { name: 'Request my free profile review' }).click()
+  await p.locator('.apply-done h2').waitFor()
+}
+
+await test('T2 Sciences Po page → profile review → Italy: Sciences Po is not sent as the choice', async () => {
+  const { ctx, p } = await ctxAt(390, { consent: true })
+  const seen = sent(p)
+  await p.goto(BASE + '/universities/sciences-po', { waitUntil: 'networkidle' })
+  await p.getByRole('link', { name: 'Request a profile review' }).first().click()
+  await p.waitForURL(/\/apply\?/)
+  assert.equal(await p.locator('#country').inputValue(), 'France')
+  await p.getByText('University you are interested in: Sciences Po').waitFor()
+  await p.selectOption('#country', 'Italy')
+  await p.locator('[data-note="choice"]').getByText('Sciences Po is in France, so we removed it').waitFor()
+  assert.equal(await p.getByText('University you are interested in').count(), 0)
+  assert.doesNotMatch(decodeURIComponent(p.url()), /Sciences Po/)
+  assert.match(p.url(), /destination=Italy/)
+  await applyToEnd(p)
+  assert.equal(seen.length, 1)
+  assert.equal(seen[0].country, 'Italy')
+  assert.ok(!seen[0].university, 'no university sent as the choice')
+  assert.equal(seen[0].viewedUniversity, 'Sciences Po')
+  await ctx.close()
+})
+
+await test('T2 Italy + Bologna → France on the booking form; Not sure yet; Remove; bad address', async () => {
+  const { ctx, p } = await ctxAt(390, { consent: true })
+  const seen = sent(p)
+  await p.goto(BASE + '/contact?destination=Italy&university=University%20of%20Bologna', {
+    waitUntil: 'networkidle',
+  })
+  await p.getByText('About: University of Bologna').first().waitFor()
+  await p.selectOption('#booking-country', 'France')
+  await p.getByText('University of Bologna is in Italy, so we removed it').waitFor()
+  await p.getByRole('radio', { name: 'Thursday 24 December 2026' }).click()
+  await p.getByRole('radio', { name: '10:00 am' }).click()
+  await p.fill('#booking-name', 'Test Student')
+  await p.fill('#booking-phone', '03001234567')
+  await p.getByRole('button', { name: 'Request this call time' }).click()
+  await p.getByText('Your consultation request has been received.').waitFor()
+  assert.equal(seen[0].country, 'France')
+  assert.ok(!seen[0].university)
+  assert.equal(seen[0].viewedUniversity, 'University of Bologna')
+
+  // A country chosen, then "Not sure yet"
+  await p.goto(BASE + '/apply?destination=France&university=Sciences%20Po', { waitUntil: 'networkidle' })
+  await p.getByText('University you are interested in: Sciences Po').waitFor()
+  await p.selectOption('#country', 'Not sure yet')
+  await p.getByText('You are not sure of the country yet, so we removed Sciences Po').waitFor()
+
+  // Remove the university, then continue
+  await p.goto(BASE + '/apply?destination=France&university=Sciences%20Po', { waitUntil: 'networkidle' })
+  await p.getByRole('button', { name: 'Remove Sciences Po' }).click()
+  assert.doesNotMatch(decodeURIComponent(p.url()), /Sciences Po/)
+  await applyToEnd(p)
+  assert.ok(!seen.at(-1).university)
+  assert.equal(seen.at(-1).country, 'France')
+  assert.equal(seen.at(-1).viewedUniversity, 'Sciences Po')
+
+  // A contradictory address: the university decides the country, and a degree it lacks is cleared
+  await p.goto(
+    BASE + '/contact?destination=Italy&degree=Bachelor&university=Universit%C3%A9%20Paris-Saclay',
+    {
+      waitUntil: 'networkidle',
+    },
+  )
+  await p.getByText('About: Université Paris-Saclay').first().waitFor()
+  assert.equal(await p.locator('#booking-country').inputValue(), 'France')
+  assert.equal(await p.locator('#booking-level').inputValue(), '')
+  await ctx.close()
+})
+
+await test('T2 change destination, then Back and Forward: the old university does not come back', async () => {
+  const { ctx, p } = await ctxAt(390, { consent: true })
+  await p.goto(BASE + '/universities/sciences-po', { waitUntil: 'networkidle' })
+  await p.getByRole('link', { name: 'Request a profile review' }).first().click()
+  await p.waitForURL(/\/apply\?/)
+  await p.selectOption('#country', 'Italy')
+  await p.waitForTimeout(200)
+  await p.goBack()
+  await p.waitForURL(/sciences-po$/)
+  await p.goForward()
+  await p.waitForURL(/\/apply/)
+  await p.locator('#country').waitFor()
+  await p.waitForTimeout(300)
+  assert.equal(await p.locator('#country').inputValue(), 'Italy')
+  assert.equal(await p.getByText('University you are interested in').count(), 0)
+  await ctx.close()
+})
+
+await test('T3 analytics: no request to Google before an answer, after Decline, or after withdrawing', async () => {
+  const google = []
+  const { ctx, p } = await ctxAt(390)
+  await ctx.unroute(/unsplash|googletagmanager|google-analytics|vercel|accounts\.google/)
+  await ctx.route(/unsplash|vercel|accounts\.google/, (r) => r.abort())
+  await ctx.route(/googletagmanager\.com|google-analytics\.com|analytics\.google\.com/, (r) => {
+    google.push(r.request().url())
+    // A stand-in for Google's script, so nothing leaves this computer.
+    r.fulfill({
+      status: 200,
+      contentType: 'text/javascript',
+      body: 'window.__gtagLoaded=(window.__gtagLoaded||0)+1',
+    })
+  })
+  // Not answered yet
+  await p.goto(BASE + '/', { waitUntil: 'networkidle' })
+  assert.deepEqual(google, [], 'nothing before an answer')
+  // Declined, then using the profile form
+  await p.getByRole('button', { name: 'Decline' }).click()
+  await p.goto(BASE + '/apply', { waitUntil: 'networkidle' })
+  await p.selectOption('#country', 'Italy')
+  await p.fill('#name', 'Test Student')
+  await p.getByRole('button', { name: 'Continue' }).click()
+  assert.deepEqual(google, [], 'nothing after Decline')
+  assert.equal((await ctx.cookies()).filter((c) => /^_ga/.test(c.name)).length, 0)
+  assert.equal(await p.evaluate(() => window['ga-disable-G-T871688R35']), true)
+  assert.equal(await p.evaluate(() => localStorage.getItem('vl-cookie-choice')), 'declined')
+  // Accept on the privacy page: Google's script is loaded once, and this page is counted
+  await p.goto(BASE + '/privacy', { waitUntil: 'networkidle' })
+  await p.getByRole('button', { name: 'Allow measurement' }).click()
+  await p.waitForTimeout(300)
+  assert.equal(google.filter((u) => u.includes('gtag/js')).length, 1, 'loaded once after Accept')
+  assert.equal(await p.evaluate(() => window['ga-disable-G-T871688R35']), false)
+  // A later page load: still loaded once only, not twice
+  await p.goto(BASE + '/italy', { waitUntil: 'networkidle' })
+  assert.equal(await p.evaluate(() => document.querySelectorAll('script[src*="gtag/js"]').length), 1)
+  // Withdraw: stopped, cookies removed, no further events queued
+  await p.goto(BASE + '/privacy', { waitUntil: 'networkidle' })
+  await ctx.addCookies([{ name: '_ga', value: 'GA1.1.123.456', url: BASE }])
+  const before = google.length
+  await p.getByRole('button', { name: 'Turn measurement off' }).click()
+  await p.waitForTimeout(200)
+  assert.equal(await p.evaluate(() => window['ga-disable-G-T871688R35']), true)
+  const consent = await p.evaluate(() =>
+    (window.dataLayer || [])
+      .map((a) => Array.from(a))
+      .filter((e) => e[0] === 'consent')
+      .at(-1),
+  )
+  assert.equal(consent[2].analytics_storage, 'denied')
+  assert.equal((await ctx.cookies()).filter((c) => /^_ga/.test(c.name)).length, 0, 'cookies removed')
+  const queued = await p.evaluate(() => (window.dataLayer || []).length)
+  await p.goto(BASE + '/contact', { waitUntil: 'networkidle' })
+  assert.equal(google.length, before, 'no request after withdrawing')
+  assert.equal(
+    await p.evaluate(() => (window.dataLayer || []).filter((a) => a[0] === 'event').length),
+    0,
+    'no events on the next page',
+  )
+  assert.ok(queued > 0)
+  await ctx.close()
+})
+
+await test('T5 booking buttons carry the page context: sticky bar, menu, team card, article', async () => {
+  const expect = [
+    ['/italy', /destination=Italy/],
+    ['/france', /destination=France/],
+    ['/universities/sciences-po', /destination=France&university=Sciences(\+|%20)Po/],
+    [
+      '/universities/university-of-bologna',
+      /destination=Italy&university=University(\+|%20)of(\+|%20)Bologna/,
+    ],
+    ['/scholarships', /topic=scholarships/],
+    ['/universities/masters', /degree=Master/],
+    [
+      '/blog/eiffel-scholarship-france-for-pakistani-students',
+      /destination=France&degree=Master.*topic=scholarships/,
+    ],
+  ]
+  const phone = await ctxAt(390, { consent: true })
+  const desk = await ctxAt(1440, { consent: true })
+  for (const [path, re] of expect) {
+    await phone.p.goto(BASE + path, { waitUntil: 'networkidle' })
+    assert.match(
+      await phone.p.locator('.bottom-bar a[href^="/contact"]').getAttribute('href'),
+      re,
+      `sticky ${path}`,
+    )
+    await desk.p.goto(BASE + path, { waitUntil: 'networkidle' })
+    assert.match(
+      await desk.p.locator('header a[href^="/contact"]').first().getAttribute('href'),
+      re,
+      `nav ${path}`,
+    )
+  }
+  // The phone menu button too
+  await phone.p.goto(BASE + '/italy', { waitUntil: 'networkidle' })
+  await phone.p.getByRole('button', { name: 'Open menu' }).click()
+  assert.match(
+    await phone.p.locator('#mobile-menu a[href^="/contact"]').getAttribute('href'),
+    /destination=Italy/,
+  )
+  // A choice from the home page never contradicts the page: Paris chosen, then the Italy page
+  await phone.p.goto(BASE + '/', { waitUntil: 'networkidle' })
+  await phone.p.getByRole('button', { name: 'Paris' }).click()
+  await phone.p.goto(BASE + '/italy', { waitUntil: 'networkidle' })
+  const href = await phone.p.locator('.bottom-bar a[href^="/contact"]').getAttribute('href')
+  assert.match(href, /destination=Italy/)
+  assert.doesNotMatch(decodeURIComponent(href), /Sciences Po/)
+  // The booking form opens with that context, and it can be changed
+  await phone.p.locator('.bottom-bar a[href^="/contact"]').click()
+  await phone.p.waitForURL(/\/contact/)
+  assert.equal(await phone.p.locator('#booking-country').inputValue(), 'Italy')
+  await phone.p.selectOption('#booking-country', 'France')
+  assert.equal(await phone.p.locator('#booking-country').inputValue(), 'France')
+  await phone.ctx.close()
+  await desk.ctx.close()
+})
+
+await test('T6 all four forms: each message once, under its field, focus on the first problem', async () => {
+  const { ctx, p } = await ctxAt(375, { consent: true, height: 812 })
+  sent(p)
+  // 1 booking: day and time first
+  await p.goto(BASE + '/contact', { waitUntil: 'networkidle' })
+  await p.getByRole('button', { name: 'Request this call time' }).click()
+  await p.locator('#slot-error').getByText('Please pick a day first.').waitFor()
+  assert.equal(await p.evaluate(() => document.activeElement.closest('#day-group') !== null), true)
+  await p.getByRole('radio', { name: 'Thursday 24 December 2026' }).click()
+  await p.getByRole('button', { name: 'Request this call time' }).click()
+  await p.locator('#slot-error').getByText('Please pick a time.').waitFor()
+  await p.getByRole('radio', { name: '10:00 am' }).click()
+  await p.fill('#booking-phone', '0300 12')
+  await p.getByRole('button', { name: 'Request this call time' }).click()
+  await p.waitForTimeout(250)
+  assert.equal(await p.locator('#booking-name-error').innerText(), 'Please add your name.')
+  assert.equal(await p.evaluate(() => document.activeElement.id), 'booking-name')
+  assert.equal((await p.locator('#form-error').innerText()).trim(), '')
+  assert.equal(await p.locator('#booking-phone').inputValue(), '0300 12', 'entry kept')
+  await p.fill('#booking-name', 'Test Student')
+  await p.getByRole('button', { name: 'Request this call time' }).click()
+  await p.waitForTimeout(250)
+  assert.equal(await p.evaluate(() => document.activeElement.id), 'booking-phone')
+  const msg = await p.locator('#booking-phone-error').innerText()
+  assert.equal(await p.locator('main').getByText(msg, { exact: true }).count(), 1, 'shown once')
+  assert.match(await p.locator('#booking-phone').getAttribute('aria-describedby'), /booking-phone-error/)
+  // 2 profile form
+  await p.goto(BASE + '/apply', { waitUntil: 'networkidle' })
+  await p.getByRole('button', { name: 'Continue' }).click()
+  await p.waitForTimeout(250)
+  assert.equal(await p.evaluate(() => document.activeElement.id), 'country')
+  for (const id of ['country', 'name', 'phone']) assert.ok(await p.locator(`#${id}-error`).count(), id)
+  assert.equal((await p.locator('#form-error').innerText()).trim(), '')
+  // 3 and 4: the Italy and France forms
+  for (const which of ['italy', 'france']) {
+    await p.goto(BASE + `/${which}`, { waitUntil: 'networkidle' })
+    await p.fill(`#${which}-name`, 'Test Student')
+    await p.fill(`#${which}-phone`, '00000000000')
+    await p
+      .locator(`#${which}-phone`)
+      .locator('xpath=ancestor::form')
+      .getByRole('button', { name: 'Request a call' })
+      .click()
+    await p.waitForTimeout(250)
+    assert.equal(await p.evaluate(() => document.activeElement.id), `${which}-phone`)
+    const m = await p.locator(`#${which}-phone-error`).innerText()
+    assert.ok(m.length > 10)
+    assert.equal(await p.locator('main').getByText(m, { exact: true }).count(), 1, `${which} once`)
+    assert.equal(await p.locator(`#${which}-name`).inputValue(), 'Test Student')
+  }
+  await ctx.close()
+})
+
+await test('T7 DSU wording: timing, no "free", the waived case labelled', async () => {
+  const { ctx, p } = await ctxAt(1440, { consent: true })
+  await p.goto(BASE + '/', { waitUntil: 'networkidle' })
+  const planner = p.locator('.planner')
+  await planner.locator('select').selectOption({ label: 'University of Bologna' })
+  await planner.getByText('Master', { exact: true }).click()
+  await planner.getByRole('switch').check()
+  const t = await planner.innerText()
+  assert.match(t, /With DSU and tuition waived/)
+  assert.match(t, /paid in instalments/)
+  assert.match(t, /assumes your university waives tuition/)
+  assert.match(t, /not what the year costs/)
+  assert.doesNotMatch(t, /Nothing more/)
+  await ctx.close()
+})
+
+await test('T1 Émile Boutmy: not automatic, the financial information section, both deadlines', async () => {
+  const { ctx, p } = await ctxAt(1440, { consent: true })
+  await p.goto(BASE + '/scholarships', { waitUntil: 'networkidle' })
+  const card = p.locator('article.award', { hasText: 'Émile Boutmy' })
+  await card.locator('summary').click()
+  const t = await card.innerText()
+  assert.match(t, /It is not automatic/)
+  assert.match(t, /"Financial information" section/)
+  assert.match(t, /13 January 2027/)
+  assert.match(t, /18 October and 29 November 2026/)
+  assert.match(t, /not the admission deadline/)
+  const all = await p.locator('main').innerText()
+  assert.doesNotMatch(all, /Considered automatically/)
+  assert.doesNotMatch(all, /you should be considered/)
+  await p.goto(BASE + '/universities/sciences-po', { waitUntil: 'networkidle' })
+  assert.match(await p.locator('#scholarships').innerText(), /not automatic/)
+  await ctx.close()
+})
+
+await test('T12 every page and PDF answers, and no sideways scroll at 8 widths', async () => {
+  const pages = await fetch(BASE + '/sitemap.xml')
+    .then((r) => r.text())
+    .then((x) =>
+      [...x.matchAll(/<loc>https:\/\/www\.vlstudy\.online([^<]*)<\/loc>/g)].map((m) => m[1] || '/'),
+    )
+  const bad = []
+  for (const path of pages) {
+    const r = await fetch(BASE + path)
+    if (r.status !== 200) bad.push(`${r.status} ${path}`)
+  }
+  for (const pdf of [
+    'italy-student-visa-guide',
+    'france-student-visa-guide',
+    'scholarships-italy-france-guide',
+  ]) {
+    const r = await fetch(`${BASE}/guides/${pdf}.pdf`)
+    if (r.status !== 200 || !(r.headers.get('content-type') || '').includes('pdf')) bad.push(`pdf ${pdf}`)
+  }
+  assert.deepEqual(bad, [])
+  assert.ok(pages.length >= 37, `${pages.length} pages in the sitemap`)
+  const wide = []
+  for (const w of [320, 360, 375, 390, 430, 768, 1024, 1440]) {
+    const { ctx, p } = await ctxAt(w, { consent: true })
+    for (const path of [
+      '/',
+      '/italy',
+      '/france',
+      '/universities/sciences-po',
+      '/scholarships',
+      '/contact',
+      '/apply',
+      '/privacy',
+    ]) {
+      await p.goto(BASE + path, { waitUntil: 'domcontentloaded' })
+      await p.waitForTimeout(150)
+      const over = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth)
+      if (over > 0) wide.push(`${w} ${path} +${over}px`)
+    }
+    await ctx.close()
+  }
+  assert.deepEqual(wide, [])
 })
 
 await b.close()

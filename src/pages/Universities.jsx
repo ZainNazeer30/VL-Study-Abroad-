@@ -3,7 +3,15 @@ import { Link } from 'react-router-dom'
 import Faq from '../components/Faq'
 import Img from '../components/Img'
 import { inputClass, Container } from '../components/ui'
-import { UNIVERSITIES, SUBJECTS, LAST_REVIEWED, DATES_CHECKED, FEES_YEAR } from '../data/universities'
+import {
+  UNIVERSITIES,
+  SUBJECTS,
+  LAST_REVIEWED,
+  DATES_CHECKED,
+  FEES_YEAR,
+  feesYearOf,
+} from '../data/universities'
+import { SCIENCES_PO } from '../data/fees'
 import { IMAGES } from '../data/images'
 import { useSeo, graph, faqSchema, absolute } from '../hooks/useSeo'
 import { slugify } from '../lib/slug'
@@ -250,8 +258,8 @@ export default function Universities() {
             </label>
           )}
           <p className="m-0 mt-2 text-sm text-slate">
-            The tuition filter counts tuition only, for {FEES_YEAR}, and the whole fee range must fit. Rent
-            and living costs are extra.
+            The tuition filter counts tuition only, for {FEES_YEAR} (Sciences Po: {SCIENCES_PO.year}), and the
+            whole fee range must fit. Rent and living costs are extra.
           </p>
           <div className="mb-4 mt-4 flex flex-wrap items-center gap-x-5 gap-y-3">
             <button
@@ -309,8 +317,9 @@ export default function Universities() {
           )}
 
           <p className="source-note">
-            Dates and fees checked {DATES_CHECKED}. Fees are for {FEES_YEAR}. Marks and English rules reviewed{' '}
-            {LAST_REVIEWED}. All of them differ by course, so confirm yours on the official page.
+            Dates and fees checked {DATES_CHECKED}. Fees are for {FEES_YEAR}, except Sciences Po, which has
+            published {SCIENCES_PO.year}. Marks and English rules reviewed {LAST_REVIEWED}. All of them differ
+            by course, so confirm yours on the official page.
           </p>
         </Container>
       </section>
@@ -466,7 +475,7 @@ function Result({ u }) {
         <p className="m-0 mt-3 hidden lg:block">{u.subjects.join(', ')}</p>
       </div>
       <dl className="m-0 grid content-start gap-y-1.5 px-2 pb-3 sm:col-start-2 sm:px-0 sm:pr-4 lg:col-start-3 lg:pt-4">
-        <Detail label={`Fees ${FEES_YEAR}`}>
+        <Detail label={`Fees ${feesYearOf(u)}`}>
           {u.fees.length ? u.fees.map((x) => `${x.v} (${x.l})`).join('. ') : 'No single figure, see its page'}
         </Detail>
         <Detail label="Marks">{u.entry}</Detail>

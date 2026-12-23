@@ -58,7 +58,7 @@ export default {
 
     { h2: 'France: Sciences Po Émile Boutmy and university awards' },
     {
-      p: 'Sciences Po runs the Émile Boutmy scholarship for non EU students, which can be substantial and is awarded on a mix of academic strength and financial need. Many other French institutions run their own awards, and the grandes écoles in particular have funds that are not widely known outside their own websites.',
+      p: 'Sciences Po runs the Émile Boutmy scholarship for first-time applicants from outside the EU whose parents pay tax outside the EU. It lowers tuition and is awarded on merit to admitted students. It is not automatic: you ask for it in the "Financial information" section of the Sciences Po application, and its deadline comes before the admission deadline. For September 2027 that is 13 January 2027 for a Bachelor; the Master deadlines were in October and November 2026. Many other French institutions run their own awards, and the grandes écoles in particular have funds that are not widely known outside their own websites.',
     },
 
     { h2: 'France: CROUS housing, which is not a scholarship but behaves like one' },

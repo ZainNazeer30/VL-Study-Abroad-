@@ -5,12 +5,13 @@ import { FOUNDERS } from '../data/about'
 import { IMAGES } from '../data/images'
 import { CONTACT } from '../data/site'
 import { whatsappLink } from '../lib/whatsapp'
-import { useChoice, withChoice } from '../lib/choice'
+import { withChoice } from '../lib/choice'
+import { useCtaChoice } from '../hooks/useCtaChoice'
 
 /** The two founders and how to reach them. Closes the home, About and country pages. */
 export default function People() {
   const { pathname } = useLocation()
-  const { choice } = useChoice()
+  const choice = useCtaChoice()
   return (
     <section className="people on-navy">
       <div className="people-copy">

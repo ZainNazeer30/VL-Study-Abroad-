@@ -12,6 +12,7 @@ import { AUTHOR_BY_KEY } from '../data/about'
 import { useSeo, graph, absolute } from '../hooks/useSeo'
 import { slugify } from '../lib/slug'
 import { whatsappLink } from '../lib/whatsapp'
+import { pageChoice, withChoice } from '../lib/choice'
 
 export default function BlogPost() {
   const { slug } = useParams()
@@ -136,6 +137,12 @@ function Article({ post }) {
               >
                 Ask on WhatsApp
               </a>
+              <Link
+                to={withChoice('/contact', pageChoice(`/blog/${post.slug}`))}
+                className="link mt-3 block text-center"
+              >
+                Or book a free 30-minute call
+              </Link>
             </div>
           </aside>
         </Container>

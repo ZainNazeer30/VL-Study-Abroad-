@@ -36,20 +36,24 @@ function buildResult({ country, level, grade }) {
     if (strong && level !== 'Bachelor') {
       partial.push('the Eiffel scholarship (a monthly allowance, tuition is separate)')
     }
-    partial.push('an exemption from the higher non-EU fee')
+    partial.push('an exemption from the higher non-EU fee, which universities now give to few students')
   }
   if (strong && level === 'Master') fullyFunded.push('an Erasmus Mundus Joint Master')
+  // Never "you will get" or "you will be considered": most of these need their own application,
+  // and none is certain.
+  const careful =
+    'Most of these need their own application with its own deadline, and none of them is certain.'
   if (fullyFunded.length) {
     return {
-      title: 'A fully funded route may be open to you',
-      text: `Based on your answers, you should be considered for ${fullyFunded.join(' and ')}. ${
-        partial.length ? `You may also qualify for ${partial.join(' and ')} on top of that. ` : ''
-      }A counsellor can confirm the exact amounts and prepare the documents with you.`,
+      title: 'Worth checking: a fully funded route',
+      text: `From your answers, look into ${fullyFunded.join(' and ')}. ${
+        partial.length ? `Also worth a look: ${partial.join(' and ')}. ` : ''
+      }${careful} A counsellor can check the rules and dates with you.`,
     }
   }
   return {
-    title: 'You have options, though not full funding yet',
-    text: `Based on your answers you should be considered for ${partial.join(' and ') || 'a partial fee reduction'}. A counsellor can look at your full profile and check if a fully funded route opens up once we see your grades and documents.`,
+    title: 'Worth checking: options that lower the cost',
+    text: `From your answers, look into ${partial.join(' and ') || 'a partial fee reduction'}. ${careful} A counsellor can look at your full profile and tell you which routes are realistic.`,
   }
 }
 

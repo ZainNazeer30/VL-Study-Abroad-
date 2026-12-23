@@ -6,9 +6,10 @@ import { nextWorkingDays } from '../lib/nextWeekdays'
 import { useLeadForm, PHONE_HINT } from '../hooks/useLeadForm'
 import { whatsappLink } from '../lib/whatsapp'
 import { WhatsAppIcon, LinkedInIcon, MailIcon, ClockIcon, PhoneIcon } from '../components/icons'
-import { Link, useLocation } from 'react-router-dom'
+import { Link } from 'react-router-dom'
+import { useFormChoice } from '../hooks/useFormChoice'
+import { withChoice } from '../lib/choice'
 import Choices from '../components/Choices'
-import { choiceFromSearch, TOPICS } from '../lib/choice'
 import { methodText } from '../lib/methodText'
 import Faq from '../components/Faq'
 import { useSeo, faqSchema, graph, absolute } from '../hooks/useSeo'
@@ -121,39 +122,38 @@ export default function Contact() {
     submit,
     sending,
     error,
-    invalid,
+    fieldErrors,
     done: booked,
     markStarted,
-  } = useLeadForm('Consultation booking', {
-    name: '',
-    phone: '',
-    level: '',
-    country: '',
-    university: '',
-    topic: '',
-    method: 'WhatsApp call',
-  })
-  const { search } = useLocation()
+  } = useLeadForm(
+    'Consultation booking',
+    {
+      name: '',
+      phone: '',
+      level: '',
+      country: '',
+      university: '',
+      viewedUniversity: '',
+      topic: '',
+      method: 'WhatsApp call',
+    },
+    { idFor: (key) => `booking-${key}` },
+  )
 
-  // Study choices from the page the student came from (never personal details). They can change them.
-  useEffect(() => {
-    const c = choiceFromSearch(search)
-    if (!c.country && !c.degree && !c.university && !c.topic) return
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setValues((v) => ({
-      ...v,
-      level: c.degree || v.level,
-      country: c.country || v.country,
-      university: c.university || v.university,
-      topic: TOPICS[c.topic] || v.topic,
-    }))
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
+  // Study choices from the page the student came from (never personal details), kept consistent and
+  // kept in the address. The student can change or remove each one.
+  const { note: choiceNote, changeChoice, removeUniversity } = useFormChoice({ values, setValues, setField })
 
   const book = async (e) => {
     e.preventDefault()
     if (day < 0 || slot < 0) {
-      setSlotHint('Please pick a day and a time first.')
+      // Shown once, under the time buttons, and the focus goes to the group still to answer.
+      setSlotHint(day < 0 ? 'Please pick a day first.' : 'Please pick a time.')
+      const group = document.querySelector(day < 0 ? '#day-group' : '#time-group')
+      const first =
+        group?.querySelector('[role="radio"][tabindex="0"]') || group?.querySelector('[role="radio"]')
+      first?.focus({ preventScroll: true })
+      group?.scrollIntoView({ block: 'center' })
       return
     }
     if (submitted) return
@@ -217,7 +217,9 @@ export default function Contact() {
             </div>
             <div
               role="radiogroup"
+              id="day-group"
               aria-labelledby="day-label"
+              aria-describedby={slotHint ? 'slot-error' : undefined}
               onKeyDown={arrowKeys(DAYS.length, day, chooseDay)}
               className="grid grid-cols-3 gap-2 min-[560px]:grid-cols-6"
             >
@@ -251,7 +253,9 @@ export default function Contact() {
             </div>
             <div
               role="radiogroup"
+              id="time-group"
               aria-labelledby="time-label"
+              aria-describedby={slotHint ? 'slot-error' : undefined}
               onKeyDown={arrowKeys(SLOT_LABELS.length, slot, chooseSlot)}
               className="grid grid-cols-2 gap-2 min-[420px]:grid-cols-4"
             >
@@ -277,6 +281,12 @@ export default function Contact() {
                 )
               })}
             </div>
+
+            {slotHint && (
+              <p id="slot-error" className="m-0 mt-2.5 text-sm font-medium text-rust">
+                {slotHint}
+              </p>
+            )}
 
             <div className="mt-7 mb-3 text-xl font-bold text-navy">Your details</div>
             {booked && submitted ? (
@@ -307,7 +317,8 @@ export default function Contact() {
                     onChange={setField('name')}
                     autoComplete="name"
                     required
-                    invalid={invalid.includes('name')}
+                    invalid={Boolean(fieldErrors.name)}
+                    error={fieldErrors.name}
                     className="sm:flex-1"
                   />
                   <Field
@@ -320,8 +331,8 @@ export default function Contact() {
                     inputMode="tel"
                     autoComplete="tel"
                     required
-                    invalid={invalid.includes('phone')}
-                    error={invalid.includes('phone') ? error : ''}
+                    invalid={Boolean(fieldErrors.phone)}
+                    error={fieldErrors.phone}
                     className="sm:flex-1"
                   />
                 </div>
@@ -331,7 +342,7 @@ export default function Contact() {
                     label="Degree level (optional)"
                     prompt="Choose one"
                     value={values.level}
-                    onChange={setField('level')}
+                    onChange={changeChoice('level')}
                     options={['Bachelor', 'Master', 'PhD', 'Not sure yet']}
                   />
                   <SelectField
@@ -339,10 +350,15 @@ export default function Contact() {
                     label="Preferred destination (optional)"
                     prompt="Choose one"
                     value={values.country}
-                    onChange={setField('country')}
+                    onChange={changeChoice('country')}
                     options={['Italy', 'France', 'Either, advise me']}
                   />
                 </div>
+                {choiceNote && (
+                  <p className="m-0 mt-3 text-base text-ink" role="status" data-note="choice">
+                    {choiceNote}
+                  </p>
+                )}
                 {values.topic && (
                   <p className="m-0 mt-3 flex flex-wrap gap-x-3 text-base" data-chip="topic">
                     <span>
@@ -366,7 +382,8 @@ export default function Contact() {
                     <button
                       type="button"
                       className="link cursor-pointer"
-                      onClick={() => setValues((v) => ({ ...v, university: '' }))}
+                      aria-label={`Remove ${values.university}`}
+                      onClick={removeUniversity}
                     >
                       Remove
                     </button>
@@ -413,7 +430,7 @@ export default function Contact() {
               aria-live="polite"
               className="text-sm text-rust text-center mt-2.5 min-h-[1.2em]"
             >
-              {slotHint || error}
+              {error}
             </div>
           </div>
           <div>
@@ -534,7 +551,15 @@ export default function Contact() {
                 how to apply from Pakistan
               </Link>
               , or go straight to the{' '}
-              <Link to="/apply" className="link">
+              <Link
+                to={withChoice('/apply', {
+                  country: values.country,
+                  degree: values.level,
+                  university: values.university,
+                  topic: values.topic ? 'scholarships' : '',
+                })}
+                className="link"
+              >
                 free profile review
               </Link>{' '}
               if you would rather write than talk. It is not a university application.

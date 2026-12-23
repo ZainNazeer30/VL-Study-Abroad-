@@ -1,11 +1,13 @@
 import { Link, useLocation } from 'react-router-dom'
 import { whatsappLink } from '../lib/whatsapp'
-import { useChoice, withChoice } from '../lib/choice'
+import { withChoice } from '../lib/choice'
+import { useCtaChoice } from '../hooks/useCtaChoice'
 import { WhatsAppIcon } from './icons'
 
 export default function BottomBar() {
   const { pathname } = useLocation()
-  const { choice } = useChoice()
+  // The page's own context first (Italy on /italy, Sciences Po on its page), then the home picker.
+  const choice = useCtaChoice()
   const whatsapp = whatsappLink(pathname, choice)
   // The forms have their own WhatsApp link, and a floating button must never sit on a submit button.
   const onForm = pathname.startsWith('/contact') || pathname.startsWith('/apply')

@@ -3,7 +3,6 @@ import { Link } from 'react-router-dom'
 import Choices from './Choices'
 import { EXAMPLE, LIVING, PLANS, yearCost } from '../data/planner'
 import { track } from '../lib/track'
-import { FEES_YEAR } from '../data/universities'
 import { useChoice, withChoice } from '../lib/choice'
 
 const euro = (n) => `€${Math.round(n).toLocaleString('en-GB')}`
@@ -146,7 +145,7 @@ export default function CostPlanner() {
           <p className="planner-for">
             {example && <span className="planner-tag">Example</span>}
             {plan.name}
-            {level ? `, ${level}` : ''}. Tuition for {FEES_YEAR}, in euros, without a scholarship.
+            {level ? `, ${level}` : ''}. Tuition for {plan.feesYear}, in euros, without a scholarship.
           </p>
           {!level ? (
             <>
@@ -201,30 +200,41 @@ export default function CostPlanner() {
         {funded && (
           <div className="planner-award">
             <p className="m-0">
-              <b>If you win {award.name}</b>, one year would need about:
+              <b>If you win {award.name}</b>, the estimated cost left for the year, for the costs above:
             </p>
             <dl className="planner-scenarios">
               {scenarios.map((x) => (
                 <div key={x.id}>
                   <dt>{x.label}</dt>
-                  <dd>{x.pay ? euro(x.pay) : 'Nothing more'}</dd>
+                  <dd>{euro(x.pay)}</dd>
                 </div>
               ))}
             </dl>
+            {scenarios.some((x) => !x.pay) && (
+              <p className="m-0 text-base">
+                €0 means the scholarship could cover the tuition, rent, food and transport above. Flights,
+                visa costs, the deposit for a room and personal spending still have to be paid. Studying
+                abroad does not become free.
+              </p>
+            )}
             <p className="m-0 text-base">
               {scenarios.some((x) => x.id === 'allowance-waiver')
                 ? award.waiver.text
-                : `${plan.name} sets its own fees, so do not count on a fee waiver.`}{' '}
-              A scholarship is never certain, so plan with the amount without one.
+                : `${plan.name} sets its own fees, so this does not assume any fee waiver.`}
+            </p>
+            <p className="m-0 text-base">
+              {award.timing} So you need money of your own for the first months: deposit, first rent, travel
+              and fees due at enrolment. A scholarship is never certain, so plan with the amount without one.
             </p>
           </div>
         )}
         <p className="on-navy text-base">
           Not included: flights, visa fees and the first deposit for a room. Fees can change for{' '}
           {choice.intake === 'Sep 2027' ? 'September 2027' : choice.intake}. The money you must show for the
-          visa is a separate rule,{' '}
+          visa is a separate rule: it is what the embassy wants to see in the account before you apply, even
+          if you win a scholarship, not what the year costs.{' '}
           <Link to={VISA_GUIDE[plan.country]} className="link whitespace-nowrap">
-            see the visa guide
+            See the visa guide
           </Link>
           .{' '}
           <Link to="/blog/cost-of-studying-in-italy-and-france" className="link whitespace-nowrap">

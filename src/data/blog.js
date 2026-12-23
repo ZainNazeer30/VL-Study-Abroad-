@@ -70,7 +70,7 @@ export const POSTS = [
     category: 'Scholarships',
     image: 'blogScholarships',
     date: '2026-07-07',
-    updated: '2026-12-21',
+    updated: '2026-12-23',
     read: 8,
     keywords: [
       'fully funded scholarships for pakistani students',

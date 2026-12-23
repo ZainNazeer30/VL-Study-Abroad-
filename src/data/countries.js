@@ -1,3 +1,5 @@
+import { BOUTMY, sciencesPoFees } from './fees.js'
+
 // Content for the Study in Italy and Study in France pages.
 
 export const COUNTRIES = {
@@ -301,7 +303,7 @@ export const COUNTRIES = {
       {
         name: 'Émile Boutmy scholarship',
         fullyFunded: false,
-        d: 'A Sciences Po scholarship for non-EU students. It lowers the fixed non-EU fee (€14,900 for a Bachelor and €20,640 for a Master in 2026/27) and does not pay living costs.',
+        d: `A Sciences Po scholarship that lowers the fixed non-EU fee (${sciencesPoFees()}). It is not automatic: ask for it in the "Financial information" part of your Sciences Po application. For September 2027 the Bachelor deadline is ${BOUTMY.bachelorDeadline}; the Master deadlines have passed. It does not pay living costs.`,
       },
       {
         name: 'Tuition fee waivers',

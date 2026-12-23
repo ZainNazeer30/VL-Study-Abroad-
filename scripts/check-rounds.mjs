@@ -23,9 +23,22 @@ const openNow = (choice) =>
       resolveStatus(u, TODAY, choice).open,
   ).map((u) => u.name)
 
-check('France + Bachelor + open only leaves out the Sciences Po Master round', () => {
-  assert.deepEqual(openNow({ country: 'France', level: 'Bachelor' }), [])
-  assert.equal(status('Sciences Po', { level: 'Bachelor' }).state, 'pending')
+// Sciences Po without its Bachelor round: the Master round must not make it look open for a Bachelor.
+const masterOnly = {
+  ...by['Sciences Po'],
+  windows: by['Sciences Po'].windows.filter((w) => !w.lvl.includes('Bachelor')),
+}
+
+check('France + Bachelor + open: only Sciences Po, through its own Bachelor round', () => {
+  assert.deepEqual(openNow({ country: 'France', level: 'Bachelor' }), ['Sciences Po'])
+  const s = status('Sciences Po', { level: 'Bachelor' })
+  assert.equal(s.state, 'open')
+  assert.equal(s.round.closes, '2027-03-01')
+  assert.match(s.scope, /Bachelor/)
+})
+
+check('the Master round alone never opens a Bachelor (fixture without the Bachelor round)', () => {
+  assert.equal(resolveStatus(masterOnly, TODAY, { level: 'Bachelor' }).state, 'pending')
 })
 
 check('France + Master shows the Sciences Po window with its scope', () => {
@@ -44,17 +57,17 @@ check('with no degree chosen, the Sciences Po date still says which courses it i
 
 check('the old mismatch comes back if the round is wrongly given to Bachelors (fixture)', () => {
   const wrong = {
-    ...by['Sciences Po'],
-    windows: by['Sciences Po'].windows.map((w) => ({ ...w, lvl: ['Bachelor', 'Master'] })),
+    ...masterOnly,
+    windows: masterOnly.windows.map((w) => ({ ...w, lvl: ['Bachelor', 'Master'] })),
   }
   assert.equal(resolveStatus(wrong, TODAY, { level: 'Bachelor' }).open, true)
 })
 
 check('a real Bachelor round added in a test does show up', () => {
   const u = {
-    ...by['Sciences Po'],
+    ...masterOnly,
     windows: [
-      ...by['Sciences Po'].windows,
+      ...masterOnly.windows,
       { for: 'Bachelor, test round', lvl: ['Bachelor'], opens: '2026-11-01', closes: '2027-01-15' },
     ],
   }
@@ -141,9 +154,13 @@ check('the calendar agrees with the directory for every country and degree', () 
       for (const u of rows.closed) assert.equal(resolveStatus(u, TODAY, { level }).state, 'closed')
     }
   }
+  // France + Bachelor: Sciences Po's own Bachelor round, and nothing borrowed from a Master round
   const fr = calendarRows(UNIVERSITIES, TODAY, { country: 'France', level: 'Bachelor' })
-  assert.equal(fr.open.length, 0)
-  assert.ok(fr.waiting.some((u) => u.name === 'Sciences Po'))
+  assert.deepEqual(
+    fr.open.map((r) => r.university.name),
+    ['Sciences Po'],
+  )
+  assert.ok(fr.open[0].left.every((w) => w.lvl.includes('Bachelor')))
 })
 
 check('every round in the data has a source, a check date and a known degree', () => {

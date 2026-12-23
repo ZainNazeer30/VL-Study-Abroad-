@@ -5,6 +5,9 @@ import {
   validateSubmission,
   buildEmailText,
   rateLimited,
+  submissionId,
+  alreadySent,
+  rememberSent,
   ALLOWED_ORIGINS,
   MAX_BODY_BYTES,
 } from '../lib/validateSubmission.js'
@@ -59,6 +62,12 @@ export default async function handler(req, res) {
     return send(res, 503, { ok: false, error: 'The form is not connected yet.' })
   }
 
+  // The same enquiry again (a double tap or a retry after it arrived): no second email.
+  const id = submissionId(req.body)
+  if (alreadySent(id)) {
+    return send(res, 200, { ok: true })
+  }
+
   try {
     await getTransporter(user, pass).sendMail({
       from: `"VL Study Abroad website" <${user}>`,
@@ -67,6 +76,7 @@ export default async function handler(req, res) {
       subject: `New submission: ${result.form}`,
       text: buildEmailText(result.form, result.fields, req.body?.submittedAt),
     })
+    rememberSent(id)
     return send(res, 200, { ok: true })
   } catch (err) {
     // Logged server-side only; SMTP errors can include account details.

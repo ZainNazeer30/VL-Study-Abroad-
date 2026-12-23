@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { readChoice, saveChoice, applyConsent } from '../lib/consent'
+import { readChoice, saveChoice, applyConsent, countThisPage } from '../lib/consent'
 
 export default function CookieNotice() {
   const [choice, setChoice] = useState(() => readChoice())
@@ -40,6 +40,7 @@ export default function CookieNotice() {
     saveChoice(value)
     setChoice(value)
     applyConsent(value === 'accepted')
+    if (value === 'accepted') countThisPage()
   }
 
   if (!open) return null

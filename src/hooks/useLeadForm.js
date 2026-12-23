@@ -9,32 +9,63 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
 // (spaces, +92 and all), and the tidy number is only made when the form is checked.
 export { PHONE_HINT }
 
-const LABELS = {
-  name: 'your name',
-  email: 'an email address',
-  phone: 'a phone number',
-  country: 'a preferred destination',
-  level: 'a degree level',
-  qual: 'your highest qualification',
-  grade: 'your marks',
-  intake: 'a target intake',
+// The message under a required field that was left empty.
+const MISSING = {
+  name: 'Please add your name.',
+  email: 'Please add an email address.',
+  phone: 'Please add a phone or WhatsApp number.',
+  country: 'Please choose a destination, or "Not sure yet".',
+  level: 'Please choose a degree level.',
+  qual: 'Please choose your highest qualification.',
+  grade: 'Please add your marks.',
+  intake: 'Please choose an intake.',
 }
 
-export function useLeadForm(formName, initialValues) {
+// Moves to the first field with a problem: focus (so a screen reader reads its label and message)
+// and scroll it into the middle of the screen, clear of the sticky header.
+function focusField(id) {
+  if (typeof document === 'undefined' || !id) return
+  requestAnimationFrame(() => {
+    const el = document.getElementById(id)
+    if (!el) return
+    el.focus({ preventScroll: true })
+    const still = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+    el.scrollIntoView({ block: 'center', behavior: still ? 'auto' : 'smooth' })
+  })
+}
+
+function newId() {
+  try {
+    if (globalThis.crypto?.randomUUID) return globalThis.crypto.randomUUID()
+  } catch {
+    /* fall back below */
+  }
+  return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}`
+}
+
+/**
+ * `idFor(key)` gives the element id of a field, so the first invalid one can be focused.
+ * Returns `fieldErrors` ({ phone: 'That number is too short…' }), shown under each field, and `error`,
+ * a form-level message kept for a send that failed.
+ */
+export function useLeadForm(formName, initialValues, { idFor = (key) => key } = {}) {
   // `company` is the honeypot. A person never sees it, so anything in it means a bot.
   const [values, setValues] = useState({ ...initialValues, company: '' })
   const [sending, setSending] = useState(false)
   const [error, setError] = useState('')
-  const [invalid, setInvalid] = useState([])
+  const [fieldErrors, setFieldErrors] = useState({})
+  const invalid = Object.keys(fieldErrors)
   const [done, setDone] = useState(false)
 
   // Analytics (only with consent, see src/lib/track.js). Labels only: never what was typed.
   const form = formId(formName)
   const progress = useRef({ started: false, done: false, step: 0, sent: 0 })
+  // One random id per enquiry, so the server can ignore a second copy of it (lib/validateSubmission.js).
+  const enquiryId = useRef('')
   const markStarted = () => {
     if (progress.current.started) return
     progress.current.started = true
-    track('form_start', { form })
+    track('form_begin', { form })
   }
   /** For forms with steps: which step the visitor is on, for the abandonment count. */
   const setProgress = (step) => {
@@ -56,7 +87,12 @@ export function useLeadForm(formName, initialValues) {
   const setField = (key) => (e) => {
     markStarted()
     setError('')
-    setInvalid((list) => list.filter((k) => k !== key))
+    setFieldErrors((all) => {
+      if (!(key in all)) return all
+      const rest = { ...all }
+      delete rest[key]
+      return rest
+    })
     const raw = e.target.value
     setValues((v) => ({ ...v, [key]: raw }))
   }
@@ -64,9 +100,10 @@ export function useLeadForm(formName, initialValues) {
   const reset = () => {
     setValues({ ...initialValues, company: '' })
     setError('')
-    setInvalid([])
+    setFieldErrors({})
     setDone(false)
     progress.current = { ...progress.current, started: false, done: false, step: 0 }
+    enquiryId.current = ''
   }
 
   const submit = async ({ required = [], send = true, extra = {} } = {}) => {
@@ -74,17 +111,17 @@ export function useLeadForm(formName, initialValues) {
     const missing = required.filter((k) => !String(payload[k] || '').trim())
     if (missing.length) {
       track('form_error', { form, reason: 'invalid', field: missing[0] })
-      setInvalid(missing)
-      const names = missing.map((k) => LABELS[k] || k)
-      const list = names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names.at(-1)}` : names[0]
-      setError(`Please add ${list}.`)
+      setError('')
+      setFieldErrors(Object.fromEntries(missing.map((k) => [k, MISSING[k] || 'Please fill this in.'])))
+      focusField(idFor(missing[0]))
       return false
     }
     // An email typo means you cannot reply. Worth catching before the student leaves.
     if (payload.email?.trim() && !EMAIL.test(payload.email.trim())) {
       track('form_error', { form, reason: 'invalid', field: 'email' })
-      setInvalid(['email'])
-      setError('That email address does not look right. Check it, or leave it blank.')
+      setError('')
+      setFieldErrors({ email: 'That email address does not look right. Check it, or leave it blank.' })
+      focusField(idFor('email'))
       return false
     }
     // The same rule the server uses, so the student hears about a wrong number before sending.
@@ -93,13 +130,14 @@ export function useLeadForm(formName, initialValues) {
       const phone = parsePhone(payload.phone)
       if (!phone.ok) {
         track('form_error', { form, reason: 'invalid', field: 'phone' })
-        setInvalid(['phone'])
-        setError(phone.message)
+        setError('')
+        setFieldErrors({ phone: phone.message })
+        focusField(idFor('phone'))
         return false
       }
       payload.phone = phone.value
     }
-    setInvalid([])
+    setFieldErrors({})
     if (!send) {
       setError('')
       return true
@@ -108,7 +146,8 @@ export function useLeadForm(formName, initialValues) {
     if (sending || done) return done
 
     setSending(true)
-    const result = await submitForm(formName, payload)
+    enquiryId.current ||= newId()
+    const result = await submitForm(formName, { ...payload, submissionId: enquiryId.current })
     setSending(false)
 
     if (!result.ok) {
@@ -144,6 +183,7 @@ export function useLeadForm(formName, initialValues) {
     sending,
     error,
     invalid,
+    fieldErrors,
     done,
     reset,
     markStarted,

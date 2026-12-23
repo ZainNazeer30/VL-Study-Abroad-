@@ -5,7 +5,7 @@
 // src/lib/dates.js. Leave `windows` empty and set `statusText` when a university has not published
 // one clear date. `applyBy` is the sentence people read in the table.
 // `lvl` inside a window says which levels it covers.
-// Fees: `fees` rows are for the year named in FEES_YEAR, with the official page in `feesUrl`. Leave
+// Fees: `fees` rows are for the year named in FEES_YEAR (or the university's own `feesYear`), with the official page in `feesUrl`. Leave
 // `fees` empty and explain in `feesNote` when a university gives no single figure.
 // `stateRate: true` marks French universities on the national fee rate.
 // `tuition` has the same fees as numbers, [lowest, highest] for each level, or null when there is no
@@ -15,9 +15,13 @@
 // published) or 'course' (each course sets its own).
 // `photo` names an entry in images.js.
 // Update DATES_CHECKED when dates or fees are checked, and LAST_REVIEWED for entry and English rules.
+import { BOUTMY, SCIENCES_PO, euro } from './fees.js'
+
 export const LAST_REVIEWED = 'August 2026'
 export const DATES_CHECKED = '21 December 2026'
 export const FEES_YEAR = '2026/27'
+/** The academic year a university's fee figures are for. */
+export const feesYearOf = (u) => u.feesYear || FEES_YEAR
 
 export const SUBJECTS = ['Engineering', 'Business', 'Computer Science', 'Design', 'Sciences', 'Humanities']
 
@@ -407,9 +411,18 @@ export const UNIVERSITIES = [
     levels: 'Bachelor and Master',
     lvl: ['Bachelor', 'Master'],
     intake: 'Sep 2027',
-    applyBy: 'Master: until 21 Feb 2027 for most programmes, some close earlier',
+    applyBy: 'Bachelor: until 1 Mar 2027. Master: until 21 Feb 2027 for most programmes, some close earlier',
     photo: 'uniSciencesPo',
     windows: [
+      {
+        for: 'Bachelor, international admissions (foreign secondary schools)',
+        lvl: ['Bachelor'],
+        // The official page says the 2027 intake opened in mid-September 2026 and runs on a rolling
+        // basis to 1 March 2027.
+        opens: '2026-09-15',
+        closes: '2027-03-01',
+        source: 'https://www.sciencespo.fr/admissions/en/undergraduate/foreign-secondary-schools/',
+      },
       {
         for: 'Two-year Master, most programmes',
         lvl: ['Master'],
@@ -418,23 +431,30 @@ export const UNIVERSITIES = [
         closes: '2027-02-21',
       },
     ],
-    datesUrl: 'https://www.sciencespo.fr/admissions/en/graduate-international-deadlines.html',
+    datesUrl: 'https://www.sciencespo.fr/admissions/en/graduate/international-admissions/deadlines/',
     english: 'IELTS 7.0 for English-taught programmes',
     moiAccepted: false,
     entry: 'Highly selective, strong grades plus essays and interview',
-    tuition: { Bachelor: [14900, 14900], Master: [20640, 20640] },
+    // Sciences Po has published 2027/28, the year a September 2027 student pays. Figures: src/data/fees.js.
+    feesYear: SCIENCES_PO.year,
+    tuition: {
+      Bachelor: [SCIENCES_PO.Bachelor, SCIENCES_PO.Bachelor],
+      Master: [SCIENCES_PO.Master, SCIENCES_PO.Master],
+    },
     fees: [
-      { l: 'Bachelor (undergraduate), parents taxed outside the EEA', v: '€14,900 a year' },
-      { l: 'Master, parents taxed outside the EEA', v: '€20,640 a year' },
+      {
+        l: 'Bachelor (undergraduate), parents taxed outside the EEA',
+        v: `${euro(SCIENCES_PO.Bachelor)} a year`,
+      },
+      { l: 'Master, parents taxed outside the EEA', v: `${euro(SCIENCES_PO.Master)} a year` },
     ],
-    feesNote:
-      'Sciences Po fees depend on where your parents pay tax, not on your nationality. With parents taxed in Pakistan, or anywhere outside the European Economic Area, you pay the flat amount above for 2026/27. Only families taxed inside the EEA pay on an income scale. One-year Masters and some joint programmes have their own fixed fees, and Sciences Po can lower fees by 10 to 50 percent for some outstanding students. Check the 2027/28 amounts on the official page before you apply.',
-    feesUrl: 'https://www.sciencespo.fr/students/en/fees-funding/tuition-fees/',
-    funding:
-      'The Émile Boutmy scholarship is for first-time non-EU applicants and reduces tuition. It has an earlier deadline than the course, so check it before you start the application.',
+    feesNote: `Sciences Po fees depend on where your parents pay tax, not on your nationality. With parents taxed in Pakistan, or anywhere outside the European Economic Area, you pay the flat amount above for ${SCIENCES_PO.year}, the year that starts in September 2027. For ${SCIENCES_PO.previous.year} it was ${euro(SCIENCES_PO.previous.Bachelor)} and ${euro(SCIENCES_PO.previous.Master)}. Only families taxed inside the EEA pay on an income scale. One-year Masters have their own fixed fees, and Sciences Po can lower fees by 10 to 50 percent for some outstanding students.`,
+    feesUrl: SCIENCES_PO.url,
+    funding: `The Émile Boutmy scholarship lowers tuition for first-time applicants whose parents pay tax outside the EU. It is not automatic: you ask for it in the "Financial information" section of your Sciences Po application. Its deadline is not the admission deadline. For September 2027 it is ${BOUTMY.bachelorDeadline} for a Bachelor, and for a Master it was ${BOUTMY.masterDeadlines}, so it has closed even though Master admission is open until ${BOUTMY.masterAdmissionCloses}.`,
+    fundingUrl: BOUTMY.url,
     official: 'https://www.sciencespo.fr/en/',
     guide: 'fully-funded-scholarships-for-pakistani-students',
     detail:
-      'One of the most respected schools anywhere for political science, international affairs and public policy. You apply on its own website, and your written application carries as much weight as your transcript. The \u00c9mile Boutmy scholarship is aimed at strong non-EU applicants and has an earlier deadline than the course, so check that date first.',
+      'One of the most respected schools anywhere for political science, international affairs and public policy. You apply on its own website, and your written application carries as much weight as your transcript. The \u00c9mile Boutmy scholarship is awarded on merit to admitted students who asked for it in their application, and its deadline comes before the admission deadline, so check that date first.',
   },
 ]

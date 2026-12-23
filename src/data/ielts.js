@@ -975,10 +975,14 @@ export const IELTS_FAQS = [
   },
   {
     q: 'Is it really free?',
-    a: 'Yes, and you do not need an account. Reading, listening and words have no limit. Marking and the teacher use a free AI service with a daily limit, so sometimes you may have to come back the next day.',
+    a: 'Yes, and you do not need an account. Reading, listening and words have no limit. The AI coach, marking and the teacher use a free AI service with a daily limit, so each student has 40 coach turns a day (about three or four conversations), and sometimes you may have to come back the next day.',
+  },
+  {
+    q: 'How does the AI speaking coach work?',
+    a: 'You press Start and allow the microphone. The coach speaks to you, you answer, and it replies with a short correction and the next question, out loud and in writing. It uses the microphone only while you are answering. It is an AI, not a person or an IELTS examiner, and it reads your words, so it cannot judge pronunciation.',
   },
   {
     q: 'Do you keep my essays or my voice?',
-    a: 'We do not save them. When you ask for marking, your text or recording goes to Groq, an AI company in the United States, which sends back the result. Do not write or say private details such as your passport number.',
+    a: 'We do not save them. When you speak to the coach or ask for marking, your recording or text goes to Groq, an AI company in the United States, which turns speech into text and writes the reply. The coach’s voice comes from your own browser. Your progress (numbers and words, never what you said) stays in your browser, and you can delete it. Do not write or say private details such as your passport number.',
   },
 ]

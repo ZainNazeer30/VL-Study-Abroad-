@@ -3,7 +3,7 @@ import Faq from '../components/Faq'
 import Img from '../components/Img'
 import { Container } from '../components/ui'
 import { IMAGES } from '../data/images'
-import { UNIVERSITIES, LAST_REVIEWED, DATES_CHECKED, FEES_YEAR } from '../data/universities'
+import { UNIVERSITIES, LAST_REVIEWED, DATES_CHECKED, feesYearOf } from '../data/universities'
 import { useSeo, graph, absolute, faqSchema } from '../hooks/useSeo'
 import NotFound from './NotFound'
 import { slugify } from '../lib/slug'
@@ -155,7 +155,7 @@ function UniversityPage({ slug, university: u }) {
                 </dl>
               )}
               <p>{u.feesNote}</p>
-              <Checked prefix={`Amounts are for ${FEES_YEAR}. `}>
+              <Checked prefix={`Amounts are for ${feesYearOf(u)}. `}>
                 <a href={u.feesUrl} target="_blank" rel="noopener noreferrer" className="underline">
                   Official fees page
                 </a>
@@ -165,6 +165,13 @@ function UniversityPage({ slug, university: u }) {
             <section id="scholarships">
               <h2>Scholarships</h2>
               <p>{u.funding}</p>
+              {u.fundingUrl && (
+                <p>
+                  <a href={u.fundingUrl} target="_blank" rel="noopener noreferrer" className="link">
+                    Official scholarship page
+                  </a>
+                </p>
+              )}
               <p>
                 <Link to={next.funding.to} className="link">
                   {next.funding.label}
@@ -272,7 +279,7 @@ function questionsFor(u) {
   return [
     {
       q: `How much does ${u.name} cost for Pakistani students?`,
-      a: `${u.fees.length ? `${u.fees.map((f) => `${f.l}: ${f.v}`).join('. ')} in ${FEES_YEAR}. ` : ''}${u.feesNote}`,
+      a: `${u.fees.length ? `${u.fees.map((f) => `${f.l}: ${f.v}`).join('. ')} in ${feesYearOf(u)}. ` : ''}${u.feesNote}`,
     },
     {
       q: `When is the deadline to apply to ${u.name} for September 2027?`,

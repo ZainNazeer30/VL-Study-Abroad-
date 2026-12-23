@@ -34,7 +34,10 @@ npm run check-forms    # phone rule and form fields, browser and server agree (n
 npm run check-planner  # cost planner sums and scholarship cases (no browser)
 npm run check-analytics # events wait for consent and never carry personal details (no browser)
 npm run check-links    # every official link still opens (needs internet; run monthly)
+npm run guides -- scholarships-italy-france-guide.pdf  # rebuild one PDF guide, leave the others
 npm run check-ux       # home, directory, planner and forms in a browser (needs npm run preview)
+npm run check-coach    # the AI speaking coach on the server, with a pretend Groq (no key, no browser)
+npm run check-voice    # the voice coach in a browser: fake microphone and voice, mocked server (needs preview)
 npm audit              # dependency advisories
 ```
 
@@ -71,26 +74,48 @@ Environment variables:
 To use Formspree instead, set `FORMS.endpoint` in `src/data/site.js` and add `https://formspree.io` to
 `connect-src` and `form-action` in the Content-Security-Policy.
 
-### IELTS practice and the AI teacher
+### IELTS practice and the AI speaking coach
 
-`/ielts-practice` has reading, listening, writing, speaking, words and a chat. Reading, listening and words
-work without any service. Marking and the chat go through `api/tutor.js` to [Groq](https://console.groq.com).
+`/ielts-practice` is a dashboard of ten activities: Talk with AI, IELTS Speaking (Part 1, a Part 2 cue
+card and Part 3), a mock speaking test, a grammar coach, vocabulary (word cards and an AI word coach),
+listening, reading, writing, the AI teacher and My progress. Reading, listening and the word cards work
+without any service. Everything the AI does goes through `api/tutor.js` to [Groq](https://console.groq.com).
 
-| Name           | Value                                                                          |
-| -------------- | ------------------------------------------------------------------------------ |
-| `GROQ_API_KEY` | Free key from console.groq.com/keys. Never commit it or show it in the browser |
-| `GROQ_MODELS`  | Optional. Other models, separated by commas, if Groq retires one               |
+| Name                | Value                                                                          |
+| ------------------- | ------------------------------------------------------------------------------ |
+| `GROQ_API_KEY`      | Free key from console.groq.com/keys. Never commit it or show it in the browser |
+| `GROQ_MODELS`       | Optional. Other models for essay and answer marking, separated by commas       |
+| `GROQ_COACH_MODELS` | Optional. Other models for the speaking coach, separated by commas             |
 
 For `npm run dev`, copy `.env.example` to `.env.local` and put the key there.
 
-- Plan for 100 free requests a day for each model. Groq's documents still listed 1,000 in December 2026,
-  but a cut to 100 from 14 December was reported. Your real limits are at console.groq.com/settings/limits.
-- `lib/tutor.js` tries three models in turn, and each student gets 3 essays, 6 spoken answers and 15 questions a day.
-- The questions, answers and words are in `src/data/ielts.js`. Write your own: real IELTS papers and
-  Cambridge books are copyrighted.
-- After changing a listening script or a speaking question, record it again with
-  `scripts/make-ielts-audio.py`.
-- `npm run check-tutor` tests the server code without a key.
+How the voice works:
+
+- The browser records one answer at a time (`src/hooks/useVoice.js`) and sends it once to
+  `lib/coach.js`, which turns it into text with Groq's Whisper and writes the coach's reply in the same
+  request. The reply is read aloud by the browser's own voice (`speechSynthesis`), which costs nothing.
+- The microphone opens only after the student presses Start and allows it, records only while the page
+  shows "Recording", and closes on pause, end, switching to typing, another activity or another page.
+- The coach remembers the conversation through the last 10 messages, short notes the model returns and
+  the questions already asked. Nothing is saved on the server. "My progress" keeps numbers, new words and
+  kinds of mistakes in the browser only (`src/lib/progress.js`), never the conversation.
+- Bands are shown only after enough speech (5 answers and 120 words, 6 in a mock test), labelled as an
+  AI-generated practice estimate. Pronunciation is never scored: the model only sees a transcript.
+
+Limits and costs:
+
+- Groq's rate-limits page now shows 100 requests a day for each chat model and for each Whisper model on
+  the free plan. The whole site therefore has roughly 200 voice turns and 300 coach replies a day. Your
+  real limits are at console.groq.com/settings/limits.
+- Each student gets 40 coach turns a day in the browser (one turn is one answer and one reply; the end
+  report is one more), plus 3 essays. The server allows 12 requests a minute and 150 a day from one
+  address. When the free speech allowance runs out, the coach switches to typing.
+- On the free plan this costs nothing. On a paid plan a 10-turn conversation would cost well under one US
+  cent (see `docs/IELTS-COACH-REPORT.md`). Do not switch plans or add a paid voice without agreeing it first.
+- The questions, cue cards and words are in `src/data/ielts.js` and `src/data/coach.js`. Write your own:
+  real IELTS papers and Cambridge books are copyrighted.
+- After changing a listening script, record it again with `scripts/make-ielts-audio.py`.
+- `npm run check-tutor` and `npm run check-coach` test the server code without a key.
 
 ### Analytics
 

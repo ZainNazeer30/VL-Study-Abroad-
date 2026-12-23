@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
 import logo from '../assets/logo.svg'
 import { BRAND, NAV_ITEMS } from '../data/site'
+import { withChoice } from '../lib/choice'
+import { useCtaChoice } from '../hooks/useCtaChoice'
 
 const linkClass = (active) =>
   `block whitespace-nowrap rounded-full px-3.5 pb-1.5 pt-2 text-[1.0625rem] font-semibold leading-tight transition-colors ${
@@ -92,6 +94,8 @@ function Dropdown({ item, active }) {
 
 export default function Nav() {
   const [open, setOpen] = useState(false)
+  // The booking button carries the page's context (Italy on /italy, Sciences Po on its page).
+  const cta = useCtaChoice()
   const toggle = useRef(null)
   // Escape closes the phone menu and puts the focus back on the menu button.
   useEffect(() => {
@@ -141,7 +145,11 @@ export default function Nav() {
           )}
         </nav>
 
-        <Link to="/contact" className="btn-primary btn-sm hidden sm:inline-flex" onClick={close}>
+        <Link
+          to={withChoice('/contact', cta)}
+          className="btn-primary btn-sm hidden sm:inline-flex"
+          onClick={close}
+        >
           Book a free call
         </Link>
 
@@ -204,7 +212,7 @@ export default function Nav() {
               </li>
             ))}
           </ul>
-          <Link to="/contact" className="btn-primary mt-4 w-full sm:hidden">
+          <Link to={withChoice('/contact', cta)} className="btn-primary mt-4 w-full sm:hidden">
             Book a free 30-minute call
           </Link>
         </nav>

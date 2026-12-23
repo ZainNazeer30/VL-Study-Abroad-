@@ -1,4 +1,4 @@
-import { UNIVERSITIES } from './universities.js'
+import { UNIVERSITIES, feesYearOf } from './universities.js'
 import { slugify } from '../lib/slug.js'
 // The cost planner on the home page. Euros. Living costs are the middle of the ranges in the guide
 // "Cost of studying in Italy and France"; rents are the range for the city. Fees are the `tuition`
@@ -23,6 +23,7 @@ export const PLANS = UNIVERSITIES.map((u) => ({
   tuition: u.tuition || {},
   about: Boolean(u.tuition?.about),
   feesNote: u.feesNote,
+  feesYear: feesYearOf(u),
   // Public universities: in Italy they normally waive tuition for DSU winners; in France the ones on the
   // national fee rate exempt French government scholarship holders from enrolment fees.
   publicFees: u.country === 'Italy',
@@ -45,8 +46,12 @@ export const AWARDS = {
     // Italian public universities normally exempt DSU winners from tuition. Confirm for your course.
     waiver: {
       when: 'public',
-      text: 'Public universities in Italy normally waive tuition for DSU winners. Confirm it for your course.',
+      label: 'tuition waived',
+      text: 'The last case assumes your university waives tuition, as Italian public universities normally do for students who win DSU. Confirm it for your course.',
     },
+    // When the money arrives. Regional calls differ; this is the usual pattern.
+    timing:
+      'DSU is paid in instalments, usually the first in the winter of your first year and the rest after you pass enough credits. In some regions part of it is a room or meals rather than cash.',
     note: 'DSU depends on family income and assets. Nobody can promise it.',
   },
   France: {
@@ -59,8 +64,12 @@ export const AWARDS = {
     // are exempt from enrolment fees (Campus France). Schools with their own fees decide for themselves.
     waiver: {
       when: 'stateRate',
-      text: 'Eiffel does not pay tuition, but public universities exempt French government scholarship holders from enrolment fees. Confirm it with the university.',
+      label: 'enrolment fees waived',
+      text: 'Eiffel does not pay tuition. The last case assumes the university charges you no enrolment fees, as public universities do for French government scholarship holders. Confirm it with the university.',
     },
+    // Campus France pays it monthly into a French bank account, from the start of the course.
+    timing:
+      'Eiffel is paid each month into a French bank account, starting only once you have arrived and begun your course.',
     note: 'Eiffel is very competitive and only the university can put you forward. Nobody can promise it.',
   },
 }
@@ -89,7 +98,7 @@ export function yearCost({ plan, level, rent, country }) {
     if (canWaive) {
       scenarios.push({
         id: 'allowance-waiver',
-        label: `With ${award.short} and tuition waived`,
+        label: `With ${award.short} and ${award.waiver.label}`,
         pay: Math.max(0, livingYear - award.amount),
       })
     }

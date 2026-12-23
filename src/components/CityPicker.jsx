@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { CITIES } from '../data/cities'
 import { IMAGES } from '../data/images'
-import { UNIVERSITIES } from '../data/universities'
+import { UNIVERSITIES, feesYearOf } from '../data/universities'
 import { resolveStatus } from '../lib/rounds'
 import { useChoice } from '../lib/choice'
 import RoundStatus from './RoundStatus'
@@ -35,7 +35,15 @@ export default function CityPicker({ children }) {
 
   return (
     <section className="cities">
-      <div className="cities-photo">
+      <div
+        className="cities-photo"
+        style={{
+          '--ph-a': city.ph[0],
+          '--ph-b': city.ph[1],
+          '--ph-c': city.ph[2],
+          '--ph-d': city.ph[3],
+        }}
+      >
         {before !== null && <CityPhoto key={`${before}-old`} city={CITIES[before]} />}
         <CityPhoto key={now} city={city} />
       </div>
@@ -51,7 +59,7 @@ export default function CityPicker({ children }) {
           <p className="ticket-uni">{uni.name}</p>
           <dl>
             <div>
-              <dt>Tuition a year</dt>
+              <dt>Tuition a year, {feesYearOf(uni)}</dt>
               <dd>{city.fee}</dd>
             </div>
             <div>
@@ -71,7 +79,12 @@ export default function CityPicker({ children }) {
       <ul className="city-strip" aria-label="Choose a city">
         {CITIES.map((c, i) => (
           <li key={c.name}>
-            <button type="button" aria-pressed={i === now} onClick={() => pick(i)}>
+            <button
+              type="button"
+              aria-pressed={i === now}
+              onClick={() => pick(i)}
+              style={{ '--ph': c.ph[4] }}
+            >
               <img
                 src={unsplashCrop(IMAGES[c.photo].src, 200, 266, c.x)}
                 alt=""

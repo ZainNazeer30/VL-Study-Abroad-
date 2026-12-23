@@ -12,6 +12,8 @@
     "audit": "node scripts/audit.mjs",
     "check-schema": "node scripts/schema-check.mjs",
     "check-tutor": "node scripts/check-tutor.mjs",
+    "check-coach": "node scripts/check-coach.mjs",
+    "check-voice": "node scripts/check-voice.mjs",
     "check-rounds": "node scripts/check-rounds.mjs",
     "check-forms": "node scripts/check-forms.mjs",
     "check-planner": "node scripts/check-planner.mjs",

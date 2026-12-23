@@ -5,6 +5,9 @@ import {
   validateSubmission,
   buildEmailText,
   rateLimited,
+  submissionId,
+  alreadySent,
+  rememberSent,
   ALLOWED_ORIGINS,
   MAX_BODY_BYTES,
 } from '../../lib/validateSubmission.js'
@@ -68,6 +71,12 @@ export default async (req) => {
     return json({ ok: false, error: 'The form is not connected yet.' }, 503)
   }
 
+  // The same enquiry again (a double tap or a retry after it arrived): no second email.
+  const id = submissionId(data)
+  if (alreadySent(id)) {
+    return json({ ok: true })
+  }
+
   try {
     await getTransporter(user, pass).sendMail({
       from: `"VL Study Abroad website" <${user}>`,
@@ -76,6 +85,7 @@ export default async (req) => {
       subject: `New submission: ${result.form}`,
       text: buildEmailText(result.form, result.fields, data?.submittedAt),
     })
+    rememberSent(id)
     return json({ ok: true })
   } catch (err) {
     console.error('[submit] send failed:', err?.message)

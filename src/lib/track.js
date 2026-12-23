@@ -11,7 +11,7 @@ export const EVENTS = {
   // A form reached us (only after the server said it arrived). The country is the destination asked about.
   generate_lead: ['form', 'method', 'country', 'degree', 'university', 'topic'],
   // The first touch of a form (typing, or picking a day).
-  form_start: ['form'],
+  form_begin: ['form'],
   // The profile form moved to a new step.
   form_step: ['form', 'step'],
   // A send that failed: 'invalid' (with the field's name, never its value), 'server', 'network' or 'timeout'.

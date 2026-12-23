@@ -2,7 +2,7 @@
 // `npm run check-forms`. No browser needed.
 import assert from 'node:assert/strict'
 import { parsePhone } from '../lib/phone.js'
-import { validateSubmission } from '../lib/validateSubmission.js'
+import { alreadySent, rememberSent, submissionId, validateSubmission } from '../lib/validateSubmission.js'
 
 let n = 0
 const check = (what, fn) => {
@@ -86,6 +86,7 @@ check('the server stores the tidy number', () => {
 check('the server keeps the new university, method and topic fields and drops unknown ones', () => {
   const r = validateSubmission({
     ...form('03215208625'),
+    country: 'France',
     university: 'Sciences Po',
     method: 'Voice call',
     topic: 'Scholarships',
@@ -95,6 +96,47 @@ check('the server keeps the new university, method and topic fields and drops un
   assert.equal(r.fields.method, 'Voice call')
   assert.equal(r.fields.topic, 'Scholarships')
   assert.equal(r.fields.evil, undefined)
+})
+
+check('the server never sends a university that contradicts the destination or degree', () => {
+  const cases = [
+    // [what was sent, university kept, kept apart as the page they came from, country]
+    [{ country: 'Italy', university: 'Sciences Po' }, undefined, 'Sciences Po', 'Italy'],
+    [
+      { country: 'France', level: 'Master', university: 'University of Bologna' },
+      undefined,
+      'University of Bologna',
+      'France',
+    ],
+    [
+      { country: 'France', level: 'Bachelor', university: 'Université Paris-Saclay' },
+      undefined,
+      'Université Paris-Saclay',
+      'France',
+    ],
+    [{ country: '', university: 'Sciences Po' }, 'Sciences Po', undefined, 'France'],
+    [{ country: 'France', level: 'Master', university: 'Sciences Po' }, 'Sciences Po', undefined, 'France'],
+    [{ country: 'Italy', university: 'Not a university' }, undefined, undefined, 'Italy'],
+    [{ country: 'Italy', viewedUniversity: 'Not a university' }, undefined, undefined, 'Italy'],
+  ]
+  for (const [sent, uni, viewed, country] of cases) {
+    const r = validateSubmission({ ...form('03215208625'), ...sent })
+    assert.equal(r.ok, true)
+    assert.equal(r.fields.university, uni, JSON.stringify(sent))
+    assert.equal(r.fields.viewedUniversity, viewed, JSON.stringify(sent))
+    assert.equal(r.fields.country, country, JSON.stringify(sent))
+  }
+})
+
+check('the same enquiry is emailed once; a failed send can be tried again', () => {
+  const id = submissionId({ submissionId: 'abcd1234-test' })
+  assert.equal(id, 'abcd1234-test')
+  assert.equal(submissionId({ submissionId: 'bad id with spaces' }), '')
+  assert.equal(alreadySent(id), false) // first try, or a retry after a failure
+  rememberSent(id) // only after the email was accepted
+  assert.equal(alreadySent(id), true)
+  assert.equal(alreadySent(id, Date.now() + 11 * 60_000), false)
+  assert.equal(alreadySent(''), false)
 })
 
 console.log(`\nALL ${n} FORM CHECKS PASSED`)

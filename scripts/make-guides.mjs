@@ -1,4 +1,6 @@
 // Makes the PDF guides in public/guides. Edit the text below, then run `npm run guides`.
+// To rebuild only some, name them: `npm run guides -- scholarships-italy-france-guide.pdf`. The others
+// are left byte for byte as they are.
 // Each guide must stay on two pages: the site says "2 pages" next to the download.
 import { chromium } from 'playwright'
 import { readFileSync } from 'node:fs'
@@ -148,7 +150,7 @@ const GUIDES = [
       ],
       [
         'Write down three dates for each university',
-        'Admission, scholarship and nomination. They are rarely the same.',
+        'Admission, scholarship and nomination. They are rarely the same: the Sciences Po scholarship closes before its admission.',
       ],
       [
         'Prepare the family income papers',
@@ -170,7 +172,7 @@ const GUIDES = [
       'Padua (ESU): income limit €26,306.25, top package €8,246',
       'Politecnico di Milano: top package €8,248',
       'Turin (EDISU): top package €8,096.78',
-      'All regions: tuition is waived for winners',
+      'Public universities normally waive tuition for winners',
     ],
     plain: true,
     bullets: [
@@ -180,10 +182,12 @@ const GUIDES = [
         'The region awards it, not the university, so each one has its own form and date.',
         'The top package counts services such as a room and meals, so the cash part is lower.',
         'Eiffel does not pay tuition. Ask the university what it charges an Eiffel student.',
+        'Scholarship money comes after you start, often in instalments. Keep your own money for the first months.',
         'No real scholarship asks you to pay a fee to be considered.',
       ],
     ],
-    source: 'the 2026/27 calls of DiSCo, ER.GO, EDISU, Padua and Politecnico di Milano, and campusfrance.org',
+    source:
+      'the 2026/27 calls of DiSCo, ER.GO, EDISU, Padua and Politecnico di Milano, campusfrance.org and sciencespo.fr',
   },
 ]
 
@@ -238,7 +242,8 @@ const html = (g) => `<!doctype html><html lang="en"><head><meta charset="utf-8">
 
 const browser = await chromium.launch({ executablePath: process.env.PW_CHROME || undefined })
 const page = await browser.newPage()
-for (const g of GUIDES) {
+const only = process.argv.slice(2)
+for (const g of GUIDES.filter((x) => !only.length || only.includes(x.out))) {
   await page.setContent(html(g), { waitUntil: 'load' })
   await page.evaluate(() => document.fonts.ready)
   const cut = await page.evaluate(() =>

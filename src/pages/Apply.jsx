@@ -1,4 +1,4 @@
-import { Link, useLocation } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 import { useEffect, useRef, useState } from 'react'
 import { Container } from '../components/ui'
 import { Field, SelectField, Honeypot } from '../components/Field'
@@ -7,9 +7,9 @@ import { useSeo } from '../hooks/useSeo'
 import Choices from '../components/Choices'
 import { WhatsAppIcon } from '../components/icons'
 import { whatsappLink } from '../lib/whatsapp'
-import { choiceFromSearch, TOPICS } from '../lib/choice'
 import { methodText } from '../lib/methodText'
 import { track } from '../lib/track'
+import { useFormChoice } from '../hooks/useFormChoice'
 
 const STEP_LABELS = [
   'Step 1 of 3: your plan and how to reach you',
@@ -36,6 +36,8 @@ const emptyForm = {
   country: '',
   level: '',
   university: '',
+  // The university page the student came from, kept for the team even if they change their mind.
+  viewedUniversity: '',
   topic: '',
   program: '',
   intake: '',
@@ -51,7 +53,6 @@ export default function Apply() {
     'A free review of your study options in Italy or France. Kashan or Umer suggest universities and scholarships to fit you. This is not a university application.',
     { path: '/apply' },
   )
-  const { search } = useLocation()
   const [step, setStep] = useState(1)
   const {
     values: f,
@@ -61,26 +62,23 @@ export default function Apply() {
     sending,
     error,
     invalid,
+    fieldErrors,
     done,
     setProgress,
-  } = useLeadForm('Application form', emptyForm)
+  } = useLeadForm('Application form', emptyForm, { idFor: (key) => key })
 
-  // Study choices from the page the student came from, never personal details. They can change them.
-  // Read after the first render so the page built at build time matches.
-  useEffect(() => {
-    const c = choiceFromSearch(search)
-    if (!c.country && !c.degree && !c.university && !c.topic) return
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setValues((v) => ({
-      ...v,
-      country: c.country || v.country,
-      level: c.degree || v.level,
-      university: c.university || v.university,
-      intake: INTAKES[c.intake] || v.intake,
-      topic: TOPICS[c.topic] || v.topic,
-    }))
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
+  // Study choices from the page the student came from (never personal details), kept consistent and
+  // kept in the address. The student can change or remove each one.
+  const {
+    note: choiceNote,
+    changeChoice,
+    removeUniversity,
+  } = useFormChoice({
+    values: f,
+    setValues,
+    setField,
+    intakes: INTAKES,
+  })
 
   // A real <form>, so Enter works too. Steps 1 and 2 only check; step 3 checks and sends, and the
   // "received" screen shows only when the server said it arrived.
@@ -155,9 +153,10 @@ export default function Apply() {
                     label="Preferred destination"
                     prompt="Choose one"
                     value={f.country}
-                    onChange={setField('country')}
+                    onChange={changeChoice('country')}
                     required
                     invalid={bad('country')}
+                    error={fieldErrors.country}
                     options={['Italy', 'France', 'Not sure yet']}
                   />
                   <SelectField
@@ -165,9 +164,14 @@ export default function Apply() {
                     label="Degree level"
                     prompt="Choose one"
                     value={f.level}
-                    onChange={setField('level')}
+                    onChange={changeChoice('level')}
                     options={['Bachelor', 'Master', 'PhD', 'Not sure yet']}
                   />
+                  {choiceNote && (
+                    <p className="sm:col-span-2 m-0 text-base text-ink" role="status" data-note="choice">
+                      {choiceNote}
+                    </p>
+                  )}
                   {f.topic && (
                     <div
                       data-chip="topic"
@@ -189,12 +193,13 @@ export default function Apply() {
                   {f.university && (
                     <div className="sm:col-span-2 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-md bg-white px-4 py-3 text-base">
                       <span>
-                        University you were looking at: <b>{f.university}</b>
+                        University you are interested in: <b>{f.university}</b>
                       </span>
                       <button
                         type="button"
                         className="link cursor-pointer"
-                        onClick={() => setValues((v) => ({ ...v, university: '' }))}
+                        aria-label={`Remove ${f.university}`}
+                        onClick={removeUniversity}
                       >
                         Remove
                       </button>
@@ -208,6 +213,7 @@ export default function Apply() {
                     autoComplete="given-name"
                     required
                     invalid={bad('name')}
+                    error={fieldErrors.name}
                   />
                   <Field
                     id="phone"
@@ -220,7 +226,7 @@ export default function Apply() {
                     autoComplete="tel"
                     required
                     invalid={bad('phone')}
-                    error={bad('phone') ? error : ''}
+                    error={fieldErrors.phone}
                   />
                 </div>
               )}
@@ -298,6 +304,7 @@ export default function Apply() {
                     inputMode="email"
                     autoComplete="email"
                     invalid={bad('email')}
+                    error={fieldErrors.email}
                   />
                   <Field
                     as="textarea"

@@ -37,7 +37,9 @@ check('Eiffel is never offered for a Bachelor', () => {
 
 check('Sciences Po sets its own fees, so no waiver scenario is shown', () => {
   const r = sum('Sciences Po', 'Master', 750)
-  assert.equal(r.tuition, 20640)
+  // 2027/28, the year a September 2027 student pays, from src/data/fees.js
+  assert.equal(r.tuition, 20900)
+  assert.equal(plan('Sciences Po').feesYear, '2027/28')
   assert.deepEqual(
     r.scenarios.map((x) => x.id),
     ['none', 'allowance'],
@@ -72,6 +74,22 @@ check('no scenario is ever below zero', () => {
       }
     }
   }
+})
+
+check('the waived case says which fee it assumes waived, and other plans keep their own year', () => {
+  const sorbonne = sum('Sorbonne University', 'Master', 750).scenarios.find(
+    (x) => x.id === 'allowance-waiver',
+  )
+  assert.equal(sorbonne.label, 'With Eiffel and enrolment fees waived')
+  const bologna = sum('University of Bologna', 'Master', 380).scenarios.find(
+    (x) => x.id === 'allowance-waiver',
+  )
+  assert.equal(bologna.label, 'With DSU and tuition waived')
+  assert.equal(plan('Sorbonne University').feesYear, '2026/27')
+})
+
+check('a Sciences Po Bachelor uses the 2027/28 fee too', () => {
+  assert.equal(sum('Sciences Po', 'Bachelor', 750).tuition, 15090)
 })
 
 console.log(`\nALL ${n} PLANNER CHECKS PASSED`)

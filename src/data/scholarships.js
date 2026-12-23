@@ -1,6 +1,9 @@
+import { BOUTMY, sciencesPoFees } from './fees.js'
+
 export const SCHOLARSHIPS_REVIEWED = '22 August 2026'
-// DSU, Eiffel, Invest Your Talent, MAECI, French fees and French housing aid.
-export const SCHOLARSHIPS_UPDATED = '21 December 2026'
+// DSU, Eiffel, Invest Your Talent, MAECI, French fees and housing aid, Émile Boutmy, Bologna,
+// Politecnico di Milano and Paris-Saclay.
+export const SCHOLARSHIPS_UPDATED = '23 December 2026'
 
 export const SCHOLARSHIPS = [
   // ----------------------------------------------------------------------- ITALY, fully funded
@@ -101,31 +104,31 @@ export const SCHOLARSHIPS = [
   {
     flag: '🇮🇹',
     country: 'Italy',
-    name: 'University of Bologna study grants',
-    level: 'Bachelor and Master',
-    deadline: 'Usually Mar',
+    name: 'International Talents @Unibo, University of Bologna',
+    level: 'Master',
+    deadline: 'Last call closed 30 May 2025; watch for the 2027/28 call',
     fullyFunded: false,
     benefit:
-      'A cash study grant in the region of €11,000 across the course, together with a full tuition waiver, for international students admitted to Bologna. Substantial, and it can combine with a DSU award to become a fully funded position.',
+      'In the last call we could check (2025/26) there were 30 scholarships of €6,500 gross a year, with full exemption from tuition fees, for two years if you keep up your marks. The older "Unibo Action 1 and 2" grants of about €11,000 have ended.',
     eligibility:
-      'Applied for alongside admission and awarded on academic merit. Open to students who do not hold Italian citizenship or an Italian qualification.',
-    covers: ['Study grant', 'Tuition waiver'],
+      'A separate application on Studenti Online, as well as your Master application. In the 2025/26 call you needed a non-Italian degree, a GRE score sent to Bologna by the deadline, a family income (ISEE or equivalent) between €16,000 and €35,000, and to be 30 or under.',
+    covers: ['Study grant', 'Tuition exemption'],
     runBy: 'The University of Bologna',
-    official: 'unibo.it',
+    official: 'unibo.it, International Talents @Unibo',
     watchOut:
-      'On its own this is a fee reduction and does not cover living costs. Together with DSU it very often does.',
+      'It needs the GRE, which few Pakistani applicants plan for, so book it early. On its own it does not cover living costs in Bologna.',
   },
   {
     flag: '🇮🇹',
     country: 'Italy',
-    name: 'Politecnico di Milano merit awards',
+    name: 'Politecnico di Milano merit scholarships',
     level: 'Master',
-    deadline: 'With your application',
+    deadline: '1 Oct to 15 Dec 2026, now closed for 2027/28',
     fullyFunded: false,
     benefit:
-      'Merit based awards combining a tuition waiver with a cash contribution, commonly quoted in the range of €5,000 to €10,000 across a two year Master.',
+      'For 2027/28: 10 Platinum scholarships of €10,000 gross and 18 Gold of €8,000 gross a year at the Milan campuses, each with a tuition waiver, plus smaller awards at Piacenza and the other campuses. They can be renewed for the second year if your marks are high enough.',
     eligibility:
-      'Considered automatically for international applicants to eligible Master programmes, on academic record.',
+      'Not automatic. It is a separate application in Politecnico di Milano Online Services, open only to international students who have applied to an English-taught Master of Science. A commission chooses on merit and other criteria, and results come three to four months after the deadline.',
     covers: ['Tuition waiver', 'Cash contribution'],
     runBy: 'Politecnico di Milano',
     official: 'polimi.it',
@@ -172,28 +175,29 @@ export const SCHOLARSHIPS = [
     flag: '🇫🇷',
     country: 'France',
     name: 'Émile Boutmy scholarship, Sciences Po',
-    level: 'Bachelor and Master',
-    deadline: 'With your application',
+    level: 'Bachelor and two-year Master',
+    deadline: `Bachelor: ${BOUTMY.bachelorDeadline}. Master: closed for 2027 (${BOUTMY.masterDeadlines})`,
     fullyFunded: false,
-    benefit:
-      'A tuition scholarship for non-EU students admitted to Sciences Po, awarded on a mix of academic strength and financial need, and it lowers the fixed fee that non-EU families pay (€14,900 for a Bachelor and €20,640 for a Master in 2026/27).',
+    label: 'Tuition reduction',
+    benefit: `Lowers Sciences Po tuition, which is ${sciencesPoFees()} for families taxed outside the EEA. For a Bachelor it gives ${BOUTMY.bachelorAmount}; for a Master, ${BOUTMY.masterAmount}. It does not pay rent or living costs.`,
     eligibility:
-      'Considered automatically when you apply to Sciences Po from outside the EU or EEA. There is no separate application.',
-    covers: ['Tuition scholarship'],
+      'First-time applicants to Sciences Po from outside the EU whose parents do not pay tax in the EU. It is not automatic: you ask for it in the "Financial information" section of your Sciences Po application, before the scholarship deadline. Only students who are admitted are considered, and it is awarded on merit. One-year Masters, journalism Masters, most dual degrees, PhD students and students on deferral cannot apply.',
+    covers: ['Tuition reduction'],
     runBy: 'Sciences Po',
-    official: 'sciencespo.fr',
-    watchOut: 'It only reduces tuition, and living in Paris is expensive.',
+    official: 'sciencespo.fr, Émile Boutmy scholarship page',
+    watchOut: `The scholarship deadline is not the admission deadline. For September 2027 a Bachelor applicant must ask by ${BOUTMY.bachelorDeadline}, although admission stays open until ${BOUTMY.bachelorAdmissionCloses}. For a Master the scholarship deadlines were ${BOUTMY.masterDeadlines}, so they have passed even though admission is open until ${BOUTMY.masterAdmissionCloses}. You cannot ask for it after you are admitted, and asking is no promise of getting it.`,
   },
   {
     flag: '🇫🇷',
     country: 'France',
     name: 'Université Paris-Saclay international Master scholarship',
     level: 'Master',
-    deadline: 'Usually spring',
+    deadline: 'Usually March to May, set by each Master',
     fullyFunded: false,
     benefit:
-      'A scholarship commonly quoted at around €10,000 a year for international students admitted to selected Master programmes, which covers a large part of living costs in the Paris area.',
-    eligibility: 'Academic merit, applied for alongside admission to a participating programme.',
+      '€10,000 a year, paid monthly from September to June, for international students on Paris-Saclay Masters. It covers a large part of living costs in the Paris area but not all of them.',
+    eligibility:
+      'You first apply to the Master. Being admitted does not give you the scholarship: the Master team pre-selects students and only those invited by email can apply. You must be 30 or under.',
     covers: ['Annual allowance'],
     runBy: 'Université Paris-Saclay',
     official: 'universite-paris-saclay.fr',
@@ -256,7 +260,7 @@ export const SCHOLARSHIP_CALENDAR = [
   ['Jan to Feb', 'Eiffel national deadline, 6 January in 2027. Many university deadlines.'],
   [
     'Mar to Apr',
-    'University study grant deadlines, including Bologna. Check whether Pakistan is on the new Italian government scholarship lists.',
+    'Paris-Saclay invites admitted students to apply for its scholarship. Check whether Pakistan is on the new Italian government scholarship lists.',
   ],
   ['May to Jul', 'Offers arrive. Accept, then apply for CROUS housing the same week.'],
   [

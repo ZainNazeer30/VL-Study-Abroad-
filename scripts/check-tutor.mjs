@@ -162,7 +162,8 @@ assert.equal(m.at(-1).content.length, 800)
 // limits per address
 let n = 0
 while (!tutorLimited('1.1.1.1', 1000)) n++
-assert.equal(n, 8)
+// 12 a minute: enough for a speaking conversation, about one turn every 15 to 30 seconds
+assert.equal(n, 12)
 assert.equal(tutorLimited('2.2.2.2', 1000), false)
 assert.equal(tutorLimited('1.1.1.1', 1000 + 61000), false)
 console.log('ALL SERVER CHECKS PASSED')

@@ -1,5 +1,55 @@
 # Changelog
 
+## 2026-12-23, AI speaking coach and homepage hero (fourth round)
+
+Same branch, `ux-trust-p0-p2`, on top of the third round (not yet committed either).
+Full report: `docs/IELTS-COACH-REPORT.md`.
+
+- Home page hero: the counsellors' photos, names and "Meet the counsellors" are gone from the hero (they
+  stay lower on the page and on About). New heading, text, "Book a free consultation", "Chat on
+  WhatsApp" and three short reassurances. The IELTS box is now a promotion for the AI speaking coach.
+- `/ielts-practice` is a dashboard of ten activities with a new hero, settings for level, target band
+  (4.5 to 8+), explanation language (English, Urdu, Roman Urdu) and correction style.
+- New two-way voice coach (`Coach.jsx`, `useVoice.js`, `lib/coach.js`): Talk with AI, IELTS Part 1 and
+  Part 3, grammar coach, vocabulary coach and the AI teacher. One request per turn (Whisper, then the
+  reply); the browser reads the reply aloud for free. Push-to-talk or hands-free, interrupt, replay,
+  mute, keyboard, pause, restart, end and review. The coach remembers names and facts in a session.
+- Part 2 cue cards with a minute to prepare and up to two minutes to speak; an AI mock speaking test
+  (short or full) with no corrections until the end, labelled as a practice simulation.
+- Session report with honest estimates only after enough speech; pronunciation is never scored.
+  "My progress" keeps numbers and new words in the browser and can be deleted.
+- Daily turns: 40 coach turns per student instead of 6 spoken answers and 15 questions; the page shows
+  what is left. When Groq's free speech allowance runs out, the coach switches to typing.
+- Privacy policy updated for the voice coach. Server logs keep only Groq's error code, never words.
+- Removed the old `Speaking.jsx` and `Teacher.jsx` (replaced by the coach).
+- New checks: `npm run check-coach` (server) and `npm run check-voice` (browser, fake microphone).
+
+## 2026-12-23, final QA corrections (third round)
+
+From the fourth production audit. Same branch, `ux-trust-p0-p2`. Full report: `docs/QA-3-REPORT.md`.
+The second round (`f3fd5cd`, bundle `index-BNqOfYCa.js`) was confirmed live before this work.
+
+- Émile Boutmy: not automatic; asked for in the "Financial information" section; Bachelor deadline
+  13 January 2027, Master deadlines 18 October and 29 November 2026 (passed). Politecnico di Milano,
+  Bologna and Paris-Saclay cards corrected the same way. The scholarship checker no longer says
+  "you should be considered".
+- Sciences Po: 2027/28 fees (€15,090 and €20,900), 2026/27 kept and labelled, one source in
+  `src/data/fees.js`; each university shows its own fees year. Bachelor round open to 1 March 2027.
+- Forms: destination, degree and university always agree, in the browser and on the server
+  (`lib/studyChoice.js`); a university that no longer fits is sent apart as the page the student came
+  from; the address follows the form, so Back and Forward cannot bring an old choice back.
+- Analytics: Google's script loads only after Accept; Decline and withdrawal send nothing and remove
+  the cookies. Our form-start event is now `form_begin`.
+- Booking buttons on every page carry that page's context (sticky bar, menu, team card, articles).
+- Errors: one message under each field, focus on the first problem, form-level box for sending
+  failures only. A repeated enquiry is not emailed twice.
+- Calculator: "€0" with what is still to pay, payment timing, money needed up front, the fee each
+  waived case assumes, and the visa money explained.
+- Home page: darker shade where the words are, photo-coloured placeholders while photos load,
+  WhatsApp button on dark glass.
+- Scholarships PDF corrected; the two visa PDFs are unchanged. `npm run guides -- <file>.pdf` rebuilds
+  only the named guide.
+
 ## 2026-12-23, second QA round
 
 From the second QA brief. Same branch, `ux-trust-p0-p2`. Full report: `docs/QA-2-REPORT.md`.
@@ -51,7 +101,6 @@ publishes `master`. Nothing in this round is live either until the branch is mer
 - The home page no longer asks the browser to fetch the seven city thumbnails before the main photo.
 - Every page keeps its canonical address, robots rule and structured data; the sitemap has the same 40
   addresses. The audit now treats `alt=""` on decorative pictures as correct.
-
 
 ## 2026-12-23
 

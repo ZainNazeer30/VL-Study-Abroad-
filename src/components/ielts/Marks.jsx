@@ -17,7 +17,7 @@ export default function Marks({ marks, children }) {
             </li>
           ))}
         </ul>
-        <small>A computer worked this out. A real examiner may give a different band.</small>
+        <small>AI-generated practice estimate. Your official IELTS result may differ.</small>
       </div>
       <div className="marks-notes">
         {children}

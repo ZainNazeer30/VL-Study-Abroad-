@@ -48,9 +48,7 @@ export function Field({
         maxLength={maxLength}
         required={required}
         aria-invalid={invalid || undefined}
-        aria-describedby={
-          [errorId || (invalid ? 'form-error' : ''), hintId].filter(Boolean).join(' ') || undefined
-        }
+        aria-describedby={[errorId, hintId].filter(Boolean).join(' ') || undefined}
         className={`${base} ${as === 'textarea' ? 'resize-y' : ''}`}
       >
         {children}
@@ -80,8 +78,11 @@ export function SelectField({
   prompt,
   options,
   invalid = false,
+  // The message for this field while it is invalid, shown once, right under it.
+  error = '',
   className = '',
 }) {
+  const errorId = invalid && error ? `${id}-error` : undefined
   return (
     <div className={className}>
       <label htmlFor={id} className="block text-sm font-medium text-navy mb-1.5">
@@ -100,7 +101,7 @@ export function SelectField({
         onChange={onChange}
         required={required}
         aria-invalid={invalid || undefined}
-        aria-describedby={invalid ? 'form-error' : undefined}
+        aria-describedby={errorId}
         className={base}
       >
         <option value="">{prompt}</option>
@@ -110,6 +111,11 @@ export function SelectField({
           </option>
         ))}
       </select>
+      {errorId && (
+        <p id={errorId} className="text-sm font-medium text-rust mt-1.5 m-0">
+          {error}
+        </p>
+      )}
     </div>
   )
 }

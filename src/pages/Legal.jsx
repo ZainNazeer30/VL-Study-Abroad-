@@ -105,21 +105,26 @@ const PRIVACY = {
     {
       h: 'Cookies and how we measure the site',
       p: [
-        'The first time you open the site we ask whether we may measure how it gets used. No analytics cookie is set before you answer, or at all if you decline. The site behaves exactly the same either way.',
+        'The first time you open the site we ask whether we may measure how it gets used. Google’s measuring script is not even loaded until you press Accept, so before you answer, and if you decline, nothing is sent to Google and no analytics cookie is set. The site behaves exactly the same either way, and the forms work whatever you choose.',
         'A few small preferences are kept in your own browser only and never sent to us: your answer to that question (vl-cookie-choice), so we do not ask again, the study choices you make on the home page during a visit, and the document checklist you tick.',
         'If you say yes, we use Google Analytics. It sets a cookie and records which pages you open, roughly how long you stay, the rough area you are in (worked out from your IP address, which is shortened before it is stored) and what device and browser you are on. We look at it for one reason: to see which pages are actually helping students, so we know what to write more of.',
         'It also counts a few actions, such as pressing a WhatsApp or call button, moving through a form, or a form reaching us, with the country, degree or university you chose. It never receives your name, phone number, email, marks or anything you type.',
-        'Your answer is saved in your browser so you are not asked again on every visit. You can change it whenever you like, using the buttons at the bottom of this page. Clearing your browser data clears it too, and you will simply be asked again next time.',
+        'Your answer is saved in your browser so you are not asked again on every visit. You can change it whenever you like, using the buttons at the bottom of this page. If you turn measurement off, nothing more is sent from that moment and the analytics cookies are removed. Clearing your browser data clears your answer too, and you will simply be asked again next time.',
         'We do not run ads, we do not build a profile of you, and we do not share anything with advertisers. The advertising and personalisation features in Google Analytics are switched off.',
       ],
     },
     {
-      h: 'If you use the IELTS practice',
+      h: 'If you use the IELTS practice and the AI speaking coach',
       p: [
-        'You do not need an account, and we do not ask for your name. Reading, listening and words work inside your browser and nothing you answer there is sent to us.',
-        'When you ask the AI teacher to mark an essay or a spoken answer, or when you ask it a question, your text or your recording goes through our website to Groq, an AI company in the United States. Groq turns speech into text, works out the marks and sends them back to you. We do not save your essay, your recording or your chat.',
-        'Groq says it does not use this data to train AI models and does not normally keep it, but it may store it for up to 30 days to solve errors or stop misuse. Please do not write or say your full name, phone number, CNIC or passport number there.',
-        'Your browser remembers the band you chose and how many times you used the teacher today, and keeps an unfinished essay until you close the tab. The microphone only works after you allow it, and only while you are recording.',
+        'You do not need an account, and we do not ask for your name. Reading, listening and word cards work inside your browser and nothing you answer there is sent to us.',
+        'The speaking coach is an AI, not a person. The microphone is only switched on after you press “Start conversation” and allow it in your browser. It then records only one answer at a time, while the page shows a red “Recording” sign, never in the background and never while the coach is speaking. It is switched off completely when you pause, end the conversation, switch to typing or leave the page.',
+        'When you speak to the coach, ask it a question, or ask it to mark an essay or a spoken answer, your recording or your text goes through our website to Groq, an AI company in the United States. Groq turns your speech into text and writes the coach’s reply, which comes back to your browser. To keep the conversation going, your browser sends the last few messages again with each new turn. We do not save your recordings, your transcripts or your conversations on our side.',
+        'Groq says it does not use this data to train AI models and does not normally keep it, but it may store it for up to 30 days to solve errors or stop misuse. Please do not say or write your full name, phone number, address, CNIC or passport number to the coach.',
+        'The coach’s voice is made by your own browser’s built-in speech, so we pay nothing for it and we do not send its replies anywhere to be spoken. Some browsers, such as Chrome, may use an online voice from their own maker (for example Google) when your device has no English voice of its own. In that case your browser sends the coach’s reply text, not your recording, to that company to be spoken.',
+        'Your browser remembers your settings (level, target band, explanation language and correction style), how many turns you used today, and keeps an unfinished essay until you close the tab. If you finish a conversation, it also keeps a short summary on this device for “My progress”: the date, the activity, how long it took, how many answers, new words and the kinds of mistakes. It never keeps your recordings or the conversation itself. You can delete it at any time with “Delete my progress”, or by clearing your browser data.',
+        'The measurement described above, if you accept it, only counts that a practice activity was opened, started or finished. It never receives what you said or wrote, your corrections or your scores.',
+        'The coach’s marks are AI-generated practice estimates. They are not official IELTS results, and your real result may differ. The coach does not grade pronunciation.',
+        'The coach is written for students, including school students under 18. It is told to keep every conversation suitable for school and to steer away from personal topics. If you are under 18, please use it with a parent or teacher’s knowledge, and do not share personal details with it.',
       ],
     },
     {

@@ -4,6 +4,7 @@
 import { createContext, useContext, useState } from 'react'
 import { UNIVERSITIES } from '../data/universities.js'
 import { DEFAULT_INTAKE } from './rounds.js'
+import { slugify } from './slug.js'
 
 export const KEY = 'vl-choice'
 export const EMPTY = { country: '', degree: '', university: '', intake: DEFAULT_INTAKE, note: '' }
@@ -67,6 +68,50 @@ export function useChoice() {
       reset: () => setOwn(EMPTY),
     }
   )
+}
+
+// What a page itself is about, for its booking buttons. A page with its own context (a country, a
+// university, a degree list, the scholarship guide, some articles) always passes that; other pages
+// pass the choice made in the home picker.
+const ARTICLE_CONTEXT = {
+  'italy-student-visa-from-pakistan': { country: 'Italy' },
+  'france-student-visa-from-pakistan': { country: 'France' },
+  'dsu-scholarship-italy-for-pakistani-students': { country: 'Italy', topic: 'scholarships' },
+  'eiffel-scholarship-france-for-pakistani-students': {
+    country: 'France',
+    degree: 'Master',
+    topic: 'scholarships',
+  },
+  'fully-funded-scholarships-for-pakistani-students': { topic: 'scholarships' },
+}
+const BY_SLUG = Object.fromEntries(UNIVERSITIES.map((u) => [slugify(u.name), u]))
+
+/** The context of a page: { country, degree, university, topic }, or {} when the page has none. */
+export function pageChoice(pathname = '/') {
+  const path = pathname.replace(/\/+$/, '') || '/'
+  if (path === '/italy') return { country: 'Italy' }
+  if (path === '/france') return { country: 'France' }
+  if (path === '/universities/bachelors') return { degree: 'Bachelor' }
+  if (path === '/universities/masters') return { degree: 'Master' }
+  if (path === '/scholarships') return { topic: 'scholarships' }
+  const uni = path.startsWith('/universities/') && BY_SLUG[path.slice('/universities/'.length)]
+  if (uni) return { country: uni.country, university: uni.name }
+  if (path.startsWith('/blog/')) return ARTICLE_CONTEXT[path.slice('/blog/'.length)] || {}
+  return {}
+}
+
+/**
+ * The choice a booking button on this page should carry: the page's own context, plus whatever the
+ * student chose in the home picker that does not contradict it.
+ */
+export function ctaChoice(pathname, stored = EMPTY) {
+  const page = pageChoice(pathname)
+  if (!page.country && !page.degree && !page.university && !page.topic) return stored
+  let c = { ...stored, note: '' }
+  if (page.university) c = nextChoice(c, { university: page.university })
+  if (page.country) c = nextChoice(c, { country: page.country })
+  if (page.degree) c = nextChoice(c, { degree: page.degree })
+  return { ...c, topic: page.topic || '' }
 }
 
 /** /contact or /apply with the study choices in the address. Unset values are left out. */
