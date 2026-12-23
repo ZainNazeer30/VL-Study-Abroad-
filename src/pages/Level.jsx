@@ -7,8 +7,10 @@ import { UNIVERSITIES, DATES_CHECKED } from '../data/universities'
 import { IMAGES } from '../data/images'
 import { useSeo, graph, faqSchema, absolute } from '../hooks/useSeo'
 import { useToday } from '../hooks/useToday'
-import { universityStatus } from '../lib/dates'
+import { resolveStatus } from '../lib/rounds'
 import { slugify } from '../lib/slug'
+import { withChoice } from '../lib/choice'
+import RoundStatus from '../components/RoundStatus'
 
 export default function Level({ which }) {
   const L = LEVELS[which]
@@ -17,7 +19,7 @@ export default function Level({ which }) {
   const today = useToday()
   const list = UNIVERSITIES.filter((u) => u.lvl.includes(L.lvl)).map((u) => ({
     ...u,
-    status: universityStatus(u, today),
+    status: resolveStatus(u, today, { level: L.lvl }),
   }))
   const italy = list.filter((u) => u.country === 'Italy').length
   const france = list.length - italy
@@ -65,8 +67,11 @@ export default function Level({ which }) {
             <h1 className="page-hero-title">{L.h1}</h1>
             <p className="page-hero-text">{L.intro}</p>
             <div className="actions">
-              <Link to="/apply" className="btn-primary">
-                Get a shortlist for my profile
+              <Link to={withChoice('/apply', { degree: L.lvl })} className="btn-primary">
+                Request a personalised shortlist
+              </Link>
+              <Link to={withChoice('/contact', { degree: L.lvl })} className="btn-secondary">
+                Book a free 30-minute call
               </Link>
             </div>
           </div>
@@ -134,7 +139,9 @@ export default function Level({ which }) {
                 <p className="m-0 mt-1">
                   {u.city}, {u.country}. {u.subjects.join(', ')}
                 </p>
-                <p className="m-0 mt-1 font-semibold text-navy">{u.status.text}</p>
+                <p className="m-0 mt-2">
+                  <RoundStatus status={u.status} />
+                </p>
               </li>
             ))}
           </ul>

@@ -5,10 +5,12 @@ import { FOUNDERS } from '../data/about'
 import { IMAGES } from '../data/images'
 import { CONTACT } from '../data/site'
 import { whatsappLink } from '../lib/whatsapp'
+import { useChoice, withChoice } from '../lib/choice'
 
 /** The two founders and how to reach them. Closes the home, About and country pages. */
 export default function People() {
   const { pathname } = useLocation()
+  const { choice } = useChoice()
   return (
     <section className="people on-navy">
       <div className="people-copy">
@@ -22,12 +24,17 @@ export default function People() {
           آپ ہم سے اردو میں بھی بات کر سکتے ہیں
         </span>
         <div className="actions">
-          <a href={whatsappLink(pathname)} target="_blank" rel="noopener noreferrer" className="btn-primary">
+          <a
+            href={whatsappLink(pathname, choice)}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="btn-primary"
+          >
             <WhatsAppIcon className="h-5 w-5" />
-            {CONTACT.phone}
+            WhatsApp {CONTACT.phone}
           </a>
-          <Link to="/contact" className="btn-secondary">
-            Choose a time
+          <Link to={withChoice('/contact', choice)} className="btn-secondary">
+            Choose my consultation time
           </Link>
         </div>
       </div>

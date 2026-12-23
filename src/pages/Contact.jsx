@@ -1,4 +1,4 @@
-import { useState, useSyncExternalStore } from 'react'
+import { useEffect, useState, useSyncExternalStore } from 'react'
 import { CONTACT, TILE, SOCIAL, GUIDE_PDFS } from '../data/site'
 import { Container } from '../components/ui'
 import { Field, SelectField, Honeypot } from '../components/Field'
@@ -6,7 +6,9 @@ import { nextWorkingDays } from '../lib/nextWeekdays'
 import { useLeadForm, PHONE_HINT } from '../hooks/useLeadForm'
 import { whatsappLink } from '../lib/whatsapp'
 import { WhatsAppIcon, LinkedInIcon, MailIcon, ClockIcon } from '../components/icons'
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
+import Choices from '../components/Choices'
+import { choiceFromSearch } from '../lib/choice'
 import Faq from '../components/Faq'
 import { useSeo, faqSchema, graph, absolute } from '../hooks/useSeo'
 
@@ -23,6 +25,52 @@ const clientDays = () => (bookableDays ??= nextWorkingDays(6))
 // Pakistan time. Keep these inside CONTACT.hoursOpens and hoursCloses, allowing 30 minutes for the call.
 const SLOTS = ['10:00', '11:30', '13:00', '15:00']
 const SLOT_LABELS = ['10:00 am', '11:30 am', '1:00 pm', '3:00 pm']
+const METHODS = ['WhatsApp call', 'Voice call', 'Video call']
+const MONTHS = [
+  'January',
+  'February',
+  'March',
+  'April',
+  'May',
+  'June',
+  'July',
+  'August',
+  'September',
+  'October',
+  'November',
+  'December',
+]
+const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
+
+/** "December 2026", or "December 2026 to January 2027" when the days run into a new month. */
+function monthLabel(days) {
+  const dated = days.filter((d) => d.iso)
+  if (!dated.length) return ''
+  const name = (iso) => `${MONTHS[Number(iso.slice(5, 7)) - 1]} ${iso.slice(0, 4)}`
+  const first = name(dated[0].iso)
+  const last = name(dated.at(-1).iso)
+  return first === last ? first : `${first} to ${last}`
+}
+
+function longDate(iso) {
+  const [y, m, d] = iso.split('-').map(Number)
+  const dow = DAY_NAMES[new Date(Date.UTC(y, m - 1, d)).getUTCDay()]
+  return `${dow} ${d} ${MONTHS[m - 1]} ${y}`
+}
+
+/** Arrow keys move the choice inside a group of radio-style buttons, as in a real radio group. */
+function arrowKeys(count, current, choose) {
+  return (e) => {
+    const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key]
+    if (!step) return
+    e.preventDefault()
+    const radios = [...e.currentTarget.querySelectorAll('[role=radio]')]
+    const at = radios.indexOf(document.activeElement)
+    const next = ((at >= 0 ? at : Math.max(current, 0)) + step + count) % count
+    choose(next)
+    radios[next]?.focus()
+  }
+}
 const CONTACT_FAQS = [
   {
     q: 'Is the first call free?',
@@ -68,11 +116,35 @@ export default function Contact() {
   const {
     values,
     setField,
+    setValues,
     submit,
     sending,
     error,
+    invalid,
     done: booked,
-  } = useLeadForm('Consultation booking', { name: '', phone: '', level: '', country: '' })
+  } = useLeadForm('Consultation booking', {
+    name: '',
+    phone: '',
+    level: '',
+    country: '',
+    university: '',
+    method: 'WhatsApp call',
+  })
+  const { search } = useLocation()
+
+  // Study choices from the page the student came from (never personal details). They can change them.
+  useEffect(() => {
+    const c = choiceFromSearch(search)
+    if (!c.country && !c.degree && !c.university) return
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setValues((v) => ({
+      ...v,
+      level: c.degree || v.level,
+      country: c.country || v.country,
+      university: c.university || v.university,
+    }))
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
   const book = async (e) => {
     e.preventDefault()
@@ -89,16 +161,22 @@ export default function Contact() {
   const [slotHint, setSlotHint] = useState('')
 
   const confirmLine =
-    day >= 0 && slot >= 0
-      ? `${DAYS[day].dow} ${DAYS[day].num} ${DAYS[day].month} at ${SLOT_LABELS[slot]}`
-      : ''
+    day >= 0 && slot >= 0 && DAYS[day].iso ? `${longDate(DAYS[day].iso)} at ${SLOT_LABELS[slot]}` : ''
+  const chooseDay = (i) => {
+    setDay(i)
+    setSlotHint('')
+  }
+  const chooseSlot = (i) => {
+    setSlot(i)
+    setSlotHint('')
+  }
 
   return (
     <div className="site-page">
       <section className="page-hero is-plain">
         <Container className="page-hero-inner ">
           <div className="page-hero-copy">
-            <h1 className="page-hero-title">Book a free call</h1>
+            <h1 className="page-hero-title">Book a free 30-minute call</h1>
             <p className="page-hero-text">
               Pick a day and time and leave your number. In 30 minutes we go through your marks, your budget
               and which universities and scholarships are realistic. It is free, by call, video or WhatsApp.
@@ -111,21 +189,30 @@ export default function Contact() {
       <div className="mt-8 px-5 lg:mt-14">
         <Container className="grid grid-cols-1 gap-12 lg:grid-cols-[minmax(0,42rem)_minmax(0,1fr)] lg:gap-16">
           <div className="form-panel">
-            <div className="mb-3 text-xl font-bold text-navy">Pick a day</div>
-            <div className="flex gap-2 overflow-x-auto pb-1.5 no-scrollbar">
+            <div className="mb-3 flex flex-wrap items-baseline justify-between gap-x-3">
+              <span id="day-label" className="text-xl font-bold text-navy">
+                Pick a day
+              </span>
+              <span className="text-base font-semibold text-slate">{monthLabel(DAYS)}</span>
+            </div>
+            <div
+              role="radiogroup"
+              aria-labelledby="day-label"
+              onKeyDown={arrowKeys(DAYS.length, day, chooseDay)}
+              className="flex gap-2 overflow-x-auto pb-1.5 no-scrollbar"
+            >
               {DAYS.map((d, i) => {
                 const active = day === i
                 return (
                   <button
                     key={i}
                     type="button"
-                    aria-pressed={active}
-                    aria-label={d.iso ? `${d.dow} ${d.num} ${d.month}` : 'Loading dates'}
+                    role="radio"
+                    aria-checked={active}
+                    tabIndex={active || (day < 0 && i === 0) ? 0 : -1}
+                    aria-label={d.iso ? longDate(d.iso) : 'Loading dates'}
                     disabled={!d.iso}
-                    onClick={() => {
-                      setDay(i)
-                      setSlotHint('')
-                    }}
+                    onClick={() => chooseDay(i)}
                     className={`shrink-0 w-[68px] px-1 py-2.5 rounded-md border-2 text-center cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy ${
                       active
                         ? 'border-navy bg-navy text-white'
@@ -139,21 +226,25 @@ export default function Contact() {
               })}
             </div>
 
-            <div className="mt-7 mb-3 text-xl font-bold text-navy">
-              Pick a time <span className="text-sm font-normal text-mist">(Pakistan time)</span>
+            <div className="mt-7 mb-3 text-xl font-bold text-navy" id="time-label">
+              Pick a time <span className="text-base font-semibold text-slate">Pakistan time (PKT)</span>
             </div>
-            <div className="grid grid-cols-2 gap-2 min-[420px]:grid-cols-4">
+            <div
+              role="radiogroup"
+              aria-labelledby="time-label"
+              onKeyDown={arrowKeys(SLOT_LABELS.length, slot, chooseSlot)}
+              className="grid grid-cols-2 gap-2 min-[420px]:grid-cols-4"
+            >
               {SLOT_LABELS.map((t, i) => {
                 const active = slot === i
                 return (
                   <button
                     key={i}
                     type="button"
-                    aria-pressed={active}
-                    onClick={() => {
-                      setSlot(i)
-                      setSlotHint('')
-                    }}
+                    role="radio"
+                    aria-checked={active}
+                    tabIndex={active || (slot < 0 && i === 0) ? 0 : -1}
+                    onClick={() => chooseSlot(i)}
                     className={`px-1 py-2.5 rounded-full border-2 text-base font-semibold cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy ${
                       active
                         ? 'border-navy bg-navy text-white'
@@ -169,10 +260,13 @@ export default function Contact() {
             <div className="mt-7 mb-3 text-xl font-bold text-navy">Your details</div>
             {booked ? (
               <div className="bg-green-soft border border-green/20 rounded-md p-[18px] text-center">
-                <div className="font-semibold text-base text-green mb-1">
-                  Booked. {confirmLine}, Pakistan time
+                <div className="font-semibold text-base text-green mb-1" role="status">
+                  Request received: {confirmLine}, Pakistan time
                 </div>
-                <div className="text-sm">We will confirm on WhatsApp shortly.</div>
+                <div className="text-sm">
+                  This time is not reserved yet. We will contact you on {values.phone} to confirm it, then
+                  call you by {values.method.toLowerCase()}.
+                </div>
               </div>
             ) : (
               <form onSubmit={book} noValidate>
@@ -180,11 +274,12 @@ export default function Contact() {
                   <Honeypot value={values.company} onChange={setField('company')} />
                   <Field
                     id="booking-name"
-                    label="Full name"
+                    label="Your name"
                     value={values.name}
                     onChange={setField('name')}
                     autoComplete="name"
                     required
+                    invalid={invalid.includes('name')}
                     className="sm:flex-1"
                   />
                   <Field
@@ -194,16 +289,17 @@ export default function Contact() {
                     value={values.phone}
                     onChange={setField('phone')}
                     type="tel"
-                    inputMode="numeric"
+                    inputMode="tel"
                     autoComplete="tel"
                     required
+                    invalid={invalid.includes('phone')}
                     className="sm:flex-1"
                   />
                 </div>
                 <div className="mt-3 grid gap-2.5 sm:grid-cols-2">
                   <SelectField
                     id="booking-level"
-                    label="What do you want to study? (optional)"
+                    label="Degree level (optional)"
                     prompt="Choose one"
                     value={values.level}
                     onChange={setField('level')}
@@ -211,20 +307,53 @@ export default function Contact() {
                   />
                   <SelectField
                     id="booking-country"
-                    label="Where? (optional)"
+                    label="Preferred destination (optional)"
                     prompt="Choose one"
                     value={values.country}
                     onChange={setField('country')}
                     options={['Italy', 'France', 'Either, advise me']}
                   />
                 </div>
+                {values.university && (
+                  <p className="m-0 mt-3 flex flex-wrap gap-x-3 text-base">
+                    <span>
+                      About: <b>{values.university}</b>
+                    </span>
+                    <button
+                      type="button"
+                      className="link cursor-pointer"
+                      onClick={() => setValues((v) => ({ ...v, university: '' }))}
+                    >
+                      Remove
+                    </button>
+                  </p>
+                )}
+                <div className="mt-3">
+                  <Choices
+                    name="booking-method"
+                    legend="How should we call you?"
+                    options={METHODS.map((m) => [m, m])}
+                    value={values.method}
+                    set={(m) => setValues((v) => ({ ...v, method: m }))}
+                  />
+                </div>
+                {confirmLine && (
+                  <p className="m-0 mt-3.5 rounded-md bg-white px-4 py-3 text-base" aria-live="polite">
+                    <b>Your request:</b> {confirmLine}, Pakistan time. About 30 minutes, by{' '}
+                    {values.method.toLowerCase()}.
+                  </p>
+                )}
                 <button
                   type="submit"
                   disabled={sending}
                   className="btn-primary mt-3.5 w-full disabled:opacity-60 disabled:cursor-wait"
                 >
-                  {sending ? 'Booking…' : 'Confirm booking'}
+                  {sending ? 'Sending…' : 'Request this call time'}
                 </button>
+                <p className="text-sm leading-relaxed m-0 mt-2.5">
+                  We confirm the time with you by WhatsApp or phone before the call. Need another day? Message
+                  us on WhatsApp.
+                </p>
                 <p className="text-xs leading-relaxed text-slate m-0 mt-2.5">
                   We use these details only for this call. See our{' '}
                   <Link to="/privacy" className="link">
@@ -235,6 +364,7 @@ export default function Contact() {
               </form>
             )}
             <div
+              id="form-error"
               role="alert"
               aria-live="polite"
               className="text-sm text-rust text-center mt-2.5 min-h-[1.2em]"
@@ -347,9 +477,9 @@ export default function Contact() {
               </Link>
               , or go straight to the{' '}
               <Link to="/apply" className="link">
-                application form
+                free profile review
               </Link>{' '}
-              if you already know what you want.
+              if you would rather write than talk. It is not a university application.
             </p>
           </div>
         </Container>

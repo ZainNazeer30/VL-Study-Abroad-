@@ -7,6 +7,11 @@
 // `lvl` inside a window says which levels it covers.
 // Fees: `fees` rows are for the year named in FEES_YEAR, with the official page in `feesUrl`. Leave
 // `fees` empty and explain in `feesNote` when a university gives no single figure.
+// `tuition` has the same fees as numbers, [lowest, highest] for each level, or null when there is no
+// single figure. The cost planner and the budget filter use it, so keep it in step with `fees`.
+// In `windows`, `part: true` means the round is for some courses only, `subjects` limits it to those
+// subjects and `route` names the way of applying. Without windows, `datesState` is 'pending' (dates not
+// published) or 'course' (each course sets its own).
 // `photo` names an entry in images.js.
 // Update DATES_CHECKED when dates or fees are checked, and LAST_REVIEWED for entry and English rules.
 export const LAST_REVIEWED = 'August 2026'
@@ -29,10 +34,12 @@ export const UNIVERSITIES = [
     photo: 'uniBologna',
     windows: [],
     statusText: 'Varies by course',
+    datesState: 'course',
     datesUrl: 'https://www.unibo.it/en',
     english: 'IELTS 6.0, MOI letter accepted for many courses',
     moiAccepted: true,
     entry: '60% and above, CGPA 2.5',
+    tuition: { Bachelor: [1157, 1157], Master: [1357, 1357] },
     fees: [
       { l: 'Bachelor or single-cycle degree, first year', v: '€1,157' },
       { l: 'Master, first year', v: '€1,357' },
@@ -60,10 +67,19 @@ export const UNIVERSITIES = [
     applyBy: 'Master: Architecture and Design until 28 Jan 2027, Engineering 12 Jan to 25 Feb 2027',
     photo: 'uniMilan',
     windows: [
-      { for: 'Master, Architecture and Design', lvl: ['Master'], opens: '2026-10-01', closes: '2027-01-28' },
+      {
+        for: 'Master, Architecture and Design',
+        lvl: ['Master'],
+        subjects: ['Design'],
+        part: true,
+        opens: '2026-10-01',
+        closes: '2027-01-28',
+      },
       {
         for: 'Master, Engineering (second call)',
         lvl: ['Master'],
+        subjects: ['Engineering', 'Computer Science'],
+        part: true,
         opens: '2027-01-12',
         closes: '2027-02-25',
       },
@@ -73,6 +89,7 @@ export const UNIVERSITIES = [
     english: 'IELTS 6.0, or TOEFL, or the PoliMi English test',
     moiAccepted: false,
     entry: 'Competitive, 70% and above, CGPA 3.0',
+    tuition: { Bachelor: null, Master: [3900, 3900], about: true },
     fees: [{ l: 'Master, with a first degree from abroad', v: 'About €3,900 a year' }],
     feesNote:
       'Non-EU students admitted to a Master with a foreign degree pay the maximum fee, whatever the family income, unless they win a scholarship. The top band was €3,893 in 2024/25. The current table is on the university page.',
@@ -96,11 +113,13 @@ export const UNIVERSITIES = [
     applyBy: '2027/28 dates not published yet. The last round ran from 22 Dec to 15 May',
     photo: 'uniRome',
     windows: [],
-    statusText: 'Dates awaited',
+    statusText: 'Dates pending confirmation',
+    datesState: 'pending',
     datesUrl: 'https://www.uniroma1.it/en/pagina/international-student-office',
     english: 'IELTS 6.0, MOI letter accepted for many courses',
     moiAccepted: true,
     entry: '60% and above, CGPA 2.5',
+    tuition: { Bachelor: [300, 1500], Master: [300, 1500] },
     fees: [{ l: 'Bachelor or Master', v: '€300 to €1,500 a year' }],
     feesNote:
       'Sapienza charges students with foreign income a fixed amount that depends on the country they live in, so you do not need an Italian income calculation to get the lower fee.',
@@ -127,12 +146,14 @@ export const UNIVERSITIES = [
       {
         for: 'Courses with open places (second call)',
         lvl: ['Bachelor', 'Master'],
+        part: true,
         opens: '2026-12-01',
         closes: '2027-03-01',
       },
       {
         for: 'Courses with limited places, if you live outside Italy',
         lvl: ['Bachelor', 'Master'],
+        part: true,
         opens: '2027-01-07',
         closes: '2027-03-07',
       },
@@ -141,6 +162,7 @@ export const UNIVERSITIES = [
     english: 'IELTS 6.0, MOI letter accepted for some courses',
     moiAccepted: true,
     entry: '65% and above, CGPA 2.8',
+    tuition: { Bachelor: [2790, 2990], Master: [2790, 2990] },
     fees: [
       { l: 'Economics, politics, law, humanities', v: '€2,790 a year' },
       { l: 'Science, engineering, medicine, psychology', v: 'About €2,990 a year' },
@@ -175,6 +197,7 @@ export const UNIVERSITIES = [
     english: 'IELTS 6.0 or TOEFL',
     moiAccepted: false,
     entry: '65% and above, CGPA 2.8',
+    tuition: { Bachelor: null, Master: null },
     fees: [],
     feesNote:
       'Non-EU students pay a set yearly fee. If your family has no income or property in Italy you cannot ask for a reduction, so do not plan on one. The university publishes the amounts and a simulator on its fees page.',
@@ -202,6 +225,7 @@ export const UNIVERSITIES = [
       {
         for: 'Through Campus France Pakistan',
         lvl: ['Bachelor', 'Master'],
+        route: 'Campus France Pakistan',
         opens: '2026-10-01',
         closes: '2026-12-15',
       },
@@ -210,6 +234,7 @@ export const UNIVERSITIES = [
     english: 'IELTS 6.5 for English-taught, French B2 for French-taught',
     moiAccepted: false,
     entry: '60% and above, CGPA 2.5',
+    tuition: { Bachelor: [2902, 2902], Master: [3950, 3950] },
     fees: [
       { l: 'Bachelor', v: '€2,902 a year' },
       { l: 'Master', v: '€3,950 a year' },
@@ -237,11 +262,13 @@ export const UNIVERSITIES = [
     photo: 'uniSaclay',
     windows: [],
     statusText: 'Varies by course',
+    datesState: 'course',
     datesUrl:
       'https://www.universite-paris-saclay.fr/en/admission/etudiants-internationaux/international-students-applying-masters-degree',
     english: 'IELTS 6.5',
     moiAccepted: false,
     entry: 'Selective, 70% and above, CGPA 3.0',
+    tuition: { Master: [3950, 3950] },
     fees: [{ l: 'Master', v: '€3,950 a year' }],
     feesNote:
       'This is the national rate for non-EU students at public universities. Ask the university in writing whether your Master has an exemption before you count on one.',
@@ -268,6 +295,7 @@ export const UNIVERSITIES = [
       {
         for: 'Through Campus France Pakistan',
         lvl: ['Bachelor', 'Master'],
+        route: 'Campus France Pakistan',
         opens: '2026-10-01',
         closes: '2026-12-15',
       },
@@ -276,6 +304,7 @@ export const UNIVERSITIES = [
     english: 'IELTS 6.0 to 6.5 depending on the programme',
     moiAccepted: false,
     entry: '60% and above, CGPA 2.5',
+    tuition: { Bachelor: [2902, 2902], Master: [3950, 3950] },
     fees: [
       { l: 'Bachelor', v: '€2,902 a year' },
       { l: 'Master', v: '€3,950 a year' },
@@ -305,6 +334,7 @@ export const UNIVERSITIES = [
       {
         for: 'Through Campus France Pakistan',
         lvl: ['Bachelor', 'Master'],
+        route: 'Campus France Pakistan',
         opens: '2026-10-01',
         closes: '2026-12-15',
       },
@@ -313,6 +343,7 @@ export const UNIVERSITIES = [
     english: 'IELTS 6.0 to 6.5 depending on the programme',
     moiAccepted: false,
     entry: '60% and above, CGPA 2.5',
+    tuition: { Bachelor: [2902, 2902], Master: [3950, 3950] },
     fees: [
       { l: 'Bachelor', v: '€2,902 a year' },
       { l: 'Master', v: '€3,950 a year' },
@@ -340,11 +371,13 @@ export const UNIVERSITIES = [
     photo: 'uniNice',
     windows: [],
     statusText: 'Ask before applying',
+    datesState: 'course',
     datesUrl:
       'https://univ-cotedazur.eu/msc/msc-data-science-and-artificial-intelligence/application-process/how-to-apply',
     english: 'IELTS 6.0',
     moiAccepted: false,
     entry: '60% and above, CGPA 2.5',
+    tuition: { Bachelor: [2902, 2902], Master: [3950, 3950] },
     fees: [
       { l: 'Bachelor', v: '€2,902 a year' },
       { l: 'Master', v: '€3,950 a year' },
@@ -371,12 +404,19 @@ export const UNIVERSITIES = [
     applyBy: 'Master: until 21 Feb 2027 for most programmes, some close earlier',
     photo: 'uniSciencesPo',
     windows: [
-      { for: 'Two-year Master, most programmes', lvl: ['Master'], opens: '2026-10-01', closes: '2027-02-21' },
+      {
+        for: 'Two-year Master, most programmes',
+        lvl: ['Master'],
+        part: true,
+        opens: '2026-10-01',
+        closes: '2027-02-21',
+      },
     ],
     datesUrl: 'https://www.sciencespo.fr/admissions/en/graduate-international-deadlines.html',
     english: 'IELTS 7.0 for English-taught programmes',
     moiAccepted: false,
     entry: 'Highly selective, strong grades plus essays and interview',
+    tuition: { Bachelor: null, Master: null },
     fees: [],
     feesNote:
       'Sciences Po sets its own fees on a scale that follows family income, and the top of the scale is far above public university rates. Work out your band on its fees page before you apply.',

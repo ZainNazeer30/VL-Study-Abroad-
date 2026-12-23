@@ -1,18 +1,25 @@
-import { Link } from 'react-router-dom'
-import { useState } from 'react'
+import { Link, useLocation } from 'react-router-dom'
+import { useEffect, useState } from 'react'
 import { Container } from '../components/ui'
 import { Field, SelectField, Honeypot } from '../components/Field'
 import { useLeadForm, PHONE_HINT } from '../hooks/useLeadForm'
 import { useSeo } from '../hooks/useSeo'
+import Choices from '../components/Choices'
+import { choiceFromSearch } from '../lib/choice'
 
-const STEP_LABELS = ['Step 1 of 3, about you', 'Step 2 of 3, your education', 'Step 3 of 3, your study plans']
+const STEP_LABELS = [
+  'Step 1 of 3: your plan and how to reach you',
+  'Step 2 of 3: your studies so far (optional)',
+  'Step 3 of 3: anything else (optional)',
+]
 
 const NEXT_STEPS = [
-  { mark: '1', label: 'A counsellor reviews your profile within 24 hours' },
-  { mark: '2', label: 'An initial discussion about your university options' },
-  { mark: '3', label: 'A document checklist and scholarship matching' },
-  { mark: '4', label: 'Applications submitted and tracked in one place' },
+  'Kashan or Umer reads your profile',
+  'We contact you the way you chose, with universities and scholarships that may fit',
+  'If you want, a free first conversation about your options',
 ]
+
+const METHODS = ['WhatsApp message', 'Voice call', 'Video call']
 
 const emptyForm = {
   name: '',
@@ -24,105 +31,154 @@ const emptyForm = {
   english: '',
   country: '',
   level: '',
+  university: '',
   program: '',
   intake: '',
+  method: 'WhatsApp message',
   notes: '',
 }
 
+const INTAKES = { 'Sep 2027': 'September 2027' }
+
 export default function Apply() {
   useSeo(
-    'Apply to Study in Italy or France',
-    'Start your application to study in Italy or France from Pakistan. Three minutes to fill in, and a real counsellor reviews it within 24 hours. No fee to apply.',
+    'Free Profile Review for Italy or France',
+    'Get a free review of your study options in Italy or France. Share your plans with Kashan or Umer and we suggest universities and scholarships. This is not a university application.',
     { path: '/apply' },
   )
+  const { search } = useLocation()
   const [step, setStep] = useState(1)
-  const { values: f, setField, submit, sending, error } = useLeadForm('Application form', emptyForm)
+  const {
+    values: f,
+    setField,
+    setValues,
+    submit,
+    sending,
+    error,
+    invalid,
+    done,
+  } = useLeadForm('Application form', emptyForm)
 
-  // The form is a real <form> now, so this runs on Enter as well as on the button.
+  // Study choices from the page the student came from, never personal details. They can change them.
+  // Read after the first render so the page built at build time matches.
+  useEffect(() => {
+    const c = choiceFromSearch(search)
+    if (!c.country && !c.degree && !c.university) return
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setValues((v) => ({
+      ...v,
+      country: c.country || v.country,
+      level: c.degree || v.level,
+      university: c.university || v.university,
+      intake: INTAKES[c.intake] || v.intake,
+    }))
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  // A real <form>, so Enter works too. Steps 1 and 2 only check; step 3 checks and sends, and the
+  // "received" screen shows only when the server said it arrived.
   const goNext = async (e) => {
     e.preventDefault()
-    // Steps 1 and 2 only validate; step 3 validates AND sends, and we do not advance to the
-    // "Application received" screen unless it actually arrived.
-    const required = step === 1 ? ['name', 'phone'] : step === 3 ? ['country'] : []
+    if (sending || done) return
+    const required = step === 1 ? ['country', 'name', 'phone'] : []
     const ok = await submit({ required, send: step === 3 })
     if (!ok) return
     setStep(step + 1)
   }
+  const skip = () => setStep(step + 1)
   const goBack = () => setStep(step - 1)
+  const bad = (k) => invalid.includes(k)
 
   return (
     <div className="site-page">
       <section className="page-hero is-plain">
         <Container className="page-hero-inner ">
           <div className="page-hero-copy">
-            <h1 className="page-hero-title">Send us your profile</h1>
+            <h1 className="page-hero-title">Get a free review of your study options</h1>
             <p className="page-hero-text">
-              It takes about three minutes. Kashan or Umer reads it and answers within 24 hours with
-              universities and scholarships that fit you.
+              Share your study plans with Kashan or Umer. We&rsquo;ll review suitable universities and
+              scholarships. This form does not submit an application to a university.
             </p>
           </div>
         </Container>
       </section>
-
       <section className="px-5 pt-6 lg:pt-10">
         <Container className="grid grid-cols-1 gap-12 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-20">
           <div className="form-panel">
-            <div className="mb-2 flex gap-1.5">
+            <div className="mb-2 flex gap-1.5" aria-hidden="true">
               {[1, 2, 3].map((i) => (
                 <div key={i} className={`h-2 flex-1 rounded-full ${step >= i ? 'bg-gold' : 'bg-white'}`} />
               ))}
             </div>
-            <p className="m-0 mb-5 text-base font-semibold text-navy">
-              {step <= 3 ? STEP_LABELS[step - 1] : 'Complete'}
+            <p className="m-0 mb-5 text-base font-semibold text-navy" aria-live="polite">
+              {step <= 3 ? STEP_LABELS[step - 1] : 'Received'}
             </p>
             <form onSubmit={goNext} noValidate>
               {step === 1 && (
                 <div className="relative flex flex-col gap-3.5 sm:grid sm:grid-cols-2">
                   <Honeypot value={f.company} onChange={setField('company')} />
+                  <SelectField
+                    id="country"
+                    label="Preferred destination"
+                    prompt="Choose one"
+                    value={f.country}
+                    onChange={setField('country')}
+                    required
+                    invalid={bad('country')}
+                    options={['Italy', 'France', 'Not sure yet']}
+                  />
+                  <SelectField
+                    id="level"
+                    label="Degree level"
+                    prompt="Choose one"
+                    value={f.level}
+                    onChange={setField('level')}
+                    options={['Bachelor', 'Master', 'PhD', 'Not sure yet']}
+                  />
+                  {f.university && (
+                    <div className="sm:col-span-2 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-md bg-white px-4 py-3 text-base">
+                      <span>
+                        University you were looking at: <b>{f.university}</b>
+                      </span>
+                      <button
+                        type="button"
+                        className="link cursor-pointer"
+                        onClick={() => setValues((v) => ({ ...v, university: '' }))}
+                      >
+                        Remove
+                      </button>
+                    </div>
+                  )}
                   <Field
                     id="name"
-                    label="Full name"
-                    hint="As written in your passport"
+                    label="Your name"
                     value={f.name}
                     onChange={setField('name')}
-                    autoComplete="name"
+                    autoComplete="given-name"
                     required
-                    className="sm:col-span-2"
-                  />
-                  <Field
-                    id="email"
-                    label="Email address"
-                    value={f.email}
-                    onChange={setField('email')}
-                    type="email"
-                    inputMode="email"
-                    autoComplete="email"
+                    invalid={bad('name')}
                   />
                   <Field
                     id="phone"
-                    label="Phone or WhatsApp number"
+                    label="WhatsApp number"
                     hint={PHONE_HINT}
                     value={f.phone}
                     onChange={setField('phone')}
                     type="tel"
-                    inputMode="numeric"
+                    inputMode="tel"
                     autoComplete="tel"
                     required
-                  />
-                  <Field
-                    id="nation"
-                    label="Nationality"
-                    hint="For example, Pakistani"
-                    value={f.nation}
-                    onChange={setField('nation')}
-                    autoComplete="country-name"
-                    className="sm:col-span-2"
+                    invalid={bad('phone')}
                   />
                 </div>
               )}
 
               {step === 2 && (
                 <div className="flex flex-col gap-3.5 sm:grid sm:grid-cols-2">
+                  <p className="m-0 text-base sm:col-span-2">
+                    This helps us suggest courses that fit your marks. You can skip it and tell us on the
+                    call.
+                  </p>
                   <SelectField
                     id="qual"
                     label="Highest qualification"
@@ -145,44 +201,27 @@ export default function Apply() {
                   />
                   <SelectField
                     id="english"
-                    label="English proficiency"
+                    label="English test"
                     prompt="Choose one"
                     value={f.english}
                     onChange={setField('english')}
                     className="sm:col-span-2"
                     options={['IELTS or TOEFL taken', 'Test booked', 'Not yet, I need advice']}
                   />
-                  <div className="sm:col-span-2 bg-surface border border-dashed border-line rounded-md p-4 text-center text-sm text-slate">
-                    You can send your transcripts, passport and attestation documents on WhatsApp once a
-                    counsellor has reviewed your profile.
-                  </div>
+                  <p className="sm:col-span-2 m-0 rounded-md border border-dashed border-line bg-surface p-4 text-center text-sm text-slate">
+                    No documents now. If you want, you can share them later, after we have spoken.
+                  </p>
                 </div>
               )}
 
               {step === 3 && (
                 <div className="flex flex-col gap-3.5 sm:grid sm:grid-cols-2">
-                  <SelectField
-                    id="country"
-                    label="Preferred country"
-                    prompt="Choose one"
-                    value={f.country}
-                    onChange={setField('country')}
-                    required
-                    options={['Italy', 'France', 'Either, advise me']}
-                  />
-                  <SelectField
-                    id="level"
-                    label="Degree level"
-                    prompt="Choose one"
-                    value={f.level}
-                    onChange={setField('level')}
-                    options={['Bachelor', 'Master', 'PhD']}
-                  />
-                  <Field
-                    id="program"
-                    label="Preferred program or field"
-                    value={f.program}
-                    onChange={setField('program')}
+                  <Choices
+                    name="method"
+                    legend="How should we contact you?"
+                    options={METHODS.map((m) => [m, m])}
+                    value={f.method}
+                    set={(m) => setValues((v) => ({ ...v, method: m }))}
                   />
                   <SelectField
                     id="intake"
@@ -191,6 +230,22 @@ export default function Apply() {
                     value={f.intake}
                     onChange={setField('intake')}
                     options={['September 2027', 'September 2028', 'Not sure yet']}
+                  />
+                  <Field
+                    id="program"
+                    label="Subject or course you want"
+                    value={f.program}
+                    onChange={setField('program')}
+                  />
+                  <Field
+                    id="email"
+                    label="Email address (optional)"
+                    value={f.email}
+                    onChange={setField('email')}
+                    type="email"
+                    inputMode="email"
+                    autoComplete="email"
+                    invalid={bad('email')}
                   />
                   <Field
                     as="textarea"
@@ -206,30 +261,32 @@ export default function Apply() {
               )}
 
               {step === 4 && (
-                <div className="bg-green-soft border border-green/20 rounded-lg p-[24px_20px] lg:p-10 text-center">
+                <div
+                  className="bg-green-soft border border-green/20 rounded-lg p-[24px_20px] lg:p-10 text-center"
+                  role="status"
+                >
                   <div className="w-[52px] h-[52px] rounded-full bg-green text-white text-2xl flex items-center justify-center mx-auto mb-3">
                     ✓
                   </div>
-                  <div className="font-semibold text-lg text-navy mb-1.5">Application received</div>
-                  <p className="text-sm leading-relaxed m-0 mb-4 max-w-sm mx-auto">
-                    Thank you {f.name}. Your counsellor will review your profile and reach out on WhatsApp
-                    within 24 hours with the next steps.
+                  <h2 className="m-0 mb-1.5 text-lg font-semibold text-navy">Profile received</h2>
+                  <p className="text-base leading-relaxed m-0 mb-4 max-w-sm mx-auto">
+                    We&rsquo;ve received your profile. A counsellor will contact you by{' '}
+                    {f.method.toLowerCase()}.
                   </p>
-                  <div className="text-left bg-white rounded-md px-4 py-3.5 max-w-sm mx-auto">
-                    <div className="text-xs font-semibold text-mist mb-2.5">What happens next</div>
+                  <ol className="text-left bg-white rounded-md px-4 py-3.5 max-w-sm mx-auto my-0 list-none">
                     {NEXT_STEPS.map((n, i) => (
-                      <div key={i} className="flex gap-2.5 py-1.5 text-sm text-ink">
-                        <span className="text-gold">{n.mark}</span>
-                        {n.label}
-                      </div>
+                      <li key={n} className="flex gap-2.5 py-1.5 text-sm text-ink">
+                        <span className="text-gold font-semibold">{i + 1}</span>
+                        {n}
+                      </li>
                     ))}
-                  </div>
+                  </ol>
                 </div>
               )}
 
               {step <= 3 && (
                 <>
-                  <div className="flex gap-2.5 mt-4.5">
+                  <div className="flex flex-wrap gap-2.5 mt-4.5">
                     {step > 1 && (
                       <button
                         type="button"
@@ -239,15 +296,26 @@ export default function Apply() {
                         Back
                       </button>
                     )}
+                    {step === 2 && (
+                      <button
+                        type="button"
+                        onClick={skip}
+                        className="flex-1 border border-line bg-white text-navy font-semibold text-base py-3.5 rounded-md cursor-pointer"
+                      >
+                        Skip this step
+                      </button>
+                    )}
                     <button
                       type="submit"
                       disabled={sending}
+                      aria-disabled={sending}
                       className="btn-primary flex-[2] disabled:opacity-60 disabled:cursor-wait"
                     >
-                      {sending ? 'Sending…' : step === 3 ? 'Submit application' : 'Continue'}
+                      {sending ? 'Sending…' : step === 3 ? 'Request my free profile review' : 'Continue'}
                     </button>
                   </div>
                   <div
+                    id="form-error"
                     role="alert"
                     aria-live="polite"
                     className="text-sm text-rust text-center mt-2.5 min-h-[1.2em]"
@@ -273,8 +341,8 @@ export default function Apply() {
               {[
                 ['We read it', 'Kashan or Umer looks at your marks, your budget and the intake you want.'],
                 [
-                  'We reply within 24 hours',
-                  'By WhatsApp or a call, whichever you asked for. If it is too late for the intake you want, we tell you then.',
+                  'We contact you',
+                  'By WhatsApp, a voice call or a video call, whichever you chose. If it is too late for the intake you want, we tell you then.',
                 ],
                 [
                   'A free first conversation',

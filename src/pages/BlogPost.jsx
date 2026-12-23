@@ -129,7 +129,7 @@ function Article({ post }) {
               <h2>Stuck on a step?</h2>
               <p>Send us a photo of the paper on WhatsApp and we will look at it.</p>
               <a
-                href={whatsappLink(`/blog/${post.slug}`)}
+                href={whatsappLink(`/blog/${post.slug}`, { topic: `your guide "${post.title}"` })}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="btn-dark w-full"

@@ -3,7 +3,9 @@ import { Link } from 'react-router-dom'
 import { CITIES } from '../data/cities'
 import { IMAGES } from '../data/images'
 import { UNIVERSITIES } from '../data/universities'
-import { universityStatus } from '../lib/dates'
+import { resolveStatus } from '../lib/rounds'
+import { useChoice } from '../lib/choice'
+import RoundStatus from './RoundStatus'
 import { slugify } from '../lib/slug'
 import { unsplashCrop } from '../lib/unsplash'
 import { useToday } from '../hooks/useToday'
@@ -13,15 +15,22 @@ const BY_NAME = Object.fromEntries(UNIVERSITIES.map((u) => [u.name, u]))
 /** The first screen: choose a city, see it, and get the facts for its university. */
 export default function CityPicker({ children }) {
   const today = useToday()
-  const [now, setNow] = useState(0)
+  const [shown, setShown] = useState(0)
   const [before, setBefore] = useState(null)
+  const { choice, update } = useChoice()
+  // A university chosen anywhere on the page (or before the back button) shows its city here.
+  const chosen = CITIES.findIndex((c) => c.university === choice.university)
+  const now = chosen >= 0 ? chosen : shown
   const city = CITIES[now]
   const uni = BY_NAME[city.university]
+  const status = resolveStatus(uni, today, { level: choice.degree })
 
+  // Choosing a city is a real choice: the calendar, the cost planner and the call link follow it.
   const pick = (i) => {
+    update({ university: CITIES[i].university })
     if (i === now) return
     setBefore(now)
-    setNow(i)
+    setShown(i)
   }
 
   return (
@@ -46,12 +55,15 @@ export default function CityPicker({ children }) {
               <dd>{city.fee}</dd>
             </div>
             <div>
-              <dt>Applications</dt>
-              <dd>{universityStatus(uni, today).text}</dd>
+              <dt>{choice.degree ? `${choice.degree} applications` : 'Applications'}</dt>
+              <dd>
+                <RoundStatus status={status} scope={false} />
+              </dd>
             </div>
           </dl>
+          <p className="ticket-scope">{ticketNote(status, choice.degree)}</p>
           <Link to={`/universities/${slugify(uni.name)}`} className="btn-dark w-full">
-            See what you need
+            Check fees, entry rules and dates
           </Link>
         </div>
       </div>
@@ -74,6 +86,18 @@ export default function CityPicker({ children }) {
       </ul>
     </section>
   )
+}
+
+// Says which degree a date is for, or asks for the degree when we do not know it yet.
+function ticketNote(status, degree) {
+  if (status.state === 'open' || status.state === 'opens') {
+    const what = status.scope.charAt(0).toUpperCase() + status.scope.slice(1)
+    return `${what}${degree ? '' : '. Choose your degree below to check yours'}.`
+  }
+  if (status.state === 'closed' && status.route)
+    return `${status.route} round. Ask us about direct applications.`
+  if (status.state === 'course') return 'Each course sets its own dates.'
+  return degree ? `No confirmed ${degree} date yet.` : 'No confirmed date yet. Choose your degree below.'
 }
 
 // A tall crop for phones and a wide one for everything else.

@@ -1,7 +1,5 @@
-// Turns the application windows in src/data/universities.js into a status, so nobody has to
-// remember to change "Opens Oct" by hand. Dates are plain ISO strings, compared as text.
+// Date helpers. Dates are plain ISO strings (2027-01-28), compared as text.
 const MONTH = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
-const CLOSING_SOON_DAYS = 21
 
 export function toIso(date) {
   const pad = (n) => String(n).padStart(2, '0')
@@ -17,47 +15,7 @@ export function daysBetween(from, to) {
   return Math.round((Date.parse(to) - Date.parse(from)) / 86_400_000)
 }
 
-/** { text, tone, open } for one university on a given day. */
-export function universityStatus(u, today) {
-  const windows = u.windows || []
-  if (!windows.length) return { text: u.statusText || 'Check dates', tone: 'neutral', open: false }
-
-  const open = windows
-    .filter((w) => w.opens <= today && today <= w.closes)
-    .sort((a, b) => a.closes.localeCompare(b.closes))[0]
-  if (open) {
-    const soon = daysBetween(today, open.closes) <= CLOSING_SOON_DAYS
-    return {
-      text: `${soon ? 'Closes' : 'Open until'} ${shortDate(open.closes)}`,
-      tone: soon ? 'rust' : 'green',
-      open: true,
-    }
-  }
-
-  const next = windows.filter((w) => w.opens > today).sort((a, b) => a.opens.localeCompare(b.opens))[0]
-  if (next) return { text: `Opens ${shortDate(next.opens)}`, tone: 'neutral', open: false }
-  return { text: `Closed for ${u.intake}`, tone: 'neutral', open: false }
-}
-
-/**
- * Rows for the application calendar, for one country and level: { open: universities with a round still to come
- * and those rounds in `left`, waiting: universities without one published date, closed: the rest }.
- */
-export function calendarRows(universities, today, { country = '', level = '' } = {}) {
-  const rows = { open: [], waiting: [], closed: [] }
-  for (const u of universities) {
-    if ((country && u.country !== country) || (level && !u.lvl.includes(level))) continue
-    const windows = u.windows.filter((w) => !level || w.lvl.includes(level))
-    const left = windows
-      .filter((w) => w.closes >= today)
-      .sort((a, b) => a.closes.localeCompare(b.closes) || a.opens.localeCompare(b.opens))
-    if (left.length) rows.open.push({ university: u, left })
-    else if (!u.windows.length) rows.waiting.push(u)
-    else if (windows.length) rows.closed.push(u)
-  }
-  rows.open.sort((a, b) => a.left[0].closes.localeCompare(b.left[0].closes))
-  return rows
-}
+// The status of a university for a student's choice is worked out in src/lib/rounds.js.
 
 /** The months to draw: from the month of `today` to two months after the last closing date. */
 export function monthsBetween(today, last) {

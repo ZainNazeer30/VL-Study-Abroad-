@@ -96,7 +96,8 @@ const PRIVACY = {
       p: ['Only what you type in. Depending on which form you used, that is:'],
       ul: [
         'Your name, email address and phone or WhatsApp number.',
-        'Your current qualification, and the country, intake and programme you have in mind.',
+        'Your current qualification, and the country, university, intake and programme you have in mind.',
+        'How you would like us to contact you: a WhatsApp message, a voice call or a video call.',
         'Whatever you choose to write in a message or notes box.',
         'If you booked a call, the day and time you picked.',
       ],

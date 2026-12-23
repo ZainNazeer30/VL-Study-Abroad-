@@ -92,6 +92,18 @@ function Dropdown({ item, active }) {
 
 export default function Nav() {
   const [open, setOpen] = useState(false)
+  const toggle = useRef(null)
+  // Escape closes the phone menu and puts the focus back on the menu button.
+  useEffect(() => {
+    if (!open) return undefined
+    const onKey = (e) => {
+      if (e.key !== 'Escape') return
+      setOpen(false)
+      toggle.current?.focus()
+    }
+    document.addEventListener('keydown', onKey)
+    return () => document.removeEventListener('keydown', onKey)
+  }, [open])
   const { pathname } = useLocation()
   const isUnder = (to) => (to === '/' ? pathname === '/' : pathname === to || pathname.startsWith(`${to}/`))
   const close = () => setOpen(false)
@@ -134,6 +146,7 @@ export default function Nav() {
         </Link>
 
         <button
+          ref={toggle}
           type="button"
           aria-label={open ? 'Close menu' : 'Open menu'}
           aria-expanded={open}
@@ -192,7 +205,7 @@ export default function Nav() {
             ))}
           </ul>
           <Link to="/contact" className="btn-primary mt-4 w-full sm:hidden">
-            Book a free call
+            Book a free 30-minute call
           </Link>
         </nav>
       )}

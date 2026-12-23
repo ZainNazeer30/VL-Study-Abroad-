@@ -4,17 +4,43 @@ import Faq from '../components/Faq'
 import Img from '../components/Img'
 import { inputClass, Container } from '../components/ui'
 import { UNIVERSITIES, SUBJECTS, LAST_REVIEWED, DATES_CHECKED, FEES_YEAR } from '../data/universities'
-import { STATUS } from '../data/site'
 import { IMAGES } from '../data/images'
 import { useSeo, graph, faqSchema, absolute } from '../hooks/useSeo'
 import { slugify } from '../lib/slug'
-import { universityStatus } from '../lib/dates'
+import { resolveStatus } from '../lib/rounds'
+import { withChoice } from '../lib/choice'
+import RoundStatus from '../components/RoundStatus'
 import { useToday } from '../hooks/useToday'
 
 const selectClass =
   'w-full min-w-0 rounded-md border border-line bg-white px-3 py-3 text-base text-ink outline-none focus:border-navy'
 
-const emptyFilters = { query: '', country: '', level: '', subject: '', english: '', openNow: false }
+const emptyFilters = {
+  query: '',
+  country: '',
+  level: '',
+  subject: '',
+  english: '',
+  budget: '',
+  unknownFees: false,
+  openNow: false,
+}
+const BUDGETS = [
+  ['1500', 'Up to €1,500'],
+  ['3000', 'Up to €3,000'],
+  ['4000', 'Up to €4,000'],
+]
+
+// Tuition only, for the degree chosen (or any degree the university teaches). A range must fit in
+// full, so "€300 to €1,500" fits a €1,500 limit and "€2,790 to €2,990" does not fit €2,800.
+function fitsBudget(u, level, max) {
+  const levels = level ? [level] : u.lvl
+  return levels.some((l) => u.tuition?.[l] && u.tuition[l][1] <= max)
+}
+function feeUnknown(u, level) {
+  const levels = level ? [level] : u.lvl
+  return levels.every((l) => !u.tuition?.[l])
+}
 
 function matchEnglish(u, english) {
   if (!english) return true
@@ -105,21 +131,28 @@ export default function Universities() {
   const clearAll = () => {
     setF(emptyFilters)
   }
+  const showAllDates = () => setF((s) => ({ ...s, openNow: false }))
 
   const filtering = Object.values(f).some(Boolean)
-  const results = UNIVERSITIES.map((u, i) => ({ ...u, id: i, status: universityStatus(u, today) })).filter(
-    (u) => {
-      const q = f.query.trim().toLowerCase()
-      return (
-        (!q || `${u.name} ${u.city}`.toLowerCase().includes(q)) &&
-        (!f.country || u.country === f.country) &&
-        (!f.level || u.lvl.includes(f.level)) &&
-        (!f.subject || u.subjects.includes(f.subject)) &&
-        matchEnglish(u, f.english) &&
-        (!f.openNow || u.status.open)
-      )
-    },
-  )
+  // The status depends on the degree and subject chosen, the same way as on every other page.
+  const results = UNIVERSITIES.map((u, i) => ({
+    ...u,
+    id: i,
+    status: resolveStatus(u, today, { level: f.level, subject: f.subject }),
+  })).filter((u) => {
+    const q = f.query.trim().toLowerCase()
+    const max = Number(f.budget)
+    return (
+      (!q || `${u.name} ${u.city}`.toLowerCase().includes(q)) &&
+      (!f.country || u.country === f.country) &&
+      (!f.level || u.lvl.includes(f.level)) &&
+      (!f.subject || u.subjects.includes(f.subject)) &&
+      matchEnglish(u, f.english) &&
+      (!max || fitsBudget(u, f.level, max) || (f.unknownFees && feeUnknown(u, f.level))) &&
+      (!f.openNow || u.status.open)
+    )
+  })
+  const ask = withChoice('/contact', { country: f.country, degree: f.level })
 
   return (
     <div>
@@ -153,7 +186,7 @@ export default function Universities() {
       <section className="px-5 pt-8 lg:pt-12">
         <Container>
           <h2 className="sr-only">Find a university</h2>
-          <div className="grid grid-cols-2 gap-2.5 md:grid-cols-3 lg:grid-cols-5">
+          <div className="grid grid-cols-2 gap-2.5 md:grid-cols-3 lg:grid-cols-6">
             <div className="col-span-2 md:col-span-3 lg:col-span-1">
               <label htmlFor="uni-search" className="sr-only">
                 Search universities by name or city
@@ -196,7 +229,30 @@ export default function Universities() {
               onChange={setField('english')}
               options={['MOI letter accepted', 'IELTS or TOEFL required']}
             />
+            <Filter
+              id="filter-budget"
+              label="Tuition a year"
+              anyLabel="Any tuition"
+              value={f.budget}
+              onChange={setField('budget')}
+              options={BUDGETS}
+            />
           </div>
+          {f.budget && (
+            <label className="mt-3 flex items-center gap-2.5 text-[0.9375rem]">
+              <input
+                type="checkbox"
+                checked={f.unknownFees}
+                onChange={(e) => setF((s) => ({ ...s, unknownFees: e.target.checked }))}
+                className="h-5 w-5 accent-navy"
+              />
+              Also show universities without a fixed fee
+            </label>
+          )}
+          <p className="m-0 mt-2 text-sm text-slate">
+            The tuition filter counts tuition only, for {FEES_YEAR}, and the whole fee range must fit. Rent
+            and living costs are extra.
+          </p>
           <div className="mb-4 mt-4 flex flex-wrap items-center gap-x-5 gap-y-3">
             <button
               type="button"
@@ -206,12 +262,13 @@ export default function Universities() {
             >
               Open for applications now
             </button>
-            <p id="uni-count" className="m-0 text-[0.9375rem]" aria-live="polite">
+            <p id="uni-count" className="m-0 text-[0.9375rem]" role="status">
               {results.length} {results.length === 1 ? 'university' : 'universities'}
+              {f.openNow ? ' with a confirmed open round' : ''}
             </p>
             {filtering && (
               <button type="button" onClick={clearAll} className="link cursor-pointer text-[0.9375rem]">
-                Clear all filters
+                Reset all filters
               </button>
             )}
           </div>
@@ -224,13 +281,30 @@ export default function Universities() {
 
           {results.length === 0 && (
             <div className="rounded-lg bg-surface p-8">
-              <p className="m-0 mb-1.5 text-lg font-semibold text-navy">No matches with those filters</p>
-              <p className="m-0 mb-4">
-                Clear a filter, or ask us. We work with more universities than we list here.
+              <p className="m-0 mb-1.5 text-lg font-semibold text-navy">
+                {f.openNow
+                  ? 'No confirmed open round matches your selection.'
+                  : 'No university matches your selection.'}
               </p>
-              <button type="button" onClick={clearAll} className="btn-secondary">
-                Clear all filters
-              </button>
+              <p className="m-0 mb-4">
+                {f.openNow
+                  ? 'Some courses set their own dates. Check individual course pages or ask a counsellor to review your options.'
+                  : 'Change or reset a filter, or ask a counsellor. We work with more universities than we list here.'}
+              </p>
+              <div className="actions mt-0!">
+                {f.openNow ? (
+                  <button type="button" onClick={showAllDates} className="btn-secondary">
+                    Show all dates
+                  </button>
+                ) : (
+                  <button type="button" onClick={clearAll} className="btn-secondary">
+                    Reset all filters
+                  </button>
+                )}
+                <Link to={ask} className="btn-primary">
+                  Ask about my options
+                </Link>
+              </div>
             </div>
           )}
 
@@ -244,8 +318,13 @@ export default function Universities() {
       <div className="px-5 pb-14 pt-16 lg:pb-20 lg:pt-24">
         <Container className="guide-layout">
           <div className="guide-body">
-            <section>
-              <h2>What Italian and French universities ask for</h2>
+            <p className="guide-disclosure-intro">
+              Short answers on entry rules, costs and document timing. Open any of them for the detail.
+            </p>
+            <details className="guide-disclosure">
+              <summary>
+                <h2>What Italian and French universities ask for</h2>
+              </summary>
               <p>
                 For a Bachelor, both countries want your Matric and FSc or Intermediate results, attested by
                 IBCC and then MOFA. For a Master, they want your Bachelor degree and transcript, attested by
@@ -265,10 +344,12 @@ export default function Universities() {
                 </Link>{' '}
                 explains how to plan for both.
               </p>
-            </section>
+            </details>
 
-            <section>
-              <h2>Your own deadline comes earlier</h2>
+            <details className="guide-disclosure">
+              <summary>
+                <h2>Your own deadline comes earlier</h2>
+              </summary>
               <p>
                 Attestation through IBCC or HEC and then MOFA needs six to ten weeks, and Campus France
                 Pakistan closes its round months before the French universities close theirs. A student who
@@ -285,10 +366,12 @@ export default function Universities() {
                 </Link>{' '}
                 has the right order.
               </p>
-            </section>
+            </details>
 
-            <section>
-              <h2>How to read the fees</h2>
+            <details className="guide-disclosure">
+              <summary>
+                <h2>How to read the fees</h2>
+              </summary>
               <p>
                 Italian universities set their own rules. Some, such as Sapienza and Bologna, have a low fixed
                 fee for students whose family lives outside Italy. Others charge non-EU students the top rate
@@ -303,10 +386,12 @@ export default function Universities() {
                 </Link>{' '}
                 together.
               </p>
-            </section>
+            </details>
 
-            <section>
-              <h2>Building your shortlist</h2>
+            <details className="guide-disclosure">
+              <summary>
+                <h2>Building your shortlist</h2>
+              </summary>
               <ul className="plain-list">
                 <li>
                   Six to eight applications: two ambitious, four realistic and two you are confident of.
@@ -324,7 +409,7 @@ export default function Universities() {
                 </Link>
                 .
               </p>
-            </section>
+            </details>
 
             <section>
               <h2>Common questions about applying</h2>
@@ -335,9 +420,12 @@ export default function Universities() {
           <aside className="guide-aside">
             <div className="aside-card">
               <h2>Want us to choose with you?</h2>
-              <p>Send your marks and budget and we will make the list for you, free.</p>
-              <Link to="/apply" className="btn-dark w-full">
-                Get my shortlist
+              <p>Tell us your marks and budget and we will suggest a list, free.</p>
+              <Link
+                to={withChoice('/apply', { country: f.country, degree: f.level })}
+                className="btn-dark w-full"
+              >
+                Request a personalised shortlist
               </Link>
             </div>
           </aside>
@@ -349,7 +437,6 @@ export default function Universities() {
 
 function Result({ u }) {
   const to = `/universities/${slugify(u.name)}`
-  const tone = STATUS[u.status.tone]
   return (
     <li
       className={`grid gap-x-7 gap-y-4 rounded-[24px] bg-surface p-3 sm:grid-cols-[14rem_minmax(0,1fr)] lg:grid-cols-[17rem_minmax(0,0.8fr)_minmax(0,1.2fr)] ${u.country === 'Italy' ? 'is-italy' : 'is-france'}`}
@@ -371,23 +458,28 @@ function Result({ u }) {
           {u.city}, {u.country}. {u.levels}
         </p>
         <p className="m-0 mt-2.5">
-          <span
-            className={`inline-block rounded-full px-3 pb-1 pt-1.5 font-semibold leading-tight ${u.status.tone === 'neutral' ? 'bg-white text-ink' : `${tone.bg} ${tone.fg}`}`}
-          >
-            {u.status.text}
-          </span>
+          <RoundStatus status={u.status} />
+        </p>
+        <p className="m-0 mt-1 text-sm text-slate">
+          For {u.intake === 'Sep 2027' ? 'September 2027' : u.intake}
         </p>
         <p className="m-0 mt-3 hidden lg:block">{u.subjects.join(', ')}</p>
       </div>
       <dl className="m-0 grid content-start gap-y-1.5 px-2 pb-3 sm:col-start-2 sm:px-0 sm:pr-4 lg:col-start-3 lg:pt-4">
-        <Detail label="Fees">
-          {u.fees.length
-            ? u.fees.map((x) => `${x.v} (${x.l})`).join('. ')
-            : 'Set by the university, see its page'}
+        <Detail label={`Fees ${FEES_YEAR}`}>
+          {u.fees.length ? u.fees.map((x) => `${x.v} (${x.l})`).join('. ') : 'No single figure, see its page'}
         </Detail>
         <Detail label="Marks">{u.entry}</Detail>
         <Detail label="English">{u.english}</Detail>
         <Detail label="Deadline">{u.applyBy}</Detail>
+        <div className="mt-2 flex flex-wrap gap-x-5 gap-y-1">
+          <Link to={to} className="link">
+            Check fees, entry rules and dates
+          </Link>
+          <Link to={withChoice('/contact', { university: u.name, country: u.country })} className="link">
+            Ask about {u.name.length > 22 ? 'this university' : u.name}
+          </Link>
+        </div>
       </dl>
     </li>
   )
@@ -403,19 +495,22 @@ function Detail({ label, children }) {
 }
 
 // A labelled filter dropdown. The visible prompt doubles as the accessible name.
-function Filter({ id, label, value, onChange, options }) {
+function Filter({ id, label, anyLabel, value, onChange, options }) {
   return (
     <div>
       <label htmlFor={id} className="sr-only">
         Filter by {label.toLowerCase()}
       </label>
       <select id={id} value={value} onChange={onChange} className={selectClass}>
-        <option value="">{label}</option>
-        {options.map((o) => (
-          <option key={o} value={o}>
-            {o}
-          </option>
-        ))}
+        <option value="">{anyLabel || label}</option>
+        {options.map((o) => {
+          const [v, text] = Array.isArray(o) ? o : [o, o]
+          return (
+            <option key={v} value={v}>
+              {text}
+            </option>
+          )
+        })}
       </select>
     </div>
   )

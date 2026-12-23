@@ -7,7 +7,9 @@ import { UNIVERSITIES, LAST_REVIEWED, DATES_CHECKED, FEES_YEAR } from '../data/u
 import { useSeo, graph, absolute, faqSchema } from '../hooks/useSeo'
 import NotFound from './NotFound'
 import { slugify } from '../lib/slug'
-import { universityStatus, shortDate } from '../lib/dates'
+import { resolveStatus, scopeNote } from '../lib/rounds'
+import { withChoice } from '../lib/choice'
+import RoundStatus from '../components/RoundStatus'
 import { whatsappLink } from '../lib/whatsapp'
 import { useToday } from '../hooks/useToday'
 
@@ -27,7 +29,10 @@ function UniversityPage({ slug, university: u }) {
   const path = `/universities/${slug}`
   const next = NEXT[u.country]
   const siblings = UNIVERSITIES.filter((x) => x.country === u.country && x.name !== u.name)
-  const status = universityStatus(u, useToday())
+  const today = useToday()
+  // One status for each degree, because a Master date says nothing about a Bachelor.
+  const byLevel = u.lvl.map((level) => ({ level, status: resolveStatus(u, today, { level }) }))
+  const rounds = resolveStatus(u, today).rounds
   const faqs = questionsFor(u)
   const title = `${u.name} for Pakistani Students: Fees and Dates`
   const description = `${u.name} in ${u.city}: ${u.fees[0] ? `fees from ${u.fees[0].v.replace('About ', 'about ')}, ` : 'fees, '}September 2027 deadlines, marks, IELTS and scholarships for students applying from Pakistan.`
@@ -66,13 +71,19 @@ function UniversityPage({ slug, university: u }) {
               <span>
                 {u.city}, {u.country}
               </span>
-              <span>{u.levels}</span>
-              <span className="is-status">{status.text}</span>
+              {byLevel.map(({ level, status }) => (
+                <span key={level} className="is-status">
+                  {level}: {status.text}
+                </span>
+              ))}
             </div>
             {photo.note ? <p className="m-0 mb-5 text-sm text-on-navy">{photo.note}</p> : null}
             <div className="actions">
-              <Link to="/apply" className="btn-primary">
-                Check my profile, free
+              <Link
+                to={withChoice('/apply', { university: u.name, country: u.country })}
+                className="btn-primary"
+              >
+                Request a profile review
               </Link>
               <a href={u.official} target="_blank" rel="noopener noreferrer" className="btn-secondary">
                 University website
@@ -105,17 +116,26 @@ function UniversityPage({ slug, university: u }) {
 
             <section id="dates">
               <h2>Deadlines for September 2027</h2>
-              {u.windows.length > 0 ? (
+              <ul className="round-list">
+                {byLevel.map(({ level, status }) => (
+                  <li key={level}>
+                    <b>{level}</b>
+                    <RoundStatus status={status} scope={false} />
+                    <span className="round-scope">{scopeNote(status)}</span>
+                  </li>
+                ))}
+              </ul>
+              {rounds.length > 0 ? (
                 <dl className="fact-table">
-                  {u.windows.map((w) => (
-                    <Fact key={w.for} label={w.for}>
-                      {shortDate(w.opens, { year: true })} to {shortDate(w.closes, { year: true })}
+                  {rounds.map((w) => (
+                    <Fact key={w.id} label={`${w.for} (${w.lvl.join(' and ')})`}>
+                      {w.text}
+                      {w.part ? '. Not every course is in this round.' : ''}
                     </Fact>
                   ))}
                 </dl>
-              ) : (
-                <p>{u.applyBy}.</p>
-              )}
+              ) : null}
+              <p>{u.applyBy}. Dates are days only. The official page gives the closing time.</p>
               <Checked>
                 <a href={u.datesUrl} target="_blank" rel="noopener noreferrer" className="underline">
                   Official dates
@@ -205,15 +225,18 @@ function UniversityPage({ slug, university: u }) {
                 missing before you pay an application fee.
               </p>
               <a
-                href={whatsappLink(path)}
+                href={whatsappLink(path, { university: u.name, intake: u.intake })}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="btn-dark w-full"
               >
                 Ask on WhatsApp
               </a>
-              <Link to="/contact" className="btn-secondary mt-2.5 w-full">
-                Book a free call
+              <Link
+                to={withChoice('/contact', { university: u.name, country: u.country })}
+                className="btn-secondary mt-2.5 w-full"
+              >
+                Book a free 30-minute call
               </Link>
             </div>
           </aside>

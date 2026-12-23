@@ -1,9 +1,10 @@
-import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import Choices from './Choices'
 import { Container } from './ui'
 import { UNIVERSITIES, DATES_CHECKED } from '../data/universities'
-import { calendarRows, daysBetween, monthsBetween, shortDate } from '../lib/dates'
+import { daysBetween, monthsBetween, shortDate } from '../lib/dates'
+import { calendarRows } from '../lib/rounds'
+import { useChoice } from '../lib/choice'
 import { slugify } from '../lib/slug'
 import { useToday } from '../hooks/useToday'
 
@@ -23,8 +24,12 @@ const countryClass = (u) => (u.country === 'Italy' ? 'is-italy' : 'is-france')
 /** Every round that is still open, drawn against the months. `country` fixes it to one country. */
 export default function ApplicationCalendar({ id = 'open-now', country: only, title, intro }) {
   const today = useToday()
-  const [level, setLevel] = useState('Master')
-  const [chosen, setChosen] = useState('')
+  // The degree and country are shared with the city picker and the cost planner.
+  const { choice, update } = useChoice()
+  const level = choice.degree || 'Master'
+  const chosen = choice.country
+  const setLevel = (degree) => update({ degree })
+  const setChosen = (country) => update({ country })
   const { open, waiting, closed } = calendarRows(UNIVERSITIES, today, { country: only || chosen, level })
 
   const last =
@@ -99,20 +104,20 @@ export default function ApplicationCalendar({ id = 'open-now', country: only, ti
             </ul>
           </div>
         ) : (
-          <p className="text-xl">Nothing with a fixed date is open for this choice right now.</p>
+          <p className="text-xl">No confirmed open round matches this choice right now.</p>
         )}
 
         <div className="calendar-notes">
           {waiting.length > 0 && (
             <p>
-              <b className="text-navy">Dates change by course:</b> <Names list={waiting} />. Open the page to
-              see what we know.
+              <b className="text-navy">No confirmed {level} date yet, or set by each course:</b>{' '}
+              <Names list={waiting} />. Open the page to see what we know.
             </p>
           )}
           {closed.length > 0 && (
             <p>
-              <b className="text-navy">Closed for 2027:</b> <Names list={closed} />. The Campus France round
-              ended on 15 December 2026.
+              <b className="text-navy">Closed for this round:</b> <Names list={closed} />. The Campus France
+              Pakistan round ended on 15 December 2026. Some schools take direct applications, so ask us.
             </p>
           )}
         </div>

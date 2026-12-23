@@ -20,10 +20,30 @@ const NotFound = lazy(() => import('./pages/NotFound'))
 // Pages other than Home load on demand. The fallback keeps the footer from jumping up while
 // the code arrives; on first load the prerendered HTML stays on screen instead.
 const page = (Page, props) => (
-  <Suspense fallback={<div className="min-h-[70vh]" />}>
+  <Suspense
+    fallback={
+      <div className="min-h-[70vh] px-5 pt-14">
+        <p className="mx-auto m-0 max-w-6xl text-lg text-slate" role="status">
+          Loading the page…
+        </p>
+      </div>
+    }
+  >
     <Page {...props} />
   </Suspense>
 )
+
+// The pages people go to next from the home page, fetched while the browser is idle so that moving to
+// them does not show the loading line.
+if (typeof window !== 'undefined') {
+  const later = window.requestIdleCallback || ((fn) => setTimeout(fn, 1500))
+  later(() => {
+    import('./pages/Contact')
+    import('./pages/Apply')
+    import('./pages/Universities')
+    import('./pages/UniversityDetail')
+  })
+}
 
 export default function App() {
   return (

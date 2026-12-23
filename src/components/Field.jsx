@@ -45,7 +45,7 @@ export function Field({
         maxLength={maxLength}
         required={required}
         aria-invalid={invalid || undefined}
-        aria-describedby={hintId}
+        aria-describedby={[hintId, invalid ? 'form-error' : ''].filter(Boolean).join(' ') || undefined}
         className={`${base} ${as === 'textarea' ? 'resize-y' : ''}`}
       >
         {children}
@@ -69,6 +69,7 @@ export function SelectField({
   required = false,
   prompt,
   options,
+  invalid = false,
   className = '',
 }) {
   return (
@@ -82,7 +83,16 @@ export function SelectField({
         )}
         {required && <span className="sr-only"> (required)</span>}
       </label>
-      <select id={id} name={id} value={value} onChange={onChange} required={required} className={base}>
+      <select
+        id={id}
+        name={id}
+        value={value}
+        onChange={onChange}
+        required={required}
+        aria-invalid={invalid || undefined}
+        aria-describedby={invalid ? 'form-error' : undefined}
+        className={base}
+      >
         <option value="">{prompt}</option>
         {options.map((o) => (
           <option key={o} value={o}>

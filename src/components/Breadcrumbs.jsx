@@ -13,7 +13,7 @@ const LABELS = {
   '/blog': 'Guides',
   '/about': 'About Us',
   '/contact': 'Contact',
-  '/apply': 'Apply',
+  '/apply': 'Free profile review',
   '/privacy': 'Privacy Policy',
   '/terms': 'Terms of Use',
 }

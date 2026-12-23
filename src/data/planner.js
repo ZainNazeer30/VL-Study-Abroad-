@@ -1,59 +1,33 @@
+import { UNIVERSITIES } from './universities.js'
+import { slugify } from '../lib/slug.js'
 // The cost planner on the home page. Euros. Living costs are the middle of the ranges in the guide
-// "Cost of studying in Italy and France"; rents are the range for the city. Fees are the 2026/27
-// amounts in universities.js. A year is counted as twelve months.
+// "Cost of studying in Italy and France"; rents are the range for the city. Fees are the `tuition`
+// numbers in universities.js, for FEES_YEAR. A year is counted as twelve months.
 export const LIVING = {
   Italy: { food: 200, other: 120 }, // transport, phone, books and personal
   France: { food: 230, other: 155 },
 }
 
 const usual = { Italy: [250, 500], France: [250, 550] }
-const big = { Milan: [500, 800], Paris: [600, 900], Rome: [250, 800] } // Rome: anywhere between the two
+// Rome: anywhere between the two. Saclay is counted like Paris, the safer guess for the Paris region.
+const big = { Milan: [500, 800], Paris: [600, 900], 'Paris (Saclay)': [600, 900], Rome: [250, 800] }
 
-export const PLANS = [
-  {
-    id: 'bologna',
-    name: 'University of Bologna',
-    city: 'Bologna',
-    country: 'Italy',
-    Bachelor: 1157,
-    Master: 1357,
-  },
-  {
-    id: 'rome',
-    name: 'Sapienza University of Rome',
-    city: 'Rome',
-    country: 'Italy',
-    Bachelor: 1500,
-    Master: 1500,
-  },
-  { id: 'padua', name: 'University of Padua', city: 'Padua', country: 'Italy', Bachelor: 2990, Master: 2990 },
-  { id: 'milan', name: 'Politecnico di Milano', city: 'Milan', country: 'Italy', Master: 3900 },
-  {
-    id: 'grenoble',
-    name: 'Université Grenoble Alpes',
-    city: 'Grenoble',
-    country: 'France',
-    Bachelor: 2902,
-    Master: 3950,
-  },
-  { id: 'lyon', name: 'Université de Lyon', city: 'Lyon', country: 'France', Bachelor: 2902, Master: 3950 },
-  {
-    id: 'nice',
-    name: "Université Côte d'Azur",
-    city: 'Nice',
-    country: 'France',
-    Bachelor: 2902,
-    Master: 3950,
-  },
-  {
-    id: 'paris',
-    name: 'Sorbonne University',
-    city: 'Paris',
-    country: 'France',
-    Bachelor: 2902,
-    Master: 3950,
-  },
-].map((p) => ({ ...p, rent: big[p.city] || usual[p.country] }))
+// Every university in universities.js, with its tuition numbers. A level whose tuition is null has no
+// single figure, and the planner says so instead of showing a total.
+export const PLANS = UNIVERSITIES.map((u) => ({
+  id: slugify(u.name),
+  name: u.name,
+  city: u.city,
+  country: u.country,
+  lvl: u.lvl,
+  tuition: u.tuition || {},
+  about: Boolean(u.tuition?.about),
+  feesNote: u.feesNote,
+  rent: big[u.city] || usual[u.country],
+}))
+
+// Shown, and labelled as an example, until the student chooses a university.
+export const EXAMPLE = { university: 'University of Bologna', degree: 'Master' }
 
 // What each main scholarship does to the sum.
 export const AWARDS = {

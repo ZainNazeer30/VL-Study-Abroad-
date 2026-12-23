@@ -13,6 +13,7 @@ import { UNIVERSITIES } from '../data/universities'
 import { useSeo, faqSchema, graph, absolute } from '../hooks/useSeo'
 import { slugify } from '../lib/slug'
 import { whatsappLink } from '../lib/whatsapp'
+import { withChoice } from '../lib/choice'
 
 const COUNTRY_GUIDES = {
   italy: [
@@ -79,8 +80,8 @@ export default function Country({ which }) {
             <h1 className="page-hero-title">{c.heroTitle}</h1>
             <p className="page-hero-text">{c.heroText}</p>
             <div className="actions">
-              <Link to="/contact" className="btn-primary">
-                Book a free call
+              <Link to={withChoice('/contact', { country: c.name })} className="btn-primary">
+                Book a free 30-minute call
               </Link>
               <a href="#open-now" className="btn-secondary">
                 See what is still open
@@ -275,15 +276,15 @@ export default function Country({ which }) {
               ))}
             </ul>
             <div className="aside-card max-[1000px]:hidden">
-              <h2>Can you get in?</h2>
-              <p>Send your marks and subject on WhatsApp and we will tell you.</p>
+              <h2>Not sure where you fit?</h2>
+              <p>Ask us on WhatsApp. You can share your marks later, if you want to.</p>
               <a
-                href={whatsappLink(path)}
+                href={whatsappLink(path, { country: c.name })}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="btn-dark w-full"
               >
-                Send my marks
+                Ask which universities fit my marks
               </a>
             </div>
           </aside>

@@ -167,7 +167,7 @@ export default function Ielts() {
             </p>
             <div className="actions">
               <Link to="/contact" className="btn-primary">
-                Book a free call
+                Book a free 30-minute call
               </Link>
             </div>
           </div>

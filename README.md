@@ -29,6 +29,8 @@ npm run guides         # remakes the PDFs in public/guides from scripts/make-gui
 npm run check-images   # every image entry is used, and no photo is used twice
 npm run check-schema   # structured data is valid, FAQ answers appear on the page (needs a build)
 npm run audit          # titles, headings, alt text, overflow on every page (needs a build)
+npm run check-rounds   # deadline rules with the clock fixed to 23 Dec 2026 (no browser)
+npm run check-ux       # home, directory, planner and forms in a browser (needs npm run preview)
 npm audit              # dependency advisories
 ```
 
@@ -97,12 +99,22 @@ Content lives in `src/data/`:
 
 - `site.js`: brand, contact details, navigation and footer links.
 - `universities.js`: the universities table, filters and detail pages. Put application dates in
-  `windows` and the official page in `datesUrl`; the status is worked out from them. Update
-  `DATES_CHECKED` when dates are checked and `LAST_REVIEWED` for entry requirements.
+  `windows` and the official page in `datesUrl`. Each round says which degrees it is for (`lvl`), and
+  `part: true`, `subjects` or `route` when it covers only some courses or one way of applying. Without a
+  round, set `datesState` to `pending` (no date yet) or `course` (each course sets its own). Keep
+  `tuition` (numbers) in step with `fees` (words): the cost planner and the tuition filter use it.
+  Update `DATES_CHECKED` when dates are checked and `LAST_REVIEWED` for entry requirements.
+- `src/lib/rounds.js` is the only place that decides "open", "opens", "closed", "pending" or "check your
+  course". Every page uses it, so a status can never differ between pages. A date we do not have is
+  never shown as open.
 - `blog.js` plus `posts/<slug>.js`: guides. Register a new body in `postBodies.js`; the sitemap and
   prerender pick up new slugs automatically.
 - `countries.js`, `levels.js`, `scholarships.js`, `about.js`, `home.js`: page content.
-- `cities.js`, `planner.js`: the city picker and the cost planner on the home page. Update both when fees change.
+- `cities.js`, `planner.js`: the city picker and the cost planner on the home page. The planner reads
+  its fees from `universities.js`; `cities.js` has the short fee text for the city card.
+- `src/lib/choice.js`: the country, degree, university and intake a student has chosen, shared by the
+  city picker, the calendar, the planner and the links to `/contact` and `/apply`. Only study choices,
+  never a name, number or marks, go into links or storage.
 - `images.js`: every photo. Our own photos sit in `public/img` at several widths in JPEG and WebP.
 
 Each page sets its title, description, canonical URL and structured data with `useSeo()` in

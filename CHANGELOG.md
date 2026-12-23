@@ -1,5 +1,46 @@
 # Changelog
 
+## 2026-12-23
+
+From the UX, trust and conversion brief of 23 December 2026. Branch `ux-trust-p0-p2`.
+
+### Deadlines and costs (P0)
+
+- One deadline rule for the whole site (`src/lib/rounds.js`). A Master round no longer makes a university
+  look open for a Bachelor, a course-specific round shows which courses it is for, and an unknown date is
+  never open. France + Bachelor + "open now" now shows no university, honestly.
+- University pages show a status for each degree and each round, with the official link and check date.
+- The cost planner follows the university and degree chosen in the city picker and the calendar. It no
+  longer falls back to Bologna, shows "Example" until a choice is made, and shows no total when a fee is
+  unknown. It covers all 11 universities. A country change resets the scholarship, and a scholarship is
+  shown as a separate "only if you win" figure.
+- The profile form is now "Get a free review of your study options" and ends with "Request my free
+  profile review". It says it does not submit a university application.
+
+### Booking and enquiries (P1)
+
+- New first screen: who we are for, Kashan and Umer with their photos, a free 30-minute call and
+  WhatsApp, Urdu, and no obligation.
+- The consent question is a slim bar with its own space, so it covers neither the city buttons nor the
+  phone call bar. The floating WhatsApp button hides while it is open and on the two form pages.
+- Tuition filter in the directory (tuition only, the whole range must fit), a separate option for
+  universities without a fixed fee, and an empty result with "Show all dates" and "Ask about my options".
+- Booking and review links carry the country, degree, university and intake a student chose. WhatsApp
+  drafts name the page or the choice and no longer ask for marks first. The checklist message can be read
+  and changed before WhatsApp opens.
+- Booking form: month and year, Pakistan time, real radio groups with arrow keys, how to call you, a
+  summary of the request, and "Request this call time" because the team confirms by hand.
+- Profile form: destination, degree, name and WhatsApp number first; studies and the rest optional and
+  skippable; errors are linked to the field; a double click cannot send twice. The server accepts two
+  new fields, `university` and `method`.
+
+### Polish (P2)
+
+- "Deciding together": questions from students and from parents, near the planner.
+- IELTS practice is a smaller section after the call section. All activity links stay.
+- A loading line instead of a blank area between pages, and the next pages load in the background.
+- Escape closes the phone menu and returns focus to the button.
+
 ## 2026-12-21
 
 ### IELTS practice

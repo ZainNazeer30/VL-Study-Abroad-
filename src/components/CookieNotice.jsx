@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { readChoice, saveChoice, applyConsent } from '../lib/consent'
 
@@ -16,42 +16,53 @@ export default function CookieNotice() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
+  const bar = useRef(null)
+  const open = ready && !choice
+  // Keep room for the bar, so it never covers the city picker, a form field or a button. The page gets
+  // the bar's height as padding and the home picker gets shorter by the same amount.
+  useLayoutEffect(() => {
+    const html = document.documentElement
+    if (!open || !bar.current) {
+      html.classList.remove('consent-open')
+      return undefined
+    }
+    const set = () => html.style.setProperty('--consent-h', `${bar.current.offsetHeight}px`)
+    set()
+    html.classList.add('consent-open')
+    window.addEventListener('resize', set)
+    return () => {
+      window.removeEventListener('resize', set)
+      html.classList.remove('consent-open')
+    }
+  }, [open])
+
   const decide = (value) => {
     saveChoice(value)
     setChoice(value)
     applyConsent(value === 'accepted')
   }
 
-  if (!ready || choice) return null
+  if (!open) return null
 
   return (
-    <div
-      role="dialog"
-      aria-modal="false"
-      aria-labelledby="cookie-title"
-      className="fixed z-[70] left-0 right-0 bottom-0 md:left-auto md:right-6 md:bottom-6 md:max-w-sm bg-white border-t md:border border-line md:rounded-lg px-5 pt-4 pb-[calc(96px_+_env(safe-area-inset-bottom))] md:pb-4"
-    >
-      <h2 id="cookie-title" className="font-display font-semibold text-base text-navy m-0 mb-1.5">
-        Can we measure how the site is used?
-      </h2>
-      <p className="text-sm leading-relaxed text-ink m-0 mb-3">
-        We would like to use Google Analytics to see which pages help students most. It sets a cookie and
-        records the pages you open. Say no and nothing is stored. The site works exactly the same either way.
-        Sending a form is separate and always goes to us, as explained in our{' '}
-        <Link to="/privacy" className="link">
-          privacy policy
-        </Link>
-        .
-      </p>
-      <div className="flex gap-2.5">
-        <button
-          type="button"
-          onClick={() => decide('declined')}
-          className="flex-1 border border-line bg-white text-navy font-semibold text-sm py-2.5 rounded-md cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy"
-        >
+    <div ref={bar} role="region" aria-labelledby="cookie-title" className="consent-bar">
+      <div className="consent-text">
+        <h2 id="cookie-title">Can we measure how the site is used?</h2>
+        <p>
+          We would like to use Google Analytics to see which pages help students most. It sets a cookie and
+          records the pages you open. Say no and nothing is stored, and the site works the same. Forms are
+          separate, see our{' '}
+          <Link to="/privacy" className="link">
+            privacy policy
+          </Link>
+          .
+        </p>
+      </div>
+      <div className="consent-actions">
+        <button type="button" onClick={() => decide('declined')} className="btn-secondary btn-sm">
           No thanks
         </button>
-        <button type="button" onClick={() => decide('accepted')} className="btn-primary btn-sm flex-1">
+        <button type="button" onClick={() => decide('accepted')} className="btn-primary btn-sm">
           Accept
         </button>
       </div>

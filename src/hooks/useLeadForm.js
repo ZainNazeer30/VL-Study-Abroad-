@@ -19,7 +19,7 @@ const LABELS = {
   name: 'your name',
   email: 'an email address',
   phone: 'a phone number',
-  country: 'a preferred country',
+  country: 'a preferred destination',
   level: 'a degree level',
   qual: 'your highest qualification',
   grade: 'your marks',
@@ -31,10 +31,12 @@ export function useLeadForm(formName, initialValues) {
   const [values, setValues] = useState({ ...initialValues, company: '' })
   const [sending, setSending] = useState(false)
   const [error, setError] = useState('')
+  const [invalid, setInvalid] = useState([])
   const [done, setDone] = useState(false)
 
   const setField = (key) => (e) => {
     setError('')
+    setInvalid((list) => list.filter((k) => k !== key))
     const raw = e.target.value
     const next = key === 'phone' ? normalisePhone(raw) : raw
     setValues((v) => ({ ...v, [key]: next }))
@@ -43,6 +45,7 @@ export function useLeadForm(formName, initialValues) {
   const reset = () => {
     setValues({ ...initialValues, company: '' })
     setError('')
+    setInvalid([])
     setDone(false)
   }
 
@@ -50,6 +53,7 @@ export function useLeadForm(formName, initialValues) {
     const payload = { ...values, ...extra }
     const missing = required.filter((k) => !String(payload[k] || '').trim())
     if (missing.length) {
+      setInvalid(missing)
       const names = missing.map((k) => LABELS[k] || k)
       const list = names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names.at(-1)}` : names[0]
       setError(`Please add ${list}.`)
@@ -57,19 +61,24 @@ export function useLeadForm(formName, initialValues) {
     }
     // An email typo means you cannot reply. Worth catching before the student leaves.
     if (payload.email?.trim() && !EMAIL.test(payload.email.trim())) {
+      setInvalid(['email'])
       setError('That email address does not look right. Check it, or leave it blank.')
       return false
     }
     // Only reached if somebody defeats the keystroke filter above, or types too few digits.
     // The message says what to do rather than only that something is wrong.
     if (payload.phone?.trim() && !PHONE.test(payload.phone.trim())) {
+      setInvalid(['phone'])
       setError('Please enter your full 11 digit number starting with 0, for example 03215208625.')
       return false
     }
+    setInvalid([])
     if (!send) {
       setError('')
       return true
     }
+    // One request at a time, and none after it has arrived, so a double click cannot send it twice.
+    if (sending || done) return done
 
     setSending(true)
     const result = await submitForm(formName, payload)
@@ -84,5 +93,5 @@ export function useLeadForm(formName, initialValues) {
     return true
   }
 
-  return { values, setField, setValues, submit, sending, error, done, reset }
+  return { values, setField, setValues, submit, sending, error, invalid, done, reset }
 }

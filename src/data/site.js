@@ -70,7 +70,7 @@ export const FOOTER_LINKS = {
   company: [
     { label: 'About Us', to: '/about' },
     { label: 'Contact Us', to: '/contact' },
-    { label: 'Application Form', to: '/apply' },
+    { label: 'Free profile review', to: '/apply' },
   ],
   guides: [
     { label: 'Applying from Pakistan', to: '/blog/apply-to-italy-and-france-from-pakistan' },

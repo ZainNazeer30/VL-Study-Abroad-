@@ -16,6 +16,8 @@ function saved() {
 /** Tick what you already have, see the next thing to do, and send the list to us on WhatsApp. */
 export default function ReadyList() {
   const [done, setDone] = useState([])
+  // The student's own wording of the WhatsApp message, if they changed it.
+  const [edited, setEdited] = useState(null)
 
   // Read after the first render, so the prerendered page and the browser agree.
   useEffect(() => {
@@ -26,6 +28,7 @@ export default function ReadyList() {
   const toggle = (id) => {
     const next = done.includes(id) ? done.filter((x) => x !== id) : [...done, id]
     setDone(next)
+    setEdited(null)
     try {
       localStorage.setItem(KEY, JSON.stringify(next))
     } catch {
@@ -41,11 +44,11 @@ export default function ReadyList() {
     READY.filter((r) => !done.includes(r.id))
       .map((r) => r.name)
       .join(', ') || 'nothing'
-  }.\n\nMy marks and subject: `
+  }.\n\nCould you tell me what to do next?`
 
   return (
     <section className="ready" id="ready">
-      <h2>What do you already have?</h2>
+      <h2>Which application documents do you have?</h2>
       <ul className="ready-list">
         {READY.map((r) => (
           <li key={r.id}>
@@ -71,8 +74,21 @@ export default function ReadyList() {
             )}
           </p>
         </div>
+        <details className="ready-preview">
+          <summary>See or change the message first</summary>
+          <label htmlFor="ready-message" className="sr-only">
+            Message to send on WhatsApp
+          </label>
+          <textarea
+            id="ready-message"
+            rows={6}
+            value={edited ?? text}
+            onChange={(e) => setEdited(e.target.value)}
+          />
+          <p>WhatsApp opens with this text. Nothing is sent until you press send there.</p>
+        </details>
         <a
-          href={`${CONTACT.whatsapp}?text=${encodeURIComponent(text)}`}
+          href={`${CONTACT.whatsapp}?text=${encodeURIComponent(edited ?? text)}`}
           target="_blank"
           rel="noopener noreferrer"
           className="btn-dark"

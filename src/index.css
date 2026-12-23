@@ -456,13 +456,14 @@
     linear-gradient(to top, rgb(10 19 48 / 0.6), rgb(10 19 48 / 0) 40%);
 }
 .cities h1 {
-  max-width: 9.5em;
+  max-width: 13em;
   margin: 0;
   color: #fff;
-  font-size: clamp(3.125rem, 8.2vw, 7.25rem);
+  font-size: clamp(2.25rem, 4.1vw, 4rem);
   font-weight: 800;
-  line-height: 0.86;
-  letter-spacing: -0.045em;
+  line-height: 0.97;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
 }
 .cities-lead {
   max-width: 27em;
@@ -472,6 +473,150 @@
 }
 .cities-intro {
   grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1.25rem;
+}
+.hero-copy {
+  min-width: 0;
+}
+/* Computers: words and people on the left, the city card on the right, the city buttons below. The
+   box grows with its content instead of cutting the bottom off. */
+@media (min-width: 1081px) {
+  .cities {
+    grid-template-columns: minmax(0, 1fr) 24rem;
+    grid-template-rows: 1fr auto;
+    height: auto;
+    min-height: calc(100svh - 5.75rem);
+    max-height: none;
+  }
+  .cities-intro {
+    grid-column: 1;
+    grid-row: 1;
+    align-self: center;
+  }
+  .cities .ticket {
+    grid-column: 2;
+    grid-row: 1;
+    align-self: end;
+  }
+  .cities .city-strip {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    justify-self: end;
+  }
+}
+.hero-assure {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem 1.25rem;
+  margin: 1rem 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 1rem;
+  font-weight: 600;
+}
+.hero-assure li::before {
+  content: '✓';
+  margin-right: 0.375rem;
+  color: var(--color-gold);
+}
+.hero-people {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.5rem;
+  width: fit-content;
+  max-width: 100%;
+  padding: 0.75rem 1.125rem;
+  border-radius: 20px;
+  background: rgb(10 19 48 / 0.72);
+  backdrop-filter: blur(6px);
+}
+.hero-people ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.hero-people .link {
+  color: var(--color-gold);
+}
+.hero-people li {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  line-height: 1.25;
+}
+.hero-people li b {
+  display: block;
+  font-size: 1.0625rem;
+}
+.hero-person {
+  flex: none;
+  width: 3.5rem;
+  height: 3.5rem;
+  overflow: hidden;
+  border-radius: 999px;
+  border: 2px solid #fff;
+}
+.hero-person img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.btn-secondary.on-photo {
+  gap: 0.5rem;
+  border-color: #fff;
+  background: rgb(255 255 255 / 0.1);
+  color: #fff;
+}
+.btn-secondary.on-photo:hover {
+  background: #fff;
+  color: var(--color-navy);
+}
+.ticket-scope {
+  margin: -0.5rem 0 1rem;
+  color: var(--color-slate);
+  font-size: 0.9375rem;
+  line-height: 1.35;
+}
+.round-status {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.375rem;
+}
+.round-scope {
+  display: block;
+  color: var(--color-slate);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  line-height: 1.35;
+}
+.ticket .round-status span:first-child {
+  padding: 0.25rem 0.625rem 0.125rem;
+  border-radius: 10px;
+  font-size: 1rem;
+}
+.round-list {
+  display: grid;
+  gap: 0.875rem;
+  margin: 0 0 1.25rem;
+  padding: 0;
+  list-style: none;
+}
+.round-list li {
+  display: grid;
+  grid-template-columns: 6rem minmax(0, 1fr);
+  gap: 0.25rem 1rem;
+  align-items: start;
+}
+.round-list li .round-scope {
+  grid-column: 2;
 }
 .ticket {
   align-self: end;
@@ -2659,4 +2804,246 @@
   .chat-list p {
     max-width: 92%;
   }
+}
+
+/* ---- Consent bar: keeps its own room instead of covering the page ---- */
+.consent-bar {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 70;
+  display: flex;
+  align-items: center;
+  gap: 1rem 2rem;
+  padding: 0.875rem clamp(1.25rem, 4vw, 3rem) calc(0.875rem + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--color-line);
+  background: #fff;
+  box-shadow: 0 -6px 24px rgb(15 27 61 / 0.1);
+}
+.consent-text h2 {
+  margin: 0 0 0.25rem;
+  color: var(--color-navy);
+  font-size: 1rem;
+  line-height: 1.2;
+}
+.consent-text p {
+  max-width: 62rem;
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+.consent-actions {
+  display: flex;
+  flex: none;
+  gap: 0.625rem;
+}
+.consent-actions > * {
+  min-width: 7.5rem;
+  min-height: 44px;
+}
+html.consent-open body {
+  padding-bottom: var(--consent-h, 0px);
+}
+html.consent-open .cities {
+  min-height: calc(100svh - 5.75rem - var(--consent-h, 0px));
+}
+html.consent-open .floating-whatsapp {
+  display: none;
+}
+@media (max-width: 767px) {
+  .consent-bar {
+    /* Sits on top of the WhatsApp and call bar instead of hiding it. */
+    bottom: calc(4.75rem + env(safe-area-inset-bottom));
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.625rem;
+    padding: 0.75rem 1rem;
+  }
+  .consent-actions > * {
+    flex: 1;
+  }
+  /* The forms have no call bar, so the consent bar goes to the bottom there. */
+  body:not(:has(.bottom-bar.flex)) .consent-bar {
+    bottom: 0;
+    padding-bottom: calc(0.75rem + env(safe-area-inset-bottom));
+  }
+}
+
+/* ---- Cost planner additions ---- */
+.planner-for {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0 0 0.75rem;
+  font-size: 1rem;
+  font-weight: 600;
+}
+.planner-tag {
+  padding: 0.125rem 0.625rem 0;
+  border-radius: 999px;
+  background: var(--color-gold);
+  color: var(--color-navy);
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+.planner-total.is-small {
+  display: block;
+  margin: 0.25rem 0 0.75rem;
+  font-size: clamp(1.75rem, 3vw, 2.5rem);
+  line-height: 1.05;
+}
+.planner-note {
+  margin: -0.25rem 0 0;
+  padding: 0.625rem 0.875rem;
+  border-radius: 12px;
+  background: #fff4d6;
+  color: var(--color-ink);
+  font-size: 0.9375rem;
+}
+.planner-award {
+  display: grid;
+  gap: 0.375rem;
+  padding: 1rem 1.125rem;
+  border: 2px dashed rgb(255 255 255 / 0.35);
+  border-radius: 16px;
+}
+
+/* ---- Text under the directory, folded ---- */
+.guide-disclosure {
+  border-bottom: 1px solid var(--color-line);
+}
+.guide-disclosure summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem 0;
+  cursor: pointer;
+  list-style: none;
+}
+.guide-disclosure summary::-webkit-details-marker {
+  display: none;
+}
+.guide-disclosure summary::after {
+  content: '+';
+  flex: none;
+  color: var(--color-navy);
+  font-size: 1.75rem;
+  line-height: 1;
+}
+.guide-disclosure[open] summary::after {
+  content: '−';
+}
+.guide-disclosure summary h2 {
+  margin: 0 !important;
+  font-size: clamp(1.375rem, 2.2vw, 1.75rem) !important;
+}
+.guide-disclosure summary:focus-visible {
+  outline: 2px solid var(--color-navy);
+  outline-offset: 4px;
+}
+.guide-disclosure-intro {
+  margin-top: 0 !important;
+  color: var(--color-slate);
+}
+
+/* ---- Students and families ---- */
+.decide {
+  display: grid;
+  gap: 1rem;
+}
+@media (min-width: 860px) {
+  .decide {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+.decide-col {
+  padding: clamp(1.25rem, 3vw, 2rem);
+  border-radius: 24px;
+  background: var(--color-surface);
+}
+.decide-col h3 {
+  margin: 0 0 1rem;
+  font-size: 1.625rem;
+}
+.decide-col dl {
+  display: grid;
+  gap: 1.125rem;
+  margin: 0;
+}
+.decide-col dt {
+  color: var(--color-navy);
+  font-weight: 700;
+  line-height: 1.3;
+}
+.decide-col dd {
+  margin: 0.25rem 0 0;
+  line-height: 1.5;
+}
+
+/* ---- IELTS, as a smaller resource after the consultation section ---- */
+.ielts-mini {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem 2rem;
+  padding: clamp(1.25rem, 3vw, 2rem);
+  border: 1px solid var(--color-line);
+  border-radius: 24px;
+}
+.ielts-mini h2 {
+  margin: 0 0 0.375rem;
+  font-size: clamp(1.5rem, 2.6vw, 2rem);
+}
+.ielts-mini p {
+  max-width: 34rem;
+  margin: 0;
+}
+.ielts-mini ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ielts-mini a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 1rem;
+  border: 2px solid var(--color-navy);
+  border-radius: 999px;
+  color: var(--color-navy);
+  font-weight: 600;
+  text-decoration: none;
+}
+.ielts-mini a:hover,
+.ielts-mini a:focus-visible {
+  background: var(--color-navy);
+  color: #fff;
+}
+
+/* ---- Checklist: see and change the WhatsApp message before it opens ---- */
+.ready-preview summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  font-weight: 600;
+  text-decoration: underline;
+}
+.ready-preview textarea {
+  width: 100%;
+  margin-top: 0.5rem;
+  padding: 0.75rem;
+  border: 1px solid var(--color-line);
+  border-radius: 12px;
+  font: inherit;
+  font-size: 0.9375rem;
+}
+.ready-preview p {
+  margin: 0.375rem 0 0;
+  font-size: 0.875rem;
 }

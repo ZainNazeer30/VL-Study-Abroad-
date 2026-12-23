@@ -116,7 +116,7 @@ export default function Scholarships() {
                 Which ones fit me?
               </a>
               <Link to="/apply" className="btn-secondary">
-                Send my profile
+                Request a profile review
               </Link>
             </div>
           </div>
@@ -530,13 +530,13 @@ export default function Scholarships() {
             </p>
             <div className="flex flex-col sm:flex-row gap-2.5 sm:justify-center sm:max-w-md mx-auto">
               <Link to="/contact" className="btn-primary sm:flex-1">
-                Book a free consultation
+                Speak to a counsellor
               </Link>
               <Link
                 to="/apply"
                 className="bg-white/10 border border-white/25 text-white font-semibold text-base py-3.5 px-6 rounded-md sm:flex-1"
               >
-                Start an application
+                Request a profile review
               </Link>
             </div>
           </div>

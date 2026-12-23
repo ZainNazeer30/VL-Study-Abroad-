@@ -11,6 +11,11 @@ import { IMAGES } from '../data/images'
 import { POST_BY_SLUG } from '../data/blog'
 import { COUNTRY_PANELS, HOME_FAQS, SOURCES } from '../data/home'
 import { useSeo, graph, absolute, faqSchema } from '../hooks/useSeo'
+import { FOUNDERS } from '../data/about'
+import { useChoice, withChoice } from '../lib/choice'
+import { whatsappLink } from '../lib/whatsapp'
+import { WhatsAppIcon } from '../components/icons'
+import DecisionGuide from '../components/DecisionGuide'
 
 const GUIDES = [
   'dsu-scholarship-italy-for-pakistani-students',
@@ -20,15 +25,16 @@ const GUIDES = [
 ].map((slug) => POST_BY_SLUG[slug])
 
 const IELTS_PARTS = [
-  ['reading', 'Reading', '3 texts, 24 questions'],
-  ['listening', 'Listening', '3 recordings'],
-  ['writing', 'Writing', 'Your essay, marked'],
-  ['speaking', 'Speaking', 'Answer with your voice'],
-  ['words', 'Words', '36 words with Urdu'],
-  ['teacher', 'Ask the teacher', 'Any question about English'],
+  ['reading', 'Reading'],
+  ['listening', 'Listening'],
+  ['writing', 'Writing'],
+  ['speaking', 'Speaking'],
+  ['words', 'Words'],
+  ['teacher', 'Ask the teacher'],
 ]
 
 export default function Home() {
+  const { choice } = useChoice()
   useSeo(
     'Study in Italy & France from Pakistan | VL Study Abroad Consultants',
     'VL Study Abroad Consultants helps Pakistani students study in Italy and France: open deadlines for September 2027, fees, DSU scholarships, attestation and visa.',
@@ -53,14 +59,46 @@ export default function Home() {
   return (
     <div>
       <CityPicker>
-        <h1>Study in Italy or France from Pakistan</h1>
-        <p className="cities-lead">
-          Choose a city to see its university, the fee and the deadline. Then call us and we will help you
-          apply.
-        </p>
-        <div className="actions">
-          <Link to="/contact" className="btn-primary">
-            Book a free call
+        <div className="hero-copy">
+          <h1>Find universities in Italy and France that fit your marks and budget</h1>
+          <p className="cities-lead">
+            Applying from Pakistan? Talk to Kashan or Umer about suitable courses, scholarship options and
+            what your first year could cost.
+          </p>
+          <div className="actions">
+            <Link to={withChoice('/contact', choice)} className="btn-primary">
+              Book a free 30-minute call
+            </Link>
+            <a
+              href={whatsappLink('/', choice)}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn-secondary on-photo"
+            >
+              <WhatsAppIcon className="h-5 w-5" />
+              Ask on WhatsApp
+            </a>
+          </div>
+          <ul className="hero-assure">
+            <li>Online across Pakistan</li>
+            <li>Urdu available</li>
+            <li>No obligation after the first call</li>
+          </ul>
+        </div>
+        <div className="hero-people">
+          <ul>
+            {FOUNDERS.map((f) => (
+              <li key={f.key}>
+                <Img image={IMAGES[f.image]} className="hero-person" sizes="64px" />
+                <span>
+                  <b>{f.name}</b>
+                  {f.role}
+                </span>
+              </li>
+            ))}
+          </ul>
+          <Link to="/about" className="link on-navy">
+            Meet the counsellors
           </Link>
         </div>
       </CityPicker>
@@ -70,7 +108,7 @@ export default function Home() {
         intro="Each bar ends on the day the applications close. Green is Italy and blue is France."
       />
 
-      <section className="section pt-0!">
+      <section id="planner" className="section pt-0!">
         <Container>
           <div className="section-head">
             <h2>What will one year cost?</h2>
@@ -79,6 +117,8 @@ export default function Home() {
           <CostPlanner />
         </Container>
       </section>
+
+      <DecisionGuide />
 
       <ReadyList />
 
@@ -129,33 +169,6 @@ export default function Home() {
 
       <section className="section pt-0!">
         <Container>
-          <div className="ielts-teaser">
-            <div>
-              <h2>Practise IELTS here for free</h2>
-              <p>
-                Choose band 5, 6 or 7 and start. An AI teacher marks your writing and speaking and shows you
-                what to correct.
-              </p>
-              <Link to="/ielts-practice" className="btn-primary">
-                Start to practise
-              </Link>
-            </div>
-            <ul>
-              {IELTS_PARTS.map(([id, name, text]) => (
-                <li key={id}>
-                  <Link to={`/ielts-practice#${id}`}>
-                    <b>{name}</b>
-                    <span>{text}</span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </Container>
-      </section>
-
-      <section className="section pt-0!">
-        <Container>
           <div className="section-head">
             <h2>Read before you apply</h2>
           </div>
@@ -190,6 +203,27 @@ export default function Home() {
       </section>
 
       <People />
+
+      <section className="section">
+        <Container>
+          <div className="ielts-mini">
+            <div>
+              <h2>Free IELTS practice</h2>
+              <p>
+                Practise for band 5, 6 or 7 on our site. Reading, listening and words are open to everyone,
+                and an AI teacher gives an estimated band for writing and speaking.
+              </p>
+            </div>
+            <ul aria-label="IELTS practice activities">
+              {IELTS_PARTS.map(([id, name]) => (
+                <li key={id}>
+                  <Link to={`/ielts-practice#${id}`}>{name}</Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </Container>
+      </section>
     </div>
   )
 }
