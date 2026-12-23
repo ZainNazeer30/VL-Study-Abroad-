@@ -1,11 +1,15 @@
 import { Link, useLocation } from 'react-router-dom'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Container } from '../components/ui'
 import { Field, SelectField, Honeypot } from '../components/Field'
 import { useLeadForm, PHONE_HINT } from '../hooks/useLeadForm'
 import { useSeo } from '../hooks/useSeo'
 import Choices from '../components/Choices'
-import { choiceFromSearch } from '../lib/choice'
+import { WhatsAppIcon } from '../components/icons'
+import { whatsappLink } from '../lib/whatsapp'
+import { choiceFromSearch, TOPICS } from '../lib/choice'
+import { methodText } from '../lib/methodText'
+import { track } from '../lib/track'
 
 const STEP_LABELS = [
   'Step 1 of 3: your plan and how to reach you',
@@ -14,9 +18,9 @@ const STEP_LABELS = [
 ]
 
 const NEXT_STEPS = [
-  'Kashan or Umer reads your profile',
-  'We contact you the way you chose, with universities and scholarships that may fit',
-  'If you want, a free first conversation about your options',
+  'Kashan or Umer reads your profile.',
+  'We contact you with universities and scholarships that may fit you.',
+  'If you want, we have a free 30-minute call about your options.',
 ]
 
 const METHODS = ['WhatsApp message', 'Voice call', 'Video call']
@@ -32,6 +36,7 @@ const emptyForm = {
   country: '',
   level: '',
   university: '',
+  topic: '',
   program: '',
   intake: '',
   method: 'WhatsApp message',
@@ -43,7 +48,7 @@ const INTAKES = { 'Sep 2027': 'September 2027' }
 export default function Apply() {
   useSeo(
     'Free Profile Review for Italy or France',
-    'Get a free review of your study options in Italy or France. Share your plans with Kashan or Umer and we suggest universities and scholarships. This is not a university application.',
+    'A free review of your study options in Italy or France. Kashan or Umer suggest universities and scholarships to fit you. This is not a university application.',
     { path: '/apply' },
   )
   const { search } = useLocation()
@@ -57,13 +62,14 @@ export default function Apply() {
     error,
     invalid,
     done,
+    setProgress,
   } = useLeadForm('Application form', emptyForm)
 
   // Study choices from the page the student came from, never personal details. They can change them.
   // Read after the first render so the page built at build time matches.
   useEffect(() => {
     const c = choiceFromSearch(search)
-    if (!c.country && !c.degree && !c.university) return
+    if (!c.country && !c.degree && !c.university && !c.topic) return
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setValues((v) => ({
       ...v,
@@ -71,6 +77,7 @@ export default function Apply() {
       level: c.degree || v.level,
       university: c.university || v.university,
       intake: INTAKES[c.intake] || v.intake,
+      topic: TOPICS[c.topic] || v.topic,
     }))
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
@@ -86,6 +93,26 @@ export default function Apply() {
     setStep(step + 1)
   }
   const skip = () => setStep(step + 1)
+  const panel = useRef(null)
+  const stepHeading = useRef(null)
+  const doneHeading = useRef(null)
+  const firstStep = useRef(true)
+  const firstName = f.name.trim().split(/\s+/)[0] || ''
+  // Every new step starts at its heading, below the sticky menu, and the focus moves there too, so a
+  // phone never opens step 2 halfway down. After sending, the confirmation is brought into view.
+  useEffect(() => {
+    if (firstStep.current) {
+      firstStep.current = false
+      return
+    }
+    const target = step === 4 ? doneHeading.current : stepHeading.current
+    panel.current?.scrollIntoView({ block: 'start' })
+    target?.focus({ preventScroll: true })
+    // The arrival itself is counted by useLeadForm, once, after the server said it arrived.
+    setProgress(step)
+    if (step < 4) track('form_step', { form: 'profile_review', step }, { once: `profile_review:${step}` })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [step])
   const goBack = () => setStep(step - 1)
   const bad = (k) => invalid.includes(k)
 
@@ -104,15 +131,21 @@ export default function Apply() {
       </section>
       <section className="px-5 pt-6 lg:pt-10">
         <Container className="grid grid-cols-1 gap-12 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-20">
-          <div className="form-panel">
+          <div className="form-panel apply-panel" ref={panel}>
             <div className="mb-2 flex gap-1.5" aria-hidden="true">
               {[1, 2, 3].map((i) => (
                 <div key={i} className={`h-2 flex-1 rounded-full ${step >= i ? 'bg-gold' : 'bg-white'}`} />
               ))}
             </div>
-            <p className="m-0 mb-5 text-base font-semibold text-navy" aria-live="polite">
-              {step <= 3 ? STEP_LABELS[step - 1] : 'Received'}
-            </p>
+            {step <= 3 && (
+              <h2
+                ref={stepHeading}
+                tabIndex={-1}
+                className="m-0 mb-5 text-base font-semibold text-navy outline-none"
+              >
+                {STEP_LABELS[step - 1]}
+              </h2>
+            )}
             <form onSubmit={goNext} noValidate>
               {step === 1 && (
                 <div className="relative flex flex-col gap-3.5 sm:grid sm:grid-cols-2">
@@ -135,6 +168,24 @@ export default function Apply() {
                     onChange={setField('level')}
                     options={['Bachelor', 'Master', 'PhD', 'Not sure yet']}
                   />
+                  {f.topic && (
+                    <div
+                      data-chip="topic"
+                      className="sm:col-span-2 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-md bg-white px-4 py-3 text-base"
+                    >
+                      <span>
+                        Topic: <b>{f.topic}</b>
+                      </span>
+                      <button
+                        type="button"
+                        className="link cursor-pointer"
+                        aria-label={`Remove the topic ${f.topic}`}
+                        onClick={() => setValues((v) => ({ ...v, topic: '' }))}
+                      >
+                        Remove
+                      </button>
+                    </div>
+                  )}
                   {f.university && (
                     <div className="sm:col-span-2 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-md bg-white px-4 py-3 text-base">
                       <span>
@@ -169,6 +220,7 @@ export default function Apply() {
                     autoComplete="tel"
                     required
                     invalid={bad('phone')}
+                    error={bad('phone') ? error : ''}
                   />
                 </div>
               )}
@@ -261,26 +313,40 @@ export default function Apply() {
               )}
 
               {step === 4 && (
-                <div
-                  className="bg-green-soft border border-green/20 rounded-lg p-[24px_20px] lg:p-10 text-center"
-                  role="status"
-                >
-                  <div className="w-[52px] h-[52px] rounded-full bg-green text-white text-2xl flex items-center justify-center mx-auto mb-3">
+                <div className="apply-done" role="status">
+                  <div className="apply-done-icon" aria-hidden="true">
                     ✓
                   </div>
-                  <h2 className="m-0 mb-1.5 text-lg font-semibold text-navy">Profile received</h2>
-                  <p className="text-base leading-relaxed m-0 mb-4 max-w-sm mx-auto">
-                    We&rsquo;ve received your profile. A counsellor will contact you by{' '}
-                    {f.method.toLowerCase()}.
+                  <h2 ref={doneHeading} tabIndex={-1} className="outline-none">
+                    Profile received{firstName ? `, thank you ${firstName}` : ''}
+                  </h2>
+                  <p>
+                    Your request for a free profile review has reached Kashan and Umer. We aim to reply within
+                    24 hours on weekdays, by {methodText(f.method)}.
                   </p>
-                  <ol className="text-left bg-white rounded-md px-4 py-3.5 max-w-sm mx-auto my-0 list-none">
-                    {NEXT_STEPS.map((n, i) => (
-                      <li key={n} className="flex gap-2.5 py-1.5 text-sm text-ink">
-                        <span className="text-gold font-semibold">{i + 1}</span>
-                        {n}
-                      </li>
+                  <ol>
+                    {NEXT_STEPS.map((n) => (
+                      <li key={n}>{n}</li>
                     ))}
                   </ol>
+                  <div className="apply-done-actions">
+                    <a
+                      href={whatsappLink('/apply', {
+                        country: f.country,
+                        degree: f.level,
+                        university: f.university,
+                      })}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="btn-primary"
+                    >
+                      <WhatsAppIcon className="h-5 w-5" />
+                      Continue on WhatsApp
+                    </a>
+                    <Link to="/" className="btn-secondary">
+                      Back to the home page
+                    </Link>
+                  </div>
                 </div>
               )}
 
@@ -300,7 +366,7 @@ export default function Apply() {
                       <button
                         type="button"
                         onClick={skip}
-                        className="flex-1 border border-line bg-white text-navy font-semibold text-base py-3.5 rounded-md cursor-pointer"
+                        className="flex-1 basis-full order-last min-[480px]:basis-0 min-[480px]:order-none border border-line bg-white text-navy font-semibold text-base py-3.5 rounded-md cursor-pointer"
                       >
                         Skip this step
                       </button>
@@ -335,7 +401,7 @@ export default function Apply() {
             </form>
           </div>
 
-          <div>
+          <div hidden={step === 4}>
             <h2 className="m-0 mb-6 text-[2rem] leading-none text-navy">What happens next</h2>
             <ol className="route">
               {[
@@ -363,7 +429,7 @@ export default function Apply() {
         </Container>
       </section>
 
-      <section className="px-5 pt-12 lg:pt-20">
+      <section className="px-5 pt-12 lg:pt-20" hidden={step === 4}>
         <Container className="grid grid-cols-1 gap-x-20 lg:grid-cols-[minmax(0,1fr)_22rem]">
           <div>
             <h2 className="text-[2rem] leading-none sm:text-[2.75rem] text-navy m-0 mb-3">

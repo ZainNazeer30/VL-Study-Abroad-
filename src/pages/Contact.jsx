@@ -1,14 +1,15 @@
-import { useEffect, useState, useSyncExternalStore } from 'react'
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { CONTACT, TILE, SOCIAL, GUIDE_PDFS } from '../data/site'
 import { Container } from '../components/ui'
 import { Field, SelectField, Honeypot } from '../components/Field'
 import { nextWorkingDays } from '../lib/nextWeekdays'
 import { useLeadForm, PHONE_HINT } from '../hooks/useLeadForm'
 import { whatsappLink } from '../lib/whatsapp'
-import { WhatsAppIcon, LinkedInIcon, MailIcon, ClockIcon } from '../components/icons'
+import { WhatsAppIcon, LinkedInIcon, MailIcon, ClockIcon, PhoneIcon } from '../components/icons'
 import { Link, useLocation } from 'react-router-dom'
 import Choices from '../components/Choices'
-import { choiceFromSearch } from '../lib/choice'
+import { choiceFromSearch, TOPICS } from '../lib/choice'
+import { methodText } from '../lib/methodText'
 import Faq from '../components/Faq'
 import { useSeo, faqSchema, graph, absolute } from '../hooks/useSeo'
 
@@ -122,12 +123,14 @@ export default function Contact() {
     error,
     invalid,
     done: booked,
+    markStarted,
   } = useLeadForm('Consultation booking', {
     name: '',
     phone: '',
     level: '',
     country: '',
     university: '',
+    topic: '',
     method: 'WhatsApp call',
   })
   const { search } = useLocation()
@@ -135,13 +138,14 @@ export default function Contact() {
   // Study choices from the page the student came from (never personal details). They can change them.
   useEffect(() => {
     const c = choiceFromSearch(search)
-    if (!c.country && !c.degree && !c.university) return
+    if (!c.country && !c.degree && !c.university && !c.topic) return
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setValues((v) => ({
       ...v,
       level: c.degree || v.level,
       country: c.country || v.country,
       university: c.university || v.university,
+      topic: TOPICS[c.topic] || v.topic,
     }))
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
@@ -152,21 +156,37 @@ export default function Contact() {
       setSlotHint('Please pick a day and a time first.')
       return
     }
+    if (submitted) return
+    // A copy of the request as it was sent. The message after sending is drawn from this copy, so
+    // touching a day or time afterwards cannot change what we say was requested.
+    const snapshot = { iso: DAYS[day].iso, line: confirmLine, method: values.method }
     // The ISO date goes to your inbox, so the booking is never ambiguous.
-    await submit({
+    const ok = await submit({
       required: ['name', 'phone'],
       extra: { day: DAYS[day].iso, time: SLOTS[slot] },
     })
+    if (ok) setSubmitted(snapshot)
   }
+  const [submitted, setSubmitted] = useState(null)
+  const doneRef = useRef(null)
+  // After sending, move to the confirmation so a phone shows it at once.
+  useEffect(() => {
+    if (!submitted || !doneRef.current) return
+    doneRef.current.scrollIntoView({ block: 'center' })
+    doneRef.current.focus({ preventScroll: true })
+  }, [submitted])
   const [slotHint, setSlotHint] = useState('')
 
   const confirmLine =
     day >= 0 && slot >= 0 && DAYS[day].iso ? `${longDate(DAYS[day].iso)} at ${SLOT_LABELS[slot]}` : ''
   const chooseDay = (i) => {
+    if (submitted) return
+    markStarted()
     setDay(i)
     setSlotHint('')
   }
   const chooseSlot = (i) => {
+    if (submitted) return
     setSlot(i)
     setSlotHint('')
   }
@@ -199,7 +219,7 @@ export default function Contact() {
               role="radiogroup"
               aria-labelledby="day-label"
               onKeyDown={arrowKeys(DAYS.length, day, chooseDay)}
-              className="flex gap-2 overflow-x-auto pb-1.5 no-scrollbar"
+              className="grid grid-cols-3 gap-2 min-[560px]:grid-cols-6"
             >
               {DAYS.map((d, i) => {
                 const active = day === i
@@ -211,9 +231,9 @@ export default function Contact() {
                     aria-checked={active}
                     tabIndex={active || (day < 0 && i === 0) ? 0 : -1}
                     aria-label={d.iso ? longDate(d.iso) : 'Loading dates'}
-                    disabled={!d.iso}
+                    disabled={!d.iso || Boolean(submitted)}
                     onClick={() => chooseDay(i)}
-                    className={`shrink-0 w-[68px] px-1 py-2.5 rounded-md border-2 text-center cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy ${
+                    className={`w-full px-1 py-2.5 rounded-md border-2 text-center cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy ${
                       active
                         ? 'border-navy bg-navy text-white'
                         : 'border-white bg-white text-navy hover:border-navy'
@@ -244,6 +264,7 @@ export default function Contact() {
                     role="radio"
                     aria-checked={active}
                     tabIndex={active || (slot < 0 && i === 0) ? 0 : -1}
+                    disabled={Boolean(submitted)}
                     onClick={() => chooseSlot(i)}
                     className={`px-1 py-2.5 rounded-full border-2 text-base font-semibold cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy ${
                       active
@@ -258,15 +279,22 @@ export default function Contact() {
             </div>
 
             <div className="mt-7 mb-3 text-xl font-bold text-navy">Your details</div>
-            {booked ? (
-              <div className="bg-green-soft border border-green/20 rounded-md p-[18px] text-center">
-                <div className="font-semibold text-base text-green mb-1" role="status">
-                  Request received: {confirmLine}, Pakistan time
-                </div>
-                <div className="text-sm">
-                  This time is not reserved yet. We will contact you on {values.phone} to confirm it, then
-                  call you by {values.method.toLowerCase()}.
-                </div>
+            {booked && submitted ? (
+              <div
+                className="booking-done bg-green-soft border border-green/20 rounded-md p-[18px] text-center"
+                role="status"
+              >
+                <h2 ref={doneRef} tabIndex={-1} className="m-0 mb-1.5 text-lg font-semibold text-green">
+                  Your consultation request has been received.
+                </h2>
+                <p className="m-0 mb-1 text-base">
+                  We will confirm your appointment through WhatsApp shortly.
+                </p>
+                <p className="m-0 text-sm">
+                  You asked for <b>{submitted.line}</b>, Pakistan Standard Time (PKT), by{' '}
+                  {methodText(submitted.method)}. This time is not reserved until we confirm it. To change it,
+                  message us on WhatsApp.
+                </p>
               </div>
             ) : (
               <form onSubmit={book} noValidate>
@@ -293,6 +321,7 @@ export default function Contact() {
                     autoComplete="tel"
                     required
                     invalid={invalid.includes('phone')}
+                    error={invalid.includes('phone') ? error : ''}
                     className="sm:flex-1"
                   />
                 </div>
@@ -314,6 +343,21 @@ export default function Contact() {
                     options={['Italy', 'France', 'Either, advise me']}
                   />
                 </div>
+                {values.topic && (
+                  <p className="m-0 mt-3 flex flex-wrap gap-x-3 text-base" data-chip="topic">
+                    <span>
+                      Topic: <b>{values.topic}</b>
+                    </span>
+                    <button
+                      type="button"
+                      className="link cursor-pointer"
+                      aria-label={`Remove the topic ${values.topic}`}
+                      onClick={() => setValues((v) => ({ ...v, topic: '' }))}
+                    >
+                      Remove
+                    </button>
+                  </p>
+                )}
                 {values.university && (
                   <p className="m-0 mt-3 flex flex-wrap gap-x-3 text-base">
                     <span>
@@ -340,7 +384,7 @@ export default function Contact() {
                 {confirmLine && (
                   <p className="m-0 mt-3.5 rounded-md bg-white px-4 py-3 text-base" aria-live="polite">
                     <b>Your request:</b> {confirmLine}, Pakistan time. About 30 minutes, by{' '}
-                    {values.method.toLowerCase()}.
+                    {methodText(values.method)}.
                   </p>
                 )}
                 <button
@@ -394,7 +438,21 @@ export default function Contact() {
                 </span>
               </a>
               <a
-                href={`mailto:${CONTACT.email}`}
+                href={`tel:${CONTACT.tel}`}
+                className="flex gap-3.5 items-center rounded-lg bg-surface px-5 py-4"
+              >
+                <span
+                  className={`w-[38px] h-[38px] rounded-md ${TILE.bg} ${TILE.fg} flex items-center justify-center shrink-0`}
+                >
+                  <PhoneIcon className="w-[19px] h-[19px]" />
+                </span>
+                <span>
+                  <span className="block text-base font-bold text-navy">Call {CONTACT.phone}</span>
+                  <span className="block text-sm text-ink">A normal phone call, in working hours</span>
+                </span>
+              </a>
+              <a
+                href={`mailto:${CONTACT.email}?subject=${encodeURIComponent('Question about studying in Italy or France')}`}
                 className="flex gap-3.5 items-center rounded-lg bg-surface px-5 py-4"
               >
                 <span

@@ -92,7 +92,7 @@ for (const route of ROUTES) {
   await page.goto(`http://localhost:4321${route}`, { waitUntil: 'networkidle' })
   await page.waitForTimeout(300)
 
-  const info = await page.evaluate(() => {
+  const info = await page.evaluate((offline) => {
     const q = (s, a = 'content') => document.head.querySelector(s)?.getAttribute(a) || null
     const h1s = [...document.querySelectorAll('h1')].map((h) => h.textContent.trim())
     const imgs = [...document.querySelectorAll('img')]
@@ -120,8 +120,13 @@ for (const route of ROUTES) {
       h1: h1s[0] || null,
       h2Count: document.querySelectorAll('h2').length,
       imgTotal: imgs.length,
-      imgNoAlt: imgs.filter((i) => !i.getAttribute('alt')).length,
-      imgBroken: imgs.filter((i) => i.complete && i.naturalWidth === 0).length,
+      // alt="" is right for a decorative picture (the logo mark beside the name, the city thumbnails
+      // beside their names), so only a missing alt attribute counts.
+      imgNoAlt: imgs.filter((i) => !i.hasAttribute('alt')).length,
+      // Pictures from another site that this computer cannot reach are not counted as broken.
+      imgBroken: imgs.filter(
+        (i) => i.complete && i.naturalWidth === 0 && (!offline || i.src.startsWith(location.origin)),
+      ).length,
       ldTypes: types,
       bodyWords: document.body.innerText.split(/\s+/).filter(Boolean).length,
       internalLinks: new Set(
@@ -145,7 +150,7 @@ for (const route of ROUTES) {
         ),
       ],
     }
-  })
+  }, process.env.AUDIT_OFFLINE === '1')
 
   // horizontal overflow check at three widths
   const overflow = []

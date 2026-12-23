@@ -23,6 +23,10 @@ export const PLANS = UNIVERSITIES.map((u) => ({
   tuition: u.tuition || {},
   about: Boolean(u.tuition?.about),
   feesNote: u.feesNote,
+  // Public universities: in Italy they normally waive tuition for DSU winners; in France the ones on the
+  // national fee rate exempt French government scholarship holders from enrolment fees.
+  publicFees: u.country === 'Italy',
+  stateRate: Boolean(u.stateRate),
   rent: big[u.city] || usual[u.country],
 }))
 
@@ -30,18 +34,65 @@ export const PLANS = UNIVERSITIES.map((u) => ({
 export const EXAMPLE = { university: 'University of Bologna', degree: 'Master' }
 
 // What each main scholarship does to the sum.
+// The main scholarship in each country, split into what it pays and what it may waive. A waiver is
+// never assumed: the planner shows the sum without it and, separately, with it.
 export const AWARDS = {
   Italy: {
-    label: 'I win a DSU scholarship',
+    name: 'a DSU scholarship',
+    short: 'DSU',
     amount: 7171,
-    freeTuition: true,
-    note: 'Counts the 2026/27 minimum for a full grant, €7,171, and free tuition. DSU looks at family income.',
+    pays: 'the 2026/27 minimum for a full grant, €7,171 a year',
+    // Italian public universities normally exempt DSU winners from tuition. Confirm for your course.
+    waiver: {
+      when: 'public',
+      text: 'Public universities in Italy normally waive tuition for DSU winners. Confirm it for your course.',
+    },
+    note: 'DSU depends on family income and assets. Nobody can promise it.',
   },
   France: {
-    label: 'I win the Eiffel scholarship',
+    name: 'the Eiffel scholarship',
+    short: 'Eiffel',
     amount: 14400,
-    freeTuition: false,
+    pays: '€1,200 a month for a Master, €14,400 for a year',
     masterOnly: true,
-    note: 'Counts €1,200 a month. Eiffel is for Master students and does not pay tuition.',
+    // Eiffel does not pay tuition. At public institutions, holders of a French government scholarship
+    // are exempt from enrolment fees (Campus France). Schools with their own fees decide for themselves.
+    waiver: {
+      when: 'stateRate',
+      text: 'Eiffel does not pay tuition, but public universities exempt French government scholarship holders from enrolment fees. Confirm it with the university.',
+    },
+    note: 'Eiffel is very competitive and only the university can put you forward. Nobody can promise it.',
   },
+}
+
+/**
+ * The cost of one year and what it becomes with the main scholarship. Pure, so it can be tested:
+ * scripts/check-planner.mjs. `fee` is [lowest, highest] or null; the top of a range is counted.
+ * Returns { tuition, living, total, award, scenarios } where each scenario is { id, label, pay }.
+ */
+export function yearCost({ plan, level, rent, country }) {
+  const living = LIVING[country]
+  const fee = level ? plan.tuition[level] : undefined
+  const tuition = fee ? fee[1] : 0
+  const livingYear = rent * 12 + (living.food + living.other) * 12
+  const total = tuition + livingYear
+  const award = AWARDS[country]
+  const eligible = Boolean(fee) && (!award.masterOnly || level === 'Master')
+  const scenarios = [{ id: 'none', label: 'Without a scholarship', pay: total }]
+  if (eligible) {
+    scenarios.push({
+      id: 'allowance',
+      label: `With ${award.short}, still paying tuition`,
+      pay: Math.max(0, total - award.amount),
+    })
+    const canWaive = award.waiver.when === 'public' ? plan.publicFees : plan.stateRate
+    if (canWaive) {
+      scenarios.push({
+        id: 'allowance-waiver',
+        label: `With ${award.short} and tuition waived`,
+        pay: Math.max(0, livingYear - award.amount),
+      })
+    }
+  }
+  return { tuition, livingYear, total, award, eligible, scenarios }
 }

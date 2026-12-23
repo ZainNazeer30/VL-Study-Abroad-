@@ -7,9 +7,9 @@ const BASE = process.env.BASE || 'http://localhost:4173'
 const b = await chromium.launch(process.env.PW_CHROME ? { executablePath: process.env.PW_CHROME } : {})
 const results = []
 const errors = []
-async function ctxAt(width, { consent = false, reduced = false } = {}) {
+async function ctxAt(width, { consent = false, reduced = false, height } = {}) {
   const ctx = await b.newContext({
-    viewport: { width, height: width > 700 ? 900 : 780 },
+    viewport: { width, height: height || (width > 700 ? 900 : 780) },
     reducedMotion: reduced ? 'reduce' : 'no-preference',
   })
   await ctx.route(/unsplash|googletagmanager|google-analytics|vercel|accounts\.google/, (r) => r.abort())
@@ -67,13 +67,11 @@ await test('home: France + Bachelor in the calendar gives no open round and keep
     await p.locator('.ticket').innerText(),
     /Bachelor applications[\s\S]*Dates pending confirmation/,
   )
+  // Sciences Po now has its 2026/27 non-EU fee, so the planner counts it
   const planner = await p.locator('.planner').innerText()
   assert.match(planner, /Sciences Po, Bachelor/)
-  assert.match(planner, /No tuition figure for this choice/)
-  assert.doesNotMatch(
-    planner,
-    /€\d/.test(planner) && /One year costs/.test(planner) ? /One year costs/ : /^$/,
-  )
+  assert.match(planner, /€14,900/)
+  assert.doesNotMatch(planner, /No tuition figure for this choice/)
   await ctx.close()
 })
 
@@ -92,12 +90,12 @@ await test('planner: example is labelled, a real choice replaces it, country cha
   assert.equal(await planner.getByRole('switch').isDisabled(), true)
   await planner.getByText('Master', { exact: true }).click()
   await planner.getByRole('switch').check()
-  assert.match(await planner.innerText(), /Only if you win/)
+  assert.match(await planner.innerText(), /If you win the Eiffel scholarship/)
   // Choosing Italy in the calendar clears Lyon and says why
   await p.locator('#open-now').getByText('Italy', { exact: true }).click()
   t = await planner.innerText()
   assert.match(t, /Université de Lyon is in France, so we cleared it/)
-  assert.doesNotMatch(t, /Only if you win/)
+  assert.doesNotMatch(t, /If you win the Eiffel scholarship/)
   assert.match(t, /Example/)
   await ctx.close()
 })
@@ -151,10 +149,10 @@ await test('directory: tuition filter is strict, unknown fees only on request', 
   const names = async () => (await p.locator('main li h3').allInnerTexts()).sort()
   assert.deepEqual(await names(), ['Sapienza University of Rome', 'University of Bologna'])
   await p.getByLabel('Also show universities without a fixed fee').check()
+  // Sciences Po now has a fixed fee (€20,640 for a Master), so it is over €1,500 and stays out
   assert.deepEqual(await names(), [
     'Politecnico di Torino',
     'Sapienza University of Rome',
-    'Sciences Po',
     'University of Bologna',
   ])
   await p.selectOption('#filter-budget', '3000')
@@ -213,7 +211,7 @@ await test('apply: honest wording, prefilled from the page, mocked success shows
   assert.equal(calls, 1)
   assert.equal(body.method, 'Voice call')
   assert.equal(body.university, 'Sciences Po')
-  assert.match(await p.locator('main').innerText(), /contact you by voice call/)
+  assert.match(await p.locator('main').innerText(), /by voice call/)
   assert.doesNotMatch(await p.locator('main').innerText(), /Submit application|Application received/)
   await ctx.close()
 })
@@ -276,8 +274,8 @@ await test('contact: month, Pakistan time, radio groups, summary and honest requ
   await p.fill('#booking-name', 'Test Student')
   await p.fill('#booking-phone', '03001234567')
   await p.getByRole('button', { name: 'Request this call time' }).click()
-  await p.getByText(/Request received:/).waitFor()
-  assert.match(await main.innerText(), /not reserved yet/)
+  await p.getByText('Your consultation request has been received.').waitFor()
+  assert.match(await main.innerText(), /This time is not reserved until we confirm it/)
   assert.equal(body.method, 'Video call')
   assert.equal(body.university, 'Politecnico di Milano')
   await ctx.close()
@@ -330,7 +328,7 @@ await test('consent: the bar does not cover the city buttons or the call bar, an
     await p.keyboard.press('Tab')
     const focused = await p.evaluate(() => document.activeElement.closest('.consent-bar') !== null)
     assert.ok(focused, `consent reached early at ${w}`)
-    await p.getByRole('button', { name: 'No thanks' }).click()
+    await p.getByRole('button', { name: 'Decline' }).click()
     assert.equal(await p.locator('.consent-bar').count(), 0)
     assert.equal(await p.evaluate(() => document.documentElement.classList.contains('consent-open')), false)
     await ctx.close()
@@ -406,6 +404,305 @@ await test('reduced motion: the city change does not animate', async () => {
   await p.getByRole('button', { name: 'Milan' }).click()
   const anim = await p.evaluate(() => getComputedStyle(document.querySelector('.ticket-body')).animationName)
   assert.equal(anim, 'none')
+  await ctx.close()
+})
+
+// ---------- Second QA round ----------
+const PHONES = [
+  [320, 568],
+  [360, 740],
+  [375, 812],
+  [390, 844],
+  [430, 932],
+]
+const okSubmit = (p, seen = []) =>
+  p.route('**/api/submit', async (r) => {
+    seen.push(r.request().postDataJSON())
+    await new Promise((res) => setTimeout(res, 250))
+    r.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":true}' })
+  })
+const inView = (p, sel) =>
+  p.evaluate((s) => {
+    const r = document.querySelector(s).getBoundingClientRect()
+    const nav = document.querySelector('header')?.getBoundingClientRect().bottom || 0
+    return r.top >= Math.min(nav, 120) - 2 && r.top < innerHeight - 40
+  }, sel)
+
+await test('FIX-01 booking: the confirmation keeps the time that was sent, later taps change nothing', async () => {
+  const { ctx, p } = await ctxAt(390, { consent: true, height: 844 })
+  const seen = []
+  await okSubmit(p, seen)
+  await p.goto(BASE + '/contact', { waitUntil: 'networkidle' })
+  await p.getByRole('radio', { name: 'Thursday 24 December 2026' }).click()
+  await p.getByRole('radio', { name: '10:00 am' }).click()
+  await p.fill('#booking-name', 'Test Student')
+  await p.fill('#booking-phone', '03001234567')
+  await p.getByRole('button', { name: 'Request this call time' }).click()
+  const done = p.getByText('Your consultation request has been received.')
+  await done.waitFor()
+  const before = await p.locator('main').innerText()
+  assert.match(before, /You asked for Thursday 24 December 2026 at 10:00 am, Pakistan Standard Time \(PKT\)/)
+  assert.ok(await inView(p, 'h2:focus'), 'confirmation is on screen and focused at once')
+  // Try to change the day and time afterwards
+  await p
+    .getByRole('radio', { name: 'Friday 25 December 2026' })
+    .click({ force: true, timeout: 800 })
+    .catch(() => {})
+  await p
+    .getByRole('radio', { name: '3:00 pm' })
+    .click({ force: true, timeout: 800 })
+    .catch(() => {})
+  const after = await p.locator('main').innerText()
+  assert.match(after, /You asked for Thursday 24 December 2026 at 10:00 am/)
+  assert.doesNotMatch(after, /25 December 2026 at 3:00 pm/)
+  assert.equal(seen.length, 1)
+  assert.equal(seen[0].day, '2026-12-24')
+  assert.equal(seen[0].time, '10:00')
+  await ctx.close()
+})
+
+await test('FIX-02 phone: short, long and fake numbers get a clear message and are never cut', async () => {
+  const { ctx, p } = await ctxAt(390, { consent: true })
+  const seen = []
+  await okSubmit(p, seen)
+  await p.goto(BASE + '/contact', { waitUntil: 'networkidle' })
+  await p.getByRole('radio', { name: 'Thursday 24 December 2026' }).click()
+  await p.getByRole('radio', { name: '10:00 am' }).click()
+  await p.fill('#booking-name', 'Test Student')
+  for (const bad of ['0300123', '030012345678901', '03333333333', '+92 300 abc 4567']) {
+    await p.fill('#booking-phone', bad)
+    await p.getByRole('button', { name: 'Request this call time' }).click()
+    await p.waitForTimeout(150)
+    assert.equal(await p.locator('#booking-phone').getAttribute('aria-invalid'), 'true', bad)
+    assert.ok((await p.locator('#form-error').innerText()).length > 10, `message for ${bad}`)
+    // and the same message right under the phone box
+    assert.equal(
+      await p.locator('#booking-phone-error').innerText(),
+      await p.locator('#form-error').innerText(),
+      `message under the box for ${bad}`,
+    )
+    assert.equal(await p.locator('#booking-phone').inputValue(), bad, `kept as typed: ${bad}`)
+  }
+  assert.equal(seen.length, 0, 'nothing sent with a bad number')
+  await p.fill('#booking-phone', '+92 300 123 4567')
+  await p.getByRole('button', { name: 'Request this call time' }).click()
+  await p.getByText('Your consultation request has been received.').waitFor()
+  // A Pakistani mobile is stored in the usual 03xx form, whichever way it was typed
+  assert.equal(seen[0].phone, '03001234567')
+  await ctx.close()
+})
+
+await test('FIX-03/04 profile form: every step and the success message start on screen at 5 phone sizes', async () => {
+  for (const [w, h] of PHONES) {
+    const { ctx, p } = await ctxAt(w, { consent: true, height: h })
+    await okSubmit(p)
+    await p.goto(BASE + '/apply', { waitUntil: 'networkidle' })
+    await p.selectOption('#country', 'France')
+    await p.fill('#name', 'Test Student')
+    await p.fill('#phone', '03001234567')
+    // Start from the bottom of the form, as a thumb would
+    await p.getByRole('button', { name: 'Continue' }).scrollIntoViewIfNeeded()
+    await p.getByRole('button', { name: 'Continue' }).click()
+    await p.waitForTimeout(400)
+    assert.ok(await inView(p, '.apply-panel h2'), `step 2 heading on screen at ${w}x${h}`)
+    assert.equal(await p.evaluate(() => document.activeElement.tagName), 'H2', `focus on step 2 at ${w}`)
+    await p.getByRole('button', { name: 'Skip this step' }).click()
+    await p.waitForTimeout(400)
+    assert.ok(await inView(p, '.apply-panel h2'), `step 3 heading on screen at ${w}x${h}`)
+    await p.getByRole('button', { name: 'Request my free profile review' }).scrollIntoViewIfNeeded()
+    await p.getByRole('button', { name: 'Request my free profile review' }).click()
+    await p.locator('.apply-done h2').waitFor()
+    await p.waitForTimeout(400)
+    assert.ok(await inView(p, '.apply-done h2'), `success heading on screen at ${w}x${h}`)
+    const t = await p.locator('.apply-done').innerText()
+    assert.match(t, /Profile received, thank you Test/)
+    assert.match(t, /Continue on WhatsApp/)
+    assert.equal(await p.getByText('What to have ready').isVisible(), false, `old sections hidden at ${w}`)
+    await ctx.close()
+  }
+})
+
+await test('FIX-05/06 cookie bar: 30% of a 320x568 screen at most, plain words, hidden by the menu', async () => {
+  const { ctx, p } = await ctxAt(320, { height: 568 })
+  await p.goto(BASE + '/', { waitUntil: 'networkidle' })
+  const bar = await p.locator('.consent-bar').boundingBox()
+  assert.ok(bar.height / 568 <= 0.3, `bar is ${Math.round((bar.height / 568) * 100)}% of the screen`)
+  const text = await p.locator('.consent-bar').innerText()
+  assert.match(text, /optional analytics cookies/)
+  assert.match(text, /Decline/)
+  assert.match(text, /Accept/)
+  await p.getByRole('button', { name: 'Decline' }).click()
+  await p.getByRole('button', { name: 'Open menu' }).click()
+  await p.locator('#mobile-menu').waitFor()
+  assert.equal(await p.locator('.bottom-bar').isVisible(), false, 'call bar hidden behind the open menu')
+  await ctx.close()
+})
+
+await test('FIX-07 Sciences Po: 2026/27 non-EU fees on the home page, its page and the scholarship page', async () => {
+  const { ctx, p } = await ctxAt(1440, { consent: true })
+  await p.goto(BASE + '/universities/sciences-po', { waitUntil: 'networkidle' })
+  const main = await p.locator('main').innerText()
+  assert.match(main, /€14,900 a year/)
+  assert.match(main, /€20,640 a year/)
+  assert.match(main, /where your parents pay tax/)
+  assert.doesNotMatch(main, /scale that follows family income/)
+  assert.ok(
+    await p.locator('a[href="https://www.sciencespo.fr/students/en/fees-funding/tuition-fees/"]').count(),
+    'official fees link',
+  )
+  await p.goto(BASE + '/', { waitUntil: 'networkidle' })
+  await p.getByRole('button', { name: 'Paris' }).click()
+  assert.doesNotMatch(await p.locator('main').innerText(), /By family income/)
+  await p.goto(BASE + '/scholarships', { waitUntil: 'networkidle' })
+  assert.doesNotMatch(await p.locator('main').innerText(), /scaled to family income|income-scaled/)
+  await ctx.close()
+})
+
+await test('FIX-08 planner: Eiffel shown as separate cases, never as a promise', async () => {
+  const { ctx, p } = await ctxAt(1440, { consent: true })
+  await p.goto(BASE + '/', { waitUntil: 'networkidle' })
+  const planner = p.locator('.planner')
+  await planner.locator('select').selectOption({ label: 'Sorbonne University' })
+  await planner.getByText('Master', { exact: true }).click()
+  await planner.getByRole('switch').check()
+  const t = await planner.innerText()
+  assert.match(t, /Without a scholarship\s*€17,570/)
+  assert.match(t, /With Eiffel, still paying tuition\s*€3,170/)
+  assert.match(t, /With Eiffel and tuition waived/)
+  assert.match(t, /Confirm it with the university/)
+  assert.match(t, /never certain/)
+  // Sciences Po sets its own fees, so there is no waived case
+  await planner.locator('select').selectOption({ label: 'Sciences Po' })
+  await planner.getByText('Master', { exact: true }).click()
+  await planner
+    .getByRole('switch')
+    .check()
+    .catch(() => {})
+  const s = await planner.innerText()
+  assert.doesNotMatch(s, /With Eiffel and tuition waived/)
+  assert.match(s, /do not count on a fee waiver/)
+  await ctx.close()
+})
+
+await test('FIX-09 Grenoble: the official link is the UGA international page', async () => {
+  const { ctx, p } = await ctxAt(1440, { consent: true })
+  await p.goto(BASE + '/universities/universite-grenoble-alpes', { waitUntil: 'networkidle' })
+  assert.ok(await p.locator('a[href="https://international.univ-grenoble-alpes.fr/come-to-uga/"]').count())
+  assert.equal(await p.locator('a[href="https://www.univ-grenoble-alpes.fr/english/"]').count(), 0)
+  await ctx.close()
+})
+
+await test('FIX-11 topic: scholarship buttons carry the topic, it can be removed, and it is sent', async () => {
+  const { ctx, p } = await ctxAt(390, { consent: true })
+  const seen = []
+  await okSubmit(p, seen)
+  await p.goto(BASE + '/scholarships', { waitUntil: 'networkidle' })
+  await p.getByRole('link', { name: 'Speak to a counsellor' }).click()
+  await p.waitForURL(/\/contact\?topic=scholarships/)
+  await p.locator('[data-chip="topic"]').getByText('Scholarships').waitFor()
+  await p.getByRole('radio', { name: 'Thursday 24 December 2026' }).click()
+  await p.getByRole('radio', { name: '11:30 am' }).click()
+  await p.fill('#booking-name', 'Test Student')
+  await p.fill('#booking-phone', '03001234567')
+  await p.getByRole('button', { name: 'Request this call time' }).click()
+  await p.getByText('Your consultation request has been received.').waitFor()
+  assert.equal(seen[0].topic, 'Scholarships')
+  await p.goto(BASE + '/apply?topic=scholarships', { waitUntil: 'networkidle' })
+  await p.locator('[data-chip="topic"]').waitFor()
+  await p.getByRole('button', { name: 'Remove the topic Scholarships' }).click()
+  assert.equal(await p.locator('[data-chip="topic"]').count(), 0)
+  // An unknown topic in the address is ignored
+  await p.goto(BASE + '/apply?topic=%3Cscript%3E', { waitUntil: 'networkidle' })
+  assert.equal(await p.locator('[data-chip="topic"]').count(), 0)
+  await ctx.close()
+})
+
+await test('FIX-16 contact: call, email and WhatsApp links work as links', async () => {
+  const { ctx, p } = await ctxAt(390, { consent: true })
+  await p.goto(BASE + '/contact', { waitUntil: 'networkidle' })
+  assert.ok(await p.locator('main a[href="tel:+923215208625"]').count(), 'tel link on contact')
+  assert.ok(await p.locator('main a[href^="mailto:vlstudy.online@gmail.com"]').count(), 'mailto on contact')
+  assert.ok(await p.locator('main a[href^="https://wa.me/923215208625"]').count(), 'WhatsApp on contact')
+  assert.ok(await p.locator('footer a[href="tel:+923215208625"]').count(), 'tel link in footer')
+  await p.goto(BASE + '/about', { waitUntil: 'networkidle' })
+  assert.ok(await p.locator('main a[href="tel:+923215208625"]').count(), 'tel link on the team card')
+  await ctx.close()
+})
+
+await test('analytics: no event before Accept; after Accept a lead is counted once with no personal details', async () => {
+  const { ctx, p } = await ctxAt(390)
+  const seen = []
+  await okSubmit(p, seen)
+  await p.goto(BASE + '/contact', { waitUntil: 'networkidle' })
+  // gtag only queues into dataLayer here (Google's script is blocked in the test), so read the queue.
+  const named = () =>
+    p.evaluate(() =>
+      (window.dataLayer || [])
+        .map((a) => JSON.parse(JSON.stringify(Array.from(a))))
+        .filter((e) => e[0] === 'event' && e[1] !== 'page_view'),
+    )
+  await p
+    .locator('main a[href="tel:+923215208625"]')
+    .evaluate((a) => a.addEventListener('click', (e) => e.preventDefault()))
+  await p.locator('main a[href="tel:+923215208625"]').click()
+  assert.equal((await named()).length, 0, 'nothing before consent')
+  await p.getByRole('button', { name: 'Accept' }).click()
+  await p.locator('main a[href="tel:+923215208625"]').click()
+  await p.getByRole('radio', { name: 'Thursday 24 December 2026' }).click()
+  await p.getByRole('radio', { name: '1:00 pm' }).click()
+  await p.fill('#booking-name', 'Test Student')
+  await p.fill('#booking-phone', '03001234567')
+  const send = p.getByRole('button', { name: 'Request this call time' })
+  await send.click()
+  await send.click({ force: true, timeout: 400 }).catch(() => {})
+  await p.getByText('Your consultation request has been received.').waitFor()
+  const ev = await named()
+  assert.deepEqual(
+    ev.map((e) => e[1]),
+    ['contact_click', 'form_start', 'generate_lead'],
+  )
+  assert.equal(ev[0][2].method, 'phone')
+  assert.equal(ev[2][2].form, 'consultation')
+  // Moving to another page inside the site records a page view for it
+  await p.locator('footer a[href="/universities"]').first().click()
+  await p.waitForURL(/\/universities$/)
+  await p.waitForTimeout(300)
+  const views = await p.evaluate(() =>
+    (window.dataLayer || [])
+      .map((a) => Array.from(a))
+      .filter((e) => e[0] === 'event' && e[1] === 'page_view'),
+  )
+  assert.ok(
+    views.some((e) => e[2].page_path === '/universities'),
+    'page view after a route change',
+  )
+  assert.doesNotMatch(JSON.stringify(ev), /Test Student|0300|923001234567|@/)
+  assert.equal(seen.length, 1)
+  await ctx.close()
+})
+
+await test('profile form: Back keeps what was typed; Decline keeps analytics off', async () => {
+  const { ctx, p } = await ctxAt(375, { height: 812 })
+  await p.goto(BASE + '/apply', { waitUntil: 'networkidle' })
+  await p.getByRole('button', { name: 'Decline' }).click()
+  await p.selectOption('#country', 'Italy')
+  await p.fill('#name', 'Test Student')
+  await p.fill('#phone', '0321 5208625')
+  await p.getByRole('button', { name: 'Continue' }).click()
+  await p.getByRole('button', { name: 'Back' }).click()
+  assert.equal(await p.locator('#name').inputValue(), 'Test Student')
+  assert.equal(await p.locator('#phone').inputValue(), '0321 5208625')
+  await p.getByRole('button', { name: 'Continue' }).click()
+  await p.getByRole('button', { name: 'Continue' }).click()
+  await p.fill('#program', 'Architecture')
+  await p.getByRole('button', { name: 'Back' }).click()
+  await p.getByRole('button', { name: 'Continue' }).click()
+  assert.equal(await p.locator('#program').inputValue(), 'Architecture')
+  const q = await p.evaluate(() => (window.dataLayer || []).map((a) => Array.from(a)))
+  const lastConsent = q.filter((e) => e[0] === 'consent').at(-1)
+  assert.equal(lastConsent[2].analytics_storage, 'denied')
+  assert.equal(q.filter((e) => e[0] === 'event').length, 0, 'no events after Decline')
+  assert.equal((await ctx.cookies()).filter((c) => /^_ga/.test(c.name)).length, 0, 'no analytics cookie')
   await ctx.close()
 })
 

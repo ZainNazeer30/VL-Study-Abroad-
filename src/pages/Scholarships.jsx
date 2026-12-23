@@ -1,5 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
+import { withChoice } from '../lib/choice'
+import { track } from '../lib/track'
 import Img from '../components/Img'
 import { IMAGES } from '../data/images'
 import Faq from '../components/Faq'
@@ -96,7 +98,15 @@ export default function Scholarships() {
     setAnswers((a) => ({ ...a, [k]: e.target.value }))
     setResult(null)
   }
-  const runCheck = () => setResult(buildResult(answers))
+  const runCheck = () => {
+    setResult(buildResult(answers))
+    // Country and degree only. The marks band is never sent.
+    track(
+      'tool_use',
+      { tool: 'scholarship_checker', action: 'check', country: answers.country, degree: answers.level },
+      { once: `checker:${answers.country}:${answers.level}` },
+    )
+  }
   const fundedCount = SCHOLARSHIPS.filter((x) => x.fullyFunded).length
   const list = SCHOLARSHIPS.filter((x) => tab === 'All' || x.country === tab || x.country === 'Both')
     .filter((x) => !fundedOnly || x.fullyFunded)
@@ -115,7 +125,7 @@ export default function Scholarships() {
               <a href="#checker" className="btn-primary">
                 Which ones fit me?
               </a>
-              <Link to="/apply" className="btn-secondary">
+              <Link to={withChoice('/apply', { topic: 'scholarships' })} className="btn-secondary">
                 Request a profile review
               </Link>
             </div>
@@ -195,7 +205,11 @@ export default function Scholarships() {
                 <div className="font-semibold text-base text-gold mb-1.5">{result.title}</div>
                 <div className="text-sm leading-relaxed text-on-navy">{result.text}</div>
                 <Link
-                  to="/contact"
+                  to={withChoice('/contact', {
+                    topic: 'scholarships',
+                    country: ['Italy', 'France'].includes(answers.country) ? answers.country : '',
+                    degree: ['Bachelor', 'Master'].includes(answers.level) ? answers.level : '',
+                  })}
                   className="block text-center mt-3.5 bg-white text-navy font-semibold text-sm py-3 rounded-md"
                 >
                   Get a full check, free
@@ -529,11 +543,11 @@ export default function Scholarships() {
               genuinely open to you, and which are not, before you spend a rupee.
             </p>
             <div className="flex flex-col sm:flex-row gap-2.5 sm:justify-center sm:max-w-md mx-auto">
-              <Link to="/contact" className="btn-primary sm:flex-1">
+              <Link to={withChoice('/contact', { topic: 'scholarships' })} className="btn-primary sm:flex-1">
                 Speak to a counsellor
               </Link>
               <Link
-                to="/apply"
+                to={withChoice('/apply', { topic: 'scholarships' })}
                 className="bg-white/10 border border-white/25 text-white font-semibold text-base py-3.5 px-6 rounded-md sm:flex-1"
               >
                 Request a profile review

@@ -77,6 +77,9 @@ export default function CityPicker({ children }) {
                 alt=""
                 width="200"
                 height="266"
+                // Small and below the main photo: let the main photo load first.
+                loading="lazy"
+                fetchPriority="low"
                 decoding="async"
               />
               <span>{c.name}</span>

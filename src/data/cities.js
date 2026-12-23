@@ -11,7 +11,7 @@ export const CITIES = [
   { name: 'Milan', university: 'Politecnico di Milano', photo: 'uniMilan', x: 0.5, fee: 'About €3,900' },
   { name: 'Turin', university: 'Politecnico di Torino', photo: 'uniTurin', x: 0.3, fee: 'Fixed yearly fee' },
   { name: 'Bologna', university: 'University of Bologna', photo: 'uniBologna', x: 0.28, fee: 'From €1,157' },
-  { name: 'Paris', university: 'Sciences Po', photo: 'homeFrance', x: 0.66, fee: 'By family income' },
+  { name: 'Paris', university: 'Sciences Po', photo: 'homeFrance', x: 0.66, fee: '€14,900 or €20,640' },
   { name: 'Lyon', university: 'Université de Lyon', photo: 'uniLyon', x: 0.45, fee: '€2,902 or €3,950' },
   { name: 'Nice', university: "Université Côte d'Azur", photo: 'uniNice', x: 0.6, fee: '€2,902 or €3,950' },
 ]

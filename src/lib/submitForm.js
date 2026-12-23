@@ -23,6 +23,7 @@ export async function submitForm(formName, data) {
       const body = await res.json().catch(() => ({}))
       return {
         ok: false,
+        reason: 'server',
         error: body.error || 'We could not send that just now. Please WhatsApp us instead.',
       }
     }
@@ -31,6 +32,7 @@ export async function submitForm(formName, data) {
     const offline = err.name === 'AbortError' || !navigator.onLine
     return {
       ok: false,
+      reason: offline ? 'timeout' : 'network',
       error: offline
         ? 'That took too long. Check your connection and try again, or message us on WhatsApp.'
         : 'We could not send that just now. Please WhatsApp us instead.',

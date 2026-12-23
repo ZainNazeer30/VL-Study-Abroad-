@@ -37,6 +37,17 @@ export default function People() {
             Choose my consultation time
           </Link>
         </div>
+        <p className="mt-3! text-base">
+          Rather phone?{' '}
+          <a href={`tel:${CONTACT.tel}`} className="link">
+            Call {CONTACT.phone}
+          </a>{' '}
+          or email{' '}
+          <a href={`mailto:${CONTACT.email}`} className="link break-all">
+            {CONTACT.email}
+          </a>
+          .
+        </p>
       </div>
       <ul className="people-photos">
         {FOUNDERS.map((f) => (

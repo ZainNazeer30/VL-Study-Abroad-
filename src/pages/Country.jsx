@@ -346,6 +346,7 @@ function RequestForm({ which, country }) {
     submit,
     sending,
     error,
+    invalid,
     done: sent,
   } = useLeadForm(`${country} consultation request`, { name: '', phone: '', program: '' })
 
@@ -384,6 +385,8 @@ function RequestForm({ which, country }) {
                 onChange={setField('name')}
                 autoComplete="name"
                 required
+                invalid={invalid.includes('name')}
+                error={invalid.includes('name') ? error : ''}
               />
               <Field
                 id={`${which}-phone`}
@@ -392,9 +395,11 @@ function RequestForm({ which, country }) {
                 value={form.phone}
                 onChange={setField('phone')}
                 type="tel"
-                inputMode="numeric"
+                inputMode="tel"
                 autoComplete="tel"
                 required
+                invalid={invalid.includes('phone')}
+                error={invalid.includes('phone') ? error : ''}
               />
               <Field
                 id={`${which}-program`}

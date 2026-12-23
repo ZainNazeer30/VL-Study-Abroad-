@@ -9,6 +9,8 @@ export const KEY = 'vl-choice'
 export const EMPTY = { country: '', degree: '', university: '', intake: DEFAULT_INTAKE, note: '' }
 const BY_NAME = Object.fromEntries(UNIVERSITIES.map((u) => [u.name, u]))
 export const ChoiceContext = createContext(null)
+// What the student was reading, carried in the address only (never stored). Known values only.
+export const TOPICS = { scholarships: 'Scholarships' }
 
 export function read() {
   try {
@@ -74,17 +76,22 @@ export function withChoice(path, c = {}) {
   if (c.degree) q.set('degree', c.degree)
   if (c.university) q.set('university', c.university)
   if (c.intake && (c.country || c.degree || c.university)) q.set('intake', c.intake)
+  if (TOPICS[c.topic]) q.set('topic', c.topic)
   const s = q.toString()
   return s ? `${path}?${s}` : path
 }
 
-/** Reads the study choices back from an address, keeping only values we know. */
+/** Reads the study choices and topic back from an address, keeping only values we know. */
 export function choiceFromSearch(search) {
   const q = new URLSearchParams(search)
-  return clean({
-    country: q.get('destination') || '',
-    degree: q.get('degree') || '',
-    university: q.get('university') || '',
-    intake: q.get('intake') || DEFAULT_INTAKE,
-  })
+  const topic = q.get('topic') || ''
+  return {
+    ...clean({
+      country: q.get('destination') || '',
+      degree: q.get('degree') || '',
+      university: q.get('university') || '',
+      intake: q.get('intake') || DEFAULT_INTAKE,
+    }),
+    topic: TOPICS[topic] ? topic : '',
+  }
 }

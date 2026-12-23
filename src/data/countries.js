@@ -301,7 +301,7 @@ export const COUNTRIES = {
       {
         name: 'Émile Boutmy scholarship',
         fullyFunded: false,
-        d: 'A Sciences Po scholarship for non-EU students, on top of its income-scaled tuition. It reduces tuition only.',
+        d: 'A Sciences Po scholarship for non-EU students. It lowers the fixed non-EU fee (€14,900 for a Bachelor and €20,640 for a Master in 2026/27) and does not pay living costs.',
       },
       {
         name: 'Tuition fee waivers',

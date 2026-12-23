@@ -1,5 +1,58 @@
 # Changelog
 
+## 2026-12-23, second QA round
+
+From the second QA brief. Same branch, `ux-trust-p0-p2`. Full report: `docs/QA-2-REPORT.md`.
+
+### Why the first round was not on the live site
+
+The live site is still commit `965cd2c` (bundle `index-CObmlQbc.js`). The first round of fixes is on
+the branch `ux-trust-p0-p2` (`fcc1f06`), which has not been merged into `master`, and Vercel only
+publishes `master`. Nothing in this round is live either until the branch is merged.
+
+### Forms
+
+- Booking: the confirmation is taken from what was sent, so tapping another day or time afterwards
+  changes nothing (the day and time buttons are locked). It says the request was received, names the
+  day and time in Pakistan Standard Time, and says the time is not reserved until confirmed.
+- Phone numbers: one rule shared by browser and server (`lib/phone.js`). Pakistani mobiles in any usual
+  form (0300…, +92…, 0092…, 92…), international numbers with + or 00. Too short, too long, letters and
+  same-digit numbers get a clear message under the box. Nothing is cut off any more.
+- Profile form: each step starts at its heading on a phone, focus moves to it, and the success screen
+  shows straight away with next steps and "Continue on WhatsApp". "Skip this step" has its own row on
+  narrow phones.
+- The scholarship page's buttons tell the forms the student came about scholarships (a removable chip,
+  sent as `topic`).
+
+### Fees and calculator
+
+- Sciences Po: €14,900 (Bachelor) and €20,640 (Master) a year for 2026/27 when parents pay tax outside
+  the EEA, with the official fees link, on every page that mentions it.
+- The planner shows scholarship cases side by side: without a scholarship, with the allowance and still
+  paying tuition, and with the allowance and tuition waived where a public university normally does that.
+  Tested in `scripts/check-planner.mjs`.
+- Grenoble's official link now goes to the UGA international page. `npm run check-links` checks every
+  official link from a computer with internet.
+
+### Cookie bar, menu, contact
+
+- The cookie bar is shorter (24% of a 320×568 screen, was 72%), with plain words and Decline and Accept.
+- The phone call bar hides behind the open menu, and the menu fills the screen.
+- Call and email links on the contact page, the team card and the footer.
+
+### Analytics
+
+- `src/lib/track.js`: a few named events (form start, step, error, abandon, arrival; WhatsApp, call
+  and email presses; calculator and checker use). Only after Accept, only fixed labels, never a name,
+  number, email or marks, and an arrival is counted once. The privacy page says so.
+
+### Performance and SEO
+
+- The home page no longer asks the browser to fetch the seven city thumbnails before the main photo.
+- Every page keeps its canonical address, robots rule and structured data; the sitemap has the same 40
+  addresses. The audit now treats `alt=""` on decorative pictures as correct.
+
+
 ## 2026-12-23
 
 From the UX, trust and conversion brief of 23 December 2026. Branch `ux-trust-p0-p2`.

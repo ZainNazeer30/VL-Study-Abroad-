@@ -30,6 +30,10 @@ npm run check-images   # every image entry is used, and no photo is used twice
 npm run check-schema   # structured data is valid, FAQ answers appear on the page (needs a build)
 npm run audit          # titles, headings, alt text, overflow on every page (needs a build)
 npm run check-rounds   # deadline rules with the clock fixed to 23 Dec 2026 (no browser)
+npm run check-forms    # phone rule and form fields, browser and server agree (no browser)
+npm run check-planner  # cost planner sums and scholarship cases (no browser)
+npm run check-analytics # events wait for consent and never carry personal details (no browser)
+npm run check-links    # every official link still opens (needs internet; run monthly)
 npm run check-ux       # home, directory, planner and forms in a browser (needs npm run preview)
 npm audit              # dependency advisories
 ```

@@ -105,8 +105,10 @@ const PRIVACY = {
     {
       h: 'Cookies and how we measure the site',
       p: [
-        'The first time you open the site we ask whether we may measure how it gets used. Nothing is stored before you answer, and nothing is stored at all if you say no. The site behaves exactly the same either way.',
+        'The first time you open the site we ask whether we may measure how it gets used. No analytics cookie is set before you answer, or at all if you decline. The site behaves exactly the same either way.',
+        'A few small preferences are kept in your own browser only and never sent to us: your answer to that question (vl-cookie-choice), so we do not ask again, the study choices you make on the home page during a visit, and the document checklist you tick.',
         'If you say yes, we use Google Analytics. It sets a cookie and records which pages you open, roughly how long you stay, the rough area you are in (worked out from your IP address, which is shortened before it is stored) and what device and browser you are on. We look at it for one reason: to see which pages are actually helping students, so we know what to write more of.',
+        'It also counts a few actions, such as pressing a WhatsApp or call button, moving through a form, or a form reaching us, with the country, degree or university you chose. It never receives your name, phone number, email, marks or anything you type.',
         'Your answer is saved in your browser so you are not asked again on every visit. You can change it whenever you like, using the buttons at the bottom of this page. Clearing your browser data clears it too, and you will simply be asked again next time.',
         'We do not run ads, we do not build a profile of you, and we do not share anything with advertisers. The advertising and personalisation features in Google Analytics are switched off.',
       ],

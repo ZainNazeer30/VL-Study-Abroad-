@@ -14,6 +14,8 @@ export function Field({
   required = false,
   hint,
   invalid = false,
+  // A message shown right under this field while it is invalid (the form's own message stays too).
+  error = '',
   maxLength,
   className = '',
   as = 'input',
@@ -21,6 +23,7 @@ export function Field({
   children,
 }) {
   const hintId = hint ? `${id}-hint` : undefined
+  const errorId = invalid && error ? `${id}-error` : undefined
   const Tag = as
   return (
     <div className={className}>
@@ -45,11 +48,18 @@ export function Field({
         maxLength={maxLength}
         required={required}
         aria-invalid={invalid || undefined}
-        aria-describedby={[hintId, invalid ? 'form-error' : ''].filter(Boolean).join(' ') || undefined}
+        aria-describedby={
+          [errorId || (invalid ? 'form-error' : ''), hintId].filter(Boolean).join(' ') || undefined
+        }
         className={`${base} ${as === 'textarea' ? 'resize-y' : ''}`}
       >
         {children}
       </Tag>
+      {errorId && (
+        <p id={errorId} className="text-sm font-medium text-rust mt-1.5 m-0">
+          {error}
+        </p>
+      )}
       {hint && (
         <p id={hintId} className="text-xs text-slate mt-1 m-0">
           {hint}

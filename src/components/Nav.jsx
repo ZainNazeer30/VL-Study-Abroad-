@@ -167,7 +167,7 @@ export default function Nav() {
         <nav
           id="mobile-menu"
           aria-label="Main"
-          className="max-h-[calc(100svh-5rem)] overflow-y-auto bg-white px-5 pb-28 pt-2 min-[1120px]:hidden"
+          className="h-[calc(100svh-5rem)] overflow-y-auto overscroll-contain bg-white px-5 pb-10 pt-2 min-[1120px]:hidden"
           onClick={(e) => e.target.closest('a') && close()}
         >
           <ul className="m-0 list-none p-0">

@@ -64,6 +64,9 @@ export default function Footer() {
             >
               WhatsApp {CONTACT.phone}
             </a>
+            <a href={`tel:${CONTACT.tel}`} className="block hover:text-blue">
+              Call {CONTACT.phone}
+            </a>
             <a href={`mailto:${CONTACT.email}`} className="block break-all hover:text-blue">
               {CONTACT.email}
             </a>

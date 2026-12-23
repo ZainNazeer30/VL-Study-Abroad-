@@ -14,6 +14,8 @@ export const CONTACT = {
   website: 'www.vlstudy.online',
   websiteUrl: 'https://www.vlstudy.online',
   phone: '+92 321 5208625',
+  // The same number for a tel: link (a normal phone call).
+  tel: '+923215208625',
   hoursText: '10:00 am to 4:30 pm, Monday to Saturday',
   hoursShort: '10:00 am – 4:30 pm',
   hoursOpens: '10:00',

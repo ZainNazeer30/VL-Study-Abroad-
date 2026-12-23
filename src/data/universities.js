@@ -7,6 +7,7 @@
 // `lvl` inside a window says which levels it covers.
 // Fees: `fees` rows are for the year named in FEES_YEAR, with the official page in `feesUrl`. Leave
 // `fees` empty and explain in `feesNote` when a university gives no single figure.
+// `stateRate: true` marks French universities on the national fee rate.
 // `tuition` has the same fees as numbers, [lowest, highest] for each level, or null when there is no
 // single figure. The cost planner and the budget filter use it, so keep it in step with `fees`.
 // In `windows`, `part: true` means the round is for some courses only, `subjects` limits it to those
@@ -234,6 +235,7 @@ export const UNIVERSITIES = [
     english: 'IELTS 6.5 for English-taught, French B2 for French-taught',
     moiAccepted: false,
     entry: '60% and above, CGPA 2.5',
+    stateRate: true,
     tuition: { Bachelor: [2902, 2902], Master: [3950, 3950] },
     fees: [
       { l: 'Bachelor', v: '€2,902 a year' },
@@ -268,6 +270,7 @@ export const UNIVERSITIES = [
     english: 'IELTS 6.5',
     moiAccepted: false,
     entry: 'Selective, 70% and above, CGPA 3.0',
+    stateRate: true,
     tuition: { Master: [3950, 3950] },
     fees: [{ l: 'Master', v: '€3,950 a year' }],
     feesNote:
@@ -304,6 +307,7 @@ export const UNIVERSITIES = [
     english: 'IELTS 6.0 to 6.5 depending on the programme',
     moiAccepted: false,
     entry: '60% and above, CGPA 2.5',
+    stateRate: true,
     tuition: { Bachelor: [2902, 2902], Master: [3950, 3950] },
     fees: [
       { l: 'Bachelor', v: '€2,902 a year' },
@@ -314,7 +318,7 @@ export const UNIVERSITIES = [
     feesUrl: 'https://www.service-public.gouv.fr/particuliers/actualites/A18927?lang=en',
     funding:
       'The university nominates students for the Eiffel scholarship (€1,200 a month for a Master). It does not cover tuition, so ask what an Eiffel student pays here.',
-    official: 'https://www.univ-grenoble-alpes.fr/english/',
+    official: 'https://international.univ-grenoble-alpes.fr/come-to-uga/',
     guide: 'france-student-visa-from-pakistan',
     detail:
       'A leading science and technology university with more than 9,000 international students and a solid run of English-taught Masters. Living costs in Grenoble sit well below Paris, which is the part of the sum that actually decides most budgets.',
@@ -343,6 +347,7 @@ export const UNIVERSITIES = [
     english: 'IELTS 6.0 to 6.5 depending on the programme',
     moiAccepted: false,
     entry: '60% and above, CGPA 2.5',
+    stateRate: true,
     tuition: { Bachelor: [2902, 2902], Master: [3950, 3950] },
     fees: [
       { l: 'Bachelor', v: '€2,902 a year' },
@@ -377,6 +382,7 @@ export const UNIVERSITIES = [
     english: 'IELTS 6.0',
     moiAccepted: false,
     entry: '60% and above, CGPA 2.5',
+    stateRate: true,
     tuition: { Bachelor: [2902, 2902], Master: [3950, 3950] },
     fees: [
       { l: 'Bachelor', v: '€2,902 a year' },
@@ -416,11 +422,14 @@ export const UNIVERSITIES = [
     english: 'IELTS 7.0 for English-taught programmes',
     moiAccepted: false,
     entry: 'Highly selective, strong grades plus essays and interview',
-    tuition: { Bachelor: null, Master: null },
-    fees: [],
+    tuition: { Bachelor: [14900, 14900], Master: [20640, 20640] },
+    fees: [
+      { l: 'Bachelor (undergraduate), parents taxed outside the EEA', v: '€14,900 a year' },
+      { l: 'Master, parents taxed outside the EEA', v: '€20,640 a year' },
+    ],
     feesNote:
-      'Sciences Po sets its own fees on a scale that follows family income, and the top of the scale is far above public university rates. Work out your band on its fees page before you apply.',
-    feesUrl: 'https://www.sciencespo.fr/en/',
+      'Sciences Po fees depend on where your parents pay tax, not on your nationality. With parents taxed in Pakistan, or anywhere outside the European Economic Area, you pay the flat amount above for 2026/27. Only families taxed inside the EEA pay on an income scale. One-year Masters and some joint programmes have their own fixed fees, and Sciences Po can lower fees by 10 to 50 percent for some outstanding students. Check the 2027/28 amounts on the official page before you apply.',
+    feesUrl: 'https://www.sciencespo.fr/students/en/fees-funding/tuition-fees/',
     funding:
       'The Émile Boutmy scholarship is for first-time non-EU applicants and reduces tuition. It has an earlier deadline than the course, so check it before you start the application.',
     official: 'https://www.sciencespo.fr/en/',

@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import Choices from './Choices'
-import { AWARDS, EXAMPLE, LIVING, PLANS } from '../data/planner'
+import { EXAMPLE, LIVING, PLANS, yearCost } from '../data/planner'
+import { track } from '../lib/track'
 import { FEES_YEAR } from '../data/universities'
 import { useChoice, withChoice } from '../lib/choice'
 
@@ -32,13 +33,20 @@ export default function CostPlanner() {
 
   const fee = level ? plan.tuition[level] : undefined // [lowest, highest], null (no figure) or undefined
   const living = LIVING[plan.country]
-  const livingYear = rent * 12 + (living.food + living.other) * 12
-  const tuition = fee ? fee[1] : 0
-  const cost = tuition + livingYear
-  const award = AWARDS[plan.country]
-  const allowed = Boolean(fee) && (!award.masterOnly || level === 'Master')
+  const {
+    tuition,
+    livingYear,
+    total: cost,
+    award,
+    eligible: allowed,
+    scenarios,
+  } = yearCost({
+    plan,
+    level,
+    rent,
+    country: plan.country,
+  })
   const funded = wins && allowed
-  const afterAward = Math.max(0, (award.freeTuition ? livingYear : cost) - award.amount)
   const parts = [
     ['Tuition', tuition, '#ffc532'],
     ['Room', rent * 12, '#7f9bff'],
@@ -54,7 +62,15 @@ export default function CostPlanner() {
           University
           <select
             value={example ? '' : plan.id}
-            onChange={(e) => update({ university: PLANS.find((p) => p.id === e.target.value)?.name || '' })}
+            onChange={(e) => {
+              const chosen = PLANS.find((p) => p.id === e.target.value)
+              update({ university: chosen?.name || '' })
+              track(
+                'tool_use',
+                { tool: 'cost_planner', action: 'choose_university', country: chosen?.country },
+                { once: 'planner:choose' },
+              )
+            }}
           >
             <option value="">Choose a university</option>
             {['Italy', 'France'].map((c) => (
@@ -106,14 +122,22 @@ export default function CostPlanner() {
             role="switch"
             checked={funded}
             disabled={!allowed}
-            onChange={(e) => setWins(e.target.checked)}
+            onChange={(e) => {
+              setWins(e.target.checked)
+              if (e.target.checked)
+                track(
+                  'tool_use',
+                  { tool: 'cost_planner', action: 'scholarship', country: plan.country, degree: level },
+                  { once: `planner:scholarship:${plan.country}` },
+                )
+            }}
           />
-          Also show: {award.label.replace(/^I win/, 'if I win')}
+          Also show what happens if I win {award.name}
         </label>
         <p className="m-0 text-base text-slate">
           {award.masterOnly && level !== 'Master'
             ? 'Eiffel is only for Master and PhD students.'
-            : award.note}
+            : `It pays ${award.pays}. ${award.note}`}
         </p>
       </div>
 
@@ -177,12 +201,21 @@ export default function CostPlanner() {
         {funded && (
           <div className="planner-award">
             <p className="m-0">
-              <b>Only if you win {award.label.replace(/^I win (a |the )?/, '')}:</b> you would still need
-              about {euro(afterAward)} for the year.
+              <b>If you win {award.name}</b>, one year would need about:
             </p>
+            <dl className="planner-scenarios">
+              {scenarios.map((x) => (
+                <div key={x.id}>
+                  <dt>{x.label}</dt>
+                  <dd>{x.pay ? euro(x.pay) : 'Nothing more'}</dd>
+                </div>
+              ))}
+            </dl>
             <p className="m-0 text-base">
-              {award.freeTuition ? 'It counts the tuition as free and the grant as paid. ' : ''}The award is
-              not certain, so plan with the full amount above.
+              {scenarios.some((x) => x.id === 'allowance-waiver')
+                ? award.waiver.text
+                : `${plan.name} sets its own fees, so do not count on a fee waiver.`}{' '}
+              A scholarship is never certain, so plan with the amount without one.
             </p>
           </div>
         )}

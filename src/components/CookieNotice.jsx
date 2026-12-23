@@ -47,20 +47,20 @@ export default function CookieNotice() {
   return (
     <div ref={bar} role="region" aria-labelledby="cookie-title" className="consent-bar">
       <div className="consent-text">
-        <h2 id="cookie-title">Can we measure how the site is used?</h2>
+        <h2 id="cookie-title" className="sr-only">
+          Analytics cookies
+        </h2>
         <p>
-          We would like to use Google Analytics to see which pages help students most. It sets a cookie and
-          records the pages you open. Say no and nothing is stored, and the site works the same. Forms are
-          separate, see our{' '}
+          We use optional analytics cookies to improve the site. You can accept or decline. We remember your
+          choice on this device.{' '}
           <Link to="/privacy" className="link">
-            privacy policy
+            Privacy policy
           </Link>
-          .
         </p>
       </div>
       <div className="consent-actions">
         <button type="button" onClick={() => decide('declined')} className="btn-secondary btn-sm">
-          No thanks
+          Decline
         </button>
         <button type="button" onClick={() => decide('accepted')} className="btn-primary btn-sm">
           Accept

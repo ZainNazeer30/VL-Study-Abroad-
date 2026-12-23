@@ -176,7 +176,7 @@ export const SCHOLARSHIPS = [
     deadline: 'With your application',
     fullyFunded: false,
     benefit:
-      'A tuition scholarship for non-EU students admitted to Sciences Po, awarded on a mix of academic strength and financial need, on top of fees that are already scaled to family income.',
+      'A tuition scholarship for non-EU students admitted to Sciences Po, awarded on a mix of academic strength and financial need, and it lowers the fixed fee that non-EU families pay (€14,900 for a Bachelor and €20,640 for a Master in 2026/27).',
     eligibility:
       'Considered automatically when you apply to Sciences Po from outside the EU or EEA. There is no separate application.',
     covers: ['Tuition scholarship'],
