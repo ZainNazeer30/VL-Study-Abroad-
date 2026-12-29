@@ -1,7 +1,7 @@
 import { Link, useLocation } from 'react-router-dom'
 import Img from './Img'
 import { WhatsAppIcon } from './icons'
-import { FOUNDERS } from '../data/about'
+import { FOUNDERS, profilePath } from '../data/about'
 import { IMAGES } from '../data/images'
 import { CONTACT } from '../data/site'
 import { whatsappLink } from '../lib/whatsapp'
@@ -55,7 +55,9 @@ export default function People() {
           <li key={f.key}>
             <Img image={IMAGES[f.image]} className="people-photo" sizes="(min-width: 860px) 300px, 50vw" />
             <div>
-              <b>{f.name}</b>
+              <Link to={profilePath(f)} className="people-name">
+                {f.name}
+              </Link>
               {f.role}
             </div>
           </li>

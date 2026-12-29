@@ -8,7 +8,8 @@ import { Container } from '../components/ui'
 import { IMAGES } from '../data/images'
 import { POST_BY_SLUG, formatPostDate } from '../data/blog'
 import { BODY_BY_SLUG } from '../data/postBodies'
-import { AUTHOR_BY_KEY } from '../data/about'
+import { AUTHOR_BY_KEY, profilePath } from '../data/about'
+import { personSchema } from '../lib/people'
 import { useSeo, graph, absolute } from '../hooks/useSeo'
 import { slugify } from '../lib/slug'
 import { whatsappLink } from '../lib/whatsapp'
@@ -51,16 +52,7 @@ function Article({ post }) {
       timeRequired: `PT${post.read}M`,
       mainEntityOfPage: { '@type': 'WebPage', '@id': absolute(`/blog/${post.slug}`) },
       author: author
-        ? {
-            '@type': 'Person',
-            name: author.name,
-            jobTitle: author.role,
-            description: author.credential,
-            url: absolute('/about'),
-            sameAs: [author.linkedin],
-            image: author.image && IMAGES[author.image] ? absolute(IMAGES[author.image].src) : undefined,
-            worksFor: { '@id': absolute('/#organisation') },
-          }
+        ? personSchema(author)
         : { '@type': 'Organization', name: 'VL Study Abroad Consultants', url: absolute('/') },
       publisher: {
         '@type': 'Organization',
@@ -203,7 +195,7 @@ function AuthorBox({ author }) {
         <p className="m-0 text-2xl font-bold leading-tight text-navy">{author.name}</p>
         <p className="m-0 mt-1.5 text-[0.9375rem] leading-relaxed">{author.credential}</p>
         <p className="m-0 mt-2 flex flex-wrap gap-x-5 text-sm">
-          <Link to="/about" className="link">
+          <Link to={profilePath(author)} className="link">
             More about {author.name.split(' ')[0]}
           </Link>
           <a href={author.linkedin} target="_blank" rel="noreferrer" className="link">

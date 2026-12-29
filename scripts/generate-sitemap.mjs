@@ -16,7 +16,9 @@ const PAGES = [
   { path: '/universities/masters', priority: '0.8', changefreq: 'monthly', updated: '2026-12-21' },
   { path: '/apply', priority: '0.7', changefreq: 'yearly', updated: '2026-10-27' },
   { path: '/contact', priority: '0.7', changefreq: 'yearly', updated: '2026-12-21' },
-  { path: '/about', priority: '0.6', changefreq: 'yearly', updated: '2026-12-21' },
+  { path: '/about', priority: '0.6', changefreq: 'yearly', updated: '2026-12-29' },
+  { path: '/team/kashan-nazeer', priority: '0.5', changefreq: 'yearly', updated: '2026-12-29' },
+  { path: '/team/umer-sattar', priority: '0.5', changefreq: 'yearly', updated: '2026-12-29' },
   { path: '/privacy', priority: '0.2', changefreq: 'yearly', updated: '2026-12-21' },
   { path: '/terms', priority: '0.2', changefreq: 'yearly', updated: '2026-08-26' },
 ]

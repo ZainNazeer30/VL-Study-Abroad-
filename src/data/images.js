@@ -2,8 +2,10 @@ const WIDTHS = [480, 768, 1200, 1800]
 const FOUNDER_WIDTHS = [400, 640, 900]
 
 // Builds the set of sizes for one of your own photos in public/img.
-function own(slug, alt, { widths = WIDTHS, sizes = '100vw', position = 'center' } = {}) {
+function own(slug, alt, { widths = WIDTHS, sizes = '100vw', position = 'center', width, height } = {}) {
   return {
+    // The largest file's size, for search data. Only set where it is known.
+    ...(width && height && { width, height }),
     src: `/img/${slug}-${widths[widths.length - 1]}.jpg`,
     srcSet: widths.map((w) => `/img/${slug}-${w}.jpg ${w}w`).join(', '),
     webpSet: widths.map((w) => `/img/${slug}-${w}.webp ${w}w`).join(', '),
@@ -91,13 +93,17 @@ export const IMAGES = {
       position: 'center 22%',
     },
   ),
+  // Made with generative AI (ChatGPT, then Google). The files keep the IPTC label that says so:
+  // do not strip it when making new sizes. See docs/FOUNDER-PROFILES.md.
   founderKashan: own(
-    'founder-kashan',
-    'Kashan Nazeer, founder of VL Study Abroad Consultants, in a navy suit and tie at the office',
+    'kashan-nazeer-vl-study-abroad',
+    'Kashan Nazeer, co-founder and consultant at VL Study Abroad, in a navy blazer and white shirt at the office',
     {
-      widths: FOUNDER_WIDTHS,
+      widths: [400, 640, 900, 1200],
       sizes: '(min-width: 1024px) 300px, 100vw',
-      position: 'center 12%',
+      position: 'center 15%',
+      width: 1200,
+      height: 1500,
     },
   ),
 

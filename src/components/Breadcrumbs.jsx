@@ -1,4 +1,5 @@
 import { Link, useLocation } from 'react-router-dom'
+import { FOUNDER_BY_SLUG } from '../data/about'
 import { POST_BY_SLUG } from '../data/blog'
 import { UNIVERSITIES } from '../data/universities'
 import { slugify } from '../lib/slug'
@@ -32,6 +33,13 @@ function trailFor(pathname) {
     const post = POST_BY_SLUG[pathname.slice('/blog/'.length)]
     if (!post) return null
     return [home, { name: 'Guides', path: '/blog' }, { name: post.seoTitle || post.title, path: pathname }]
+  }
+
+  // A founder's profile sits under About Us.
+  if (pathname.startsWith('/team/')) {
+    const person = FOUNDER_BY_SLUG[pathname.slice('/team/'.length)]
+    if (!person) return null
+    return [home, { name: 'About Us', path: '/about' }, { name: person.name, path: pathname }]
   }
 
   // University pages had no trail at all. Bachelors and Masters are matched first through NESTED

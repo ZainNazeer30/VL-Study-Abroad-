@@ -32,11 +32,25 @@ export const ABOUT_VALUES = [
 export const FOUNDERS = [
   {
     key: 'kashan',
+    slug: 'kashan-nazeer',
     name: 'Kashan Nazeer',
-    role: 'Consultant and Founder',
+    role: 'Co-founder and Consultant',
+    // The profile page's search description (up to 160 characters) and when its facts last changed.
+    seoDescription:
+      'Kashan Nazeer is co-founder and consultant at VL Study Abroad, advising students from Pakistan on admissions, funding and visa files for Italy and France.',
+    updated: '2026-12-29',
     // The one line version used under an article headline, where there is no room for the bio.
     credential:
-      'Founder of VL Study Abroad. Three years in Pakistan\u2019s visa and education sector, advising students on admissions, funding and visa files for Italy and France.',
+      'Co-founder of VL Study Abroad. Three years in Pakistan\u2019s visa and education sector, advising students on admissions, funding and visa files for Italy and France.',
+    // What the profile page and search data say he advises on. Taken from the bio below: change both together.
+    knowsAbout: [
+      'Studying in Italy',
+      'Studying in France',
+      'University admissions',
+      'Scholarships and funding',
+      'Student visa files',
+      'University selection',
+    ],
     initials: 'KN',
     tone: 'gold',
     image: 'founderKashan',
@@ -50,10 +64,22 @@ export const FOUNDERS = [
   },
   {
     key: 'umer',
+    slug: 'umer-sattar',
     name: 'Umer Sattar',
     role: 'Educator and Co-founder',
+    seoDescription:
+      'Umer Sattar is co-founder of VL Study Abroad and a working teacher, helping students from Pakistan choose a country, a programme and a realistic plan.',
+    updated: '2026-12-29',
     credential:
       'Co-founder of VL Study Abroad and a working teacher, advising students on choosing a country, a programme and a realistic plan.',
+    knowsAbout: [
+      'Studying in Italy',
+      'Studying in France',
+      'Choosing a study destination',
+      'Choosing a degree programme',
+      'Study abroad planning',
+      'University admissions',
+    ],
     initials: 'US',
     tone: 'green',
     image: 'founderUmer',
@@ -68,6 +94,10 @@ export const FOUNDERS = [
 ]
 
 export const AUTHOR_BY_KEY = Object.fromEntries(FOUNDERS.map((f) => [f.key, f]))
+export const FOUNDER_BY_SLUG = Object.fromEntries(FOUNDERS.map((f) => [f.slug, f]))
+
+/** Each founder's own page. */
+export const profilePath = (f) => `/team/${f.slug}`
 
 export const ABOUT_STORIES = [
   {

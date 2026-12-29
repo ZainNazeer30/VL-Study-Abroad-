@@ -42,6 +42,8 @@ const ROUTES = [
   '/ielts-practice',
   '/blog',
   '/about',
+  '/team/kashan-nazeer',
+  '/team/umer-sattar',
   '/contact',
   '/apply',
   '/privacy',

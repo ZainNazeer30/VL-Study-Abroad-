@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-12-29, Kashan's new photo and founder profile pages
+
+- Kashan's new photo on the About page, the founders section and his guides, in four sizes with
+  descriptive file names. It was made with generative AI; the files keep the IPTC label that says so.
+- New pages `/team/kashan-nazeer` and `/team/umer-sattar`: photo, title, bio, what they advise on and
+  the guides each one wrote. In the sitemap, prerendered, with breadcrumbs.
+- One search identity per founder (`src/lib/people.js`), used by the profile page, About, every guide's
+  author and the organisation's founders. Kashan's title is now "Co-founder and Consultant" everywhere.
+- Notes: `docs/FOUNDER-PROFILES.md`. New browser check for the profile pages.
+
 ## 2026-12-23, AI speaking coach and homepage hero (fourth round)
 
 Same branch, `ux-trust-p0-p2`, on top of the third round (not yet committed either).

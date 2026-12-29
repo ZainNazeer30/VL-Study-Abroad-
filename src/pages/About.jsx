@@ -1,10 +1,12 @@
+import { Link } from 'react-router-dom'
 import Img from '../components/Img'
 import { PersonAvatar } from '../components/artwork'
 import People from '../components/People'
 import { Container } from '../components/ui'
 import { IMAGES } from '../data/images'
 import { useSeo, graph, absolute } from '../hooks/useSeo'
-import { ABOUT_STATS, ABOUT_VALUES, ABOUT_STORIES, FOUNDERS } from '../data/about'
+import { ABOUT_STATS, ABOUT_VALUES, ABOUT_STORIES, FOUNDERS, profilePath } from '../data/about'
+import { personRef, personSchema } from '../lib/people'
 
 export default function About() {
   useSeo(
@@ -15,18 +17,10 @@ export default function About() {
       image: IMAGES.aboutTeam.src,
       jsonLd: graph(
         { '@type': 'AboutPage', name: 'About VL Study Abroad Consultants', url: absolute('/about') },
-        ...FOUNDERS.map((f) => ({
-          '@type': 'Person',
-          name: f.name,
-          jobTitle: f.role,
-          description: f.quote,
-          image: f.image && IMAGES[f.image] ? absolute(IMAGES[f.image].src) : undefined,
-          sameAs: [f.linkedin],
-          worksFor: { '@id': absolute('/#organisation') },
-        })),
+        ...FOUNDERS.map(personSchema),
         {
           '@id': absolute('/#organisation'),
-          founder: FOUNDERS.map((f) => ({ '@type': 'Person', name: f.name, sameAs: [f.linkedin] })),
+          founder: FOUNDERS.map(personRef),
         },
       ),
     },
@@ -128,16 +122,26 @@ export default function About() {
 
 function Founder({ founder: f }) {
   return (
-    <article className="grid gap-6 sm:grid-cols-[15rem_minmax(0,1fr)] sm:gap-10 lg:grid-cols-[20rem_minmax(0,1fr)] lg:gap-14">
+    <article
+      id={f.slug}
+      className="grid scroll-mt-24 gap-6 sm:grid-cols-[15rem_minmax(0,1fr)] sm:gap-10 lg:grid-cols-[20rem_minmax(0,1fr)] lg:gap-14"
+    >
       <Img
         image={IMAGES[f.image]}
         className="aspect-[4/5] w-full rounded-lg"
         sizes="(min-width: 640px) 320px, 100vw"
       />
       <div className="self-center">
-        <h3 className="m-0 text-4xl">{f.name}</h3>
-        <p className="m-0 mb-4 mt-1 text-slate">
-          {f.role}.{' '}
+        <h3 className="m-0 text-4xl">
+          <Link to={profilePath(f)} className="text-inherit no-underline hover:underline">
+            {f.name}
+          </Link>
+        </h3>
+        <p className="m-0 mt-1 text-slate">{f.role}</p>
+        <p className="m-0 mb-4 mt-1 flex flex-wrap gap-x-5">
+          <Link to={profilePath(f)} className="link">
+            {f.name.split(' ')[0]}’s profile and guides
+          </Link>
           <a href={f.linkedin} target="_blank" rel="noopener noreferrer" className="link">
             LinkedIn
           </a>

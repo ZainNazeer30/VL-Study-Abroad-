@@ -1049,6 +1049,67 @@ await test('T1 Émile Boutmy: not automatic, the financial information section, 
   await ctx.close()
 })
 
+await test('founder profiles: new photo, guides, one identity in search data, links in', async () => {
+  const { ctx, p } = await ctxAt(1280, { consent: true })
+  await p.goto(BASE + '/team/kashan-nazeer', { waitUntil: 'networkidle' })
+  assert.equal(await p.locator('h1').innerText(), 'Kashan Nazeer')
+  const main = await p.locator('main').innerText()
+  assert.match(main, /Co-founder and Consultant, VL Study Abroad/)
+  assert.match(main, /What Kashan advises on[\s\S]*Student visa files/)
+  const photo = p.locator('main img').first()
+  assert.match(await photo.getAttribute('src'), /kashan-nazeer-vl-study-abroad-1200\.jpg$/)
+  assert.match(await photo.getAttribute('alt'), /^Kashan Nazeer, co-founder and consultant/)
+  assert.ok(await photo.evaluate((el) => el.complete && el.naturalWidth > 0), 'photo did not load')
+  const guides = p.locator('.profile-guides a')
+  assert.equal(await guides.count(), 7)
+  const ld = await p.evaluate(() =>
+    [...document.querySelectorAll('script[type="application/ld+json"]')].flatMap((s) => {
+      const d = JSON.parse(s.textContent)
+      return d['@graph'] || [d]
+    }),
+  )
+  const profile = ld.find((x) => x['@type'] === 'ProfilePage')
+  const id = 'https://www.vlstudy.online/team/kashan-nazeer#person'
+  assert.equal(profile.mainEntity['@id'], id)
+  assert.deepEqual(profile.mainEntity.sameAs, ['https://www.linkedin.com/in/kashan-nazeer-a72475369'])
+  assert.equal(profile.hasPart.length, 7)
+  const crumbs = ld.find((x) => x['@type'] === 'BreadcrumbList').itemListElement.map((x) => x.name)
+  assert.deepEqual(crumbs, ['Home', 'About Us', 'Kashan Nazeer'])
+  // The same person under one of his guides and as the organisation's founder on About.
+  await guides.first().click()
+  await p.waitForURL(/\/blog\//)
+  await p.locator('h1').waitFor()
+  // The page's search data is swapped in just after it draws, so wait for it.
+  const author = await (
+    await p.waitForFunction(() => {
+      for (const s of document.querySelectorAll('script[type="application/ld+json"]')) {
+        const d = JSON.parse(s.textContent)
+        for (const x of d['@graph'] || [d]) if (x['@type'] === 'BlogPosting') return x.author
+      }
+    })
+  ).jsonValue()
+  assert.equal(author['@id'], id)
+  await p.getByRole('link', { name: 'More about Kashan' }).click()
+  await p.waitForURL(/\/team\/kashan-nazeer$/)
+  await p.goto(BASE + '/about', { waitUntil: 'networkidle' })
+  const founders = await (
+    await p.waitForFunction(() => {
+      for (const s of document.querySelectorAll('script[type="application/ld+json"]')) {
+        const d = JSON.parse(s.textContent)
+        for (const x of d['@graph'] || []) if (x.founder?.[0]?.['@id']) return x.founder.map((f) => f['@id'])
+      }
+    })
+  ).jsonValue()
+  assert.ok(founders.includes(id))
+  await p.getByRole('link', { name: 'Umer’s profile and guides' }).click()
+  await p.waitForURL(/\/team\/umer-sattar$/)
+  await p.locator('h1', { hasText: 'Umer Sattar' }).waitFor()
+  assert.equal(await p.locator('.profile-guides a').count(), 5)
+  await p.goto(BASE + '/team/nobody', { waitUntil: 'networkidle' })
+  assert.match(await p.locator('h1').innerText(), /not|find|exist|404/i)
+  await ctx.close()
+})
+
 await test('T12 every page and PDF answers, and no sideways scroll at 8 widths', async () => {
   const pages = await fetch(BASE + '/sitemap.xml')
     .then((r) => r.text())
